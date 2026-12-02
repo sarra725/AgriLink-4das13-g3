@@ -6,13 +6,27 @@ export const STATUTS_VEHICULE: { value: StatutVehicule; label: string }[] = [
   { value: 'EN_MAINTENANCE', label: 'En maintenance' },
 ];
 
-export interface Transporteur {
+export type StatutValidation = 'EN_ATTENTE' | 'VALIDE' | 'REFUSE';
+
+/** Champs de la classe de base User (Transporteur hérite de User). */
+export interface User {
   id: string;               // String car MongoDB (ObjectId)
-  idUtilisateur: number;
+  nom?: string;
+  prenom?: string;
+  email?: string;
   telephone: string;
   nomEntreprise: string;
 }
-export type TransporteurRequest = Omit<Transporteur, 'id'>;
+
+export interface Transporteur extends User {
+  idUtilisateur: number;
+  zonesCouverture: string[];
+  disponible: boolean;
+  statutValidation: StatutValidation;
+}
+
+/** Corps de POST / PUT /transporteurs (la validation passe par PATCH /{id}/validation). */
+export type TransporteurRequest = Omit<Transporteur, 'id' | 'statutValidation'>;
 
 export interface Vehicule {
   id: string;
