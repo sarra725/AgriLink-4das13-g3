@@ -1,0 +1,136 @@
+### Démo Crop Health (IntelliJ HTTP Client) - à lancer dans l'ordre sur une base vide
+### Directement sur le service : http://localhost:8081
+### À travers l'API Gateway (quand elle existera) : http://localhost:8080
+@host = http://localhost:8081
+
+### ===== ADMIN : catalogue =====
+
+### 1. Plante (id 1)
+POST {{host}}/api/admin/plants
+Content-Type: application/json
+
+{"name": "Tomate", "scientificName": "Solanum lycopersicum", "family": "Solanaceae", "variety": "Roma"}
+
+### 2. Symptômes (ids 1, 2, 3)
+POST {{host}}/api/admin/symptoms
+Content-Type: application/json
+
+{"name": "Duvet blanc sous les feuilles"}
+
+###
+POST {{host}}/api/admin/symptoms
+Content-Type: application/json
+
+{"name": "Taches brunes sur les feuilles"}
+
+###
+POST {{host}}/api/admin/symptoms
+Content-Type: application/json
+
+{"name": "Jaunissement des feuilles"}
+
+### 3. Symptômes de la tomate (plantSymptomId 1, 2, 3)
+POST {{host}}/api/admin/plants/1/symptoms
+Content-Type: application/json
+
+{"symptomId": 1, "displayOrder": 1, "helpText": "Retournez les feuilles, de préférence le matin."}
+
+###
+POST {{host}}/api/admin/plants/1/symptoms
+Content-Type: application/json
+
+{"symptomId": 2, "displayOrder": 2}
+
+###
+POST {{host}}/api/admin/plants/1/symptoms
+Content-Type: application/json
+
+{"symptomId": 3, "displayOrder": 3}
+
+### 4. Traitement (id 1) puis maladie (id 1) avec ce traitement
+POST {{host}}/api/admin/treatments
+Content-Type: application/json
+
+{"name": "Bouillie bordelaise", "treatmentType": "CHEMICAL", "dosage": "20 g/L", "frequency": "Tous les 10 jours"}
+
+###
+POST {{host}}/api/admin/diseases
+Content-Type: application/json
+
+{"name": "Mildiou", "scientificName": "Phytophthora infestans", "prevention": "Aérer les cultures, éviter d'arroser le feuillage.", "treatmentIds": [1]}
+
+### 5. Règle du mildiou (id 1) : au moins un symptôme, score >= 50 %
+POST {{host}}/api/admin/diseases/1/rules
+Content-Type: application/json
+
+{"name": "Mildiou de la tomate", "matchType": "ANY", "priority": 1, "minMatchPercentage": 50}
+
+### 6. Conditions : duvet (poids 3), taches (2), jaunissement (1)
+POST {{host}}/api/admin/rules/1/conditions
+Content-Type: application/json
+
+{"plantSymptomId": 1, "weight": 3}
+
+###
+POST {{host}}/api/admin/rules/1/conditions
+Content-Type: application/json
+
+{"plantSymptomId": 2, "weight": 2}
+
+###
+POST {{host}}/api/admin/rules/1/conditions
+Content-Type: application/json
+
+{"plantSymptomId": 3, "weight": 1}
+
+### ===== AGRICULTEUR : diagnostic =====
+
+### 7. Plantes et questionnaire
+GET {{host}}/api/plants
+
+###
+GET {{host}}/api/plants/1/symptoms
+
+### 8. Démarrer un diagnostic (id 1)
+POST {{host}}/api/diagnoses
+Content-Type: application/json
+
+{"userId": 1, "farmId": 1, "plantId": 1, "notes": "Plants du fond de la serre"}
+
+### 9. Cocher duvet blanc et taches brunes
+POST {{host}}/api/diagnoses/1/answers
+Content-Type: application/json
+
+{"symptomId": 1}
+
+###
+POST {{host}}/api/diagnoses/1/answers
+Content-Type: application/json
+
+{"symptomId": 2}
+
+### 10. Exécuter -> Mildiou 83.33 % = (3 + 2) / 6
+POST {{host}}/api/diagnoses/1/run
+
+### 11. Historique
+GET {{host}}/api/diagnoses/history?userId=1
+
+### ===== Erreurs à montrer =====
+
+### 409 : diagnostic déjà exécuté
+POST {{host}}/api/diagnoses/1/run
+
+### 409 : nom de plante déjà utilisé
+POST {{host}}/api/admin/plants
+Content-Type: application/json
+
+{"name": "tomate"}
+
+### 400 : validation
+POST {{host}}/api/admin/plants
+Content-Type: application/json
+
+{}
+
+### 404 : plante introuvable
+GET {{host}}/api/admin/plants/999
