@@ -1,0 +1,53 @@
+services:
+  publication-mysql:
+    image: mysql:8.0
+    container_name: agrilink-publication-mysql
+    environment:
+      MYSQL_DATABASE: agrilink_publication
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3307:3306"
+    volumes:
+      - publication_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: agrilink-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  publication-service:
+    build:
+      context: ./Backend/publication-service
+    container_name: agrilink-publication-service
+    ports:
+      - "8086:8086"
+    environment:
+      SERVER_PORT: 8086
+      DB_HOST: publication-mysql
+      DB_PORT: 3306
+      DB_NAME: agrilink_publication
+      DB_USER: root
+      DB_PASSWORD: ""
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      EUREKA_URL: http://host.docker.internal:8761/eureka
+    depends_on:
+      publication-mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  publication_mysql_data:

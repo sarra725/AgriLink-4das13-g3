@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.agrilink.publication.controller.PostControllerTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.214 s -- in com.agrilink.publication.controller.PostControllerTest

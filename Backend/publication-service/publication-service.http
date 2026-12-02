@@ -1,0 +1,84 @@
+### Variables
+@baseUrl = http://localhost:8085
+@userId = 1
+@userRoles = AGRICULTEUR
+@postId = 1
+@commentaireId = 1
+
+### 1. Create a post (201)
+POST {{baseUrl}}/posts
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+
+{
+  "titre": "Conseils d'irrigation",
+  "contenu": "Utilisez le goutte-a-goutte pour economiser l'eau."
+}
+
+### 2. List posts paginated (200)
+GET {{baseUrl}}/posts?page=0&size=10
+
+### 3. Get post by ID with counts (200)
+GET {{baseUrl}}/posts/{{postId}}
+
+### 4. Update post (200)
+PUT {{baseUrl}}/posts/{{postId}}
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+
+{
+  "titre": "Conseils d'irrigation (mis a jour)",
+  "contenu": "Contenu mis a jour."
+}
+
+### 5. Add a comment (201)
+POST {{baseUrl}}/posts/{{postId}}/commentaires
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+
+{
+  "contenu": "Tres bon article !"
+}
+
+### 6. Update a comment (200)
+PUT {{baseUrl}}/posts/{{postId}}/commentaires/{{commentaireId}}
+Content-Type: application/json
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+
+{
+  "contenu": "Commentaire modifie."
+}
+
+### 7. Like a post (201, or 409 if already liked)
+POST {{baseUrl}}/posts/{{postId}}/likes
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+
+### 8. Unlike a post (204)
+DELETE {{baseUrl}}/posts/{{postId}}/likes
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+
+### 9. Add to favorites (201, or 409 if already favorited)
+POST {{baseUrl}}/posts/{{postId}}/favoris
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+
+### 10. Remove from favorites (204)
+DELETE {{baseUrl}}/posts/{{postId}}/favoris
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+
+### 11. Delete a comment (204)
+DELETE {{baseUrl}}/posts/{{postId}}/commentaires/{{commentaireId}}
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}
+
+### 12. Delete a post (204)
+DELETE {{baseUrl}}/posts/{{postId}}
+X-User-Id: {{userId}}
+X-User-Roles: {{userRoles}}

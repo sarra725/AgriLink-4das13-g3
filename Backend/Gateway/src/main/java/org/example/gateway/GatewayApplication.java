@@ -35,6 +35,9 @@ public class GatewayApplication {
                 .route("community", r -> r.path("/community/**")
                         .filters(f -> f.stripPrefix(1))
                         .uri("lb://community-service"))
+                // Gestion des publications (Blog)
+                .route("publication", r -> r.path("/posts/**")
+                        .uri("lb://publication-service"))
                 // Santé des cultures
                 .route("health", r -> r.path("/health/**")
                         .filters(f -> f.stripPrefix(1))

@@ -1,0 +1,193 @@
+package com.agrilink.publication.service;
+
+import com.agrilink.publication.common.exception.DuplicateResourceException;
+import com.agrilink.publication.common.exception.ForbiddenOperationException;
+import com.agrilink.publication.common.exception.ResourceNotFoundException;
+import com.agrilink.publication.dto.*;
+import com.agrilink.publication.entity.Commentaire;
+import com.agrilink.publication.entity.Favoris;
+import com.agrilink.publication.entity.Like;
+import com.agrilink.publication.entity.Post;
+import com.agrilink.publication.mapper.PublicationMapper;
+import com.agrilink.publication.messaging.PublicationCreatedEvent;
+import com.agrilink.publication.messaging.PublicationEventPublisher;
+import com.agrilink.publication.repository.CommentaireRepository;
+import com.agrilink.publication.repository.FavorisRepository;
+import com.agrilink.publication.repository.LikeRepository;
+import com.agrilink.publication.repository.PostRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class PostService {
+
+    private final PostRepository postRepository;
+    private final CommentaireRepository commentaireRepository;
+    private final LikeRepository likeRepository;
+    private final FavorisRepository favorisRepository;
+    private final PublicationMapper mapper;
+    private final PublicationEventPublisher eventPublisher;
+
+    @Transactional
+    public PostResponse createPost(PostRequest request, Long userId) {
+        Post post = Post.builder()
+                .titre(request.titre())
+                .contenu(request.contenu())
+                .datePublication(LocalDateTime.now())
+                .populaire(0)
+                .userId(userId)
+                .build();
+
+        Post saved = postRepository.save(post);
+        log.info("Created post id={} by userId={}", saved.getId(), userId);
+
+        eventPublisher.publishPublicationCreated(new PublicationCreatedEvent(
+                saved.getId(),
+                saved.getUserId(),
+                saved.getTitre(),
+                saved.getDatePublication()
+        ));
+
+        return mapper.toPostResponse(saved, 0L, 0L, 0L);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PostResponse> getPosts(Pageable pageable) {
+        return postRepository.findAll(pageable).map(this::toResponseWithCounts);
+    }
+
+    @Transactional(readOnly = true)
+    public PostResponse getPostById(Long id) {
+        Post post = findPostOrThrow(id);
+        return toResponseWithCounts(post);
+    }
+
+    @Transactional
+    public PostResponse updatePost(Long id, PostRequest request, Long userId, boolean isAdmin) {
+        Post post = findPostOrThrow(id);
+        checkOwnership(post.getUserId(), userId, isAdmin, "post");
+
+        post.setTitre(request.titre());
+        post.setContenu(request.contenu());
+        Post updated = postRepository.save(post);
+        return toResponseWithCounts(updated);
+    }
+
+    @Transactional
+    public void deletePost(Long id, Long userId, boolean isAdmin) {
+        Post post = findPostOrThrow(id);
+        checkOwnership(post.getUserId(), userId, isAdmin, "post");
+        postRepository.delete(post);
+        log.info("Deleted post id={} by userId={}", id, userId);
+    }
+
+    @Transactional
+    public CommentaireResponse addCommentaire(Long postId, CommentaireRequest request, Long userId) {
+        Post post = findPostOrThrow(postId);
+        Commentaire commentaire = Commentaire.builder()
+                .contenu(request.contenu())
+                .dateCommentaire(LocalDateTime.now())
+                .userId(userId)
+                .post(post)
+                .build();
+        Commentaire saved = commentaireRepository.save(commentaire);
+        return mapper.toCommentaireResponse(saved);
+    }
+
+    @Transactional
+    public CommentaireResponse updateCommentaire(Long postId, Long commentaireId, CommentaireRequest request, Long userId, boolean isAdmin) {
+        findPostOrThrow(postId);
+        Commentaire commentaire = commentaireRepository.findById(commentaireId)
+                .filter(c -> c.getPost().getId().equals(postId))
+                .orElseThrow(() -> new ResourceNotFoundException("Commentaire not found with id: " + commentaireId));
+        checkOwnership(commentaire.getUserId(), userId, isAdmin, "commentaire");
+
+        commentaire.setContenu(request.contenu());
+        return mapper.toCommentaireResponse(commentaireRepository.save(commentaire));
+    }
+
+    @Transactional
+    public void deleteCommentaire(Long postId, Long commentaireId, Long userId, boolean isAdmin) {
+        findPostOrThrow(postId);
+        Commentaire commentaire = commentaireRepository.findById(commentaireId)
+                .filter(c -> c.getPost().getId().equals(postId))
+                .orElseThrow(() -> new ResourceNotFoundException("Commentaire not found with id: " + commentaireId));
+        checkOwnership(commentaire.getUserId(), userId, isAdmin, "commentaire");
+        commentaireRepository.delete(commentaire);
+    }
+
+    @Transactional
+    public LikeResponse likePost(Long postId, Long userId) {
+        Post post = findPostOrThrow(postId);
+        if (likeRepository.existsByUserIdAndPostId(userId, postId)) {
+            throw new DuplicateResourceException("User has already liked post " + postId);
+        }
+        Like like = Like.builder()
+                .statut(Boolean.TRUE)
+                .userId(userId)
+                .post(post)
+                .build();
+        Like saved = likeRepository.save(like);
+        post.setPopulaire(post.getPopulaire() + 1);
+        postRepository.save(post);
+        return mapper.toLikeResponse(saved);
+    }
+
+    @Transactional
+    public void unlikePost(Long postId, Long userId) {
+        Post post = findPostOrThrow(postId);
+        Like like = likeRepository.findByUserIdAndPostId(userId, postId)
+                .orElseThrow(() -> new ResourceNotFoundException("Like not found for post " + postId));
+        likeRepository.delete(like);
+        post.setPopulaire(Math.max(0, post.getPopulaire() - 1));
+        postRepository.save(post);
+    }
+
+    @Transactional
+    public FavorisResponse addFavoris(Long postId, Long userId) {
+        Post post = findPostOrThrow(postId);
+        if (favorisRepository.existsByUserIdAndPostId(userId, postId)) {
+            throw new DuplicateResourceException("Post " + postId + " is already in user's favorites");
+        }
+        Favoris favoris = Favoris.builder()
+                .dateAjout(LocalDateTime.now())
+                .userId(userId)
+                .post(post)
+                .build();
+        return mapper.toFavorisResponse(favorisRepository.save(favoris));
+    }
+
+    @Transactional
+    public void removeFavoris(Long postId, Long userId) {
+        findPostOrThrow(postId);
+        Favoris favoris = favorisRepository.findByUserIdAndPostId(userId, postId)
+                .orElseThrow(() -> new ResourceNotFoundException("Favoris not found for post " + postId));
+        favorisRepository.delete(favoris);
+    }
+
+    private Post findPostOrThrow(Long id) {
+        return postRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
+    }
+
+    private void checkOwnership(Long ownerId, Long currentUserId, boolean isAdmin, String resourceName) {
+        if (!isAdmin && !ownerId.equals(currentUserId)) {
+            throw new ForbiddenOperationException("You are not allowed to modify this " + resourceName);
+        }
+    }
+
+    private PostResponse toResponseWithCounts(Post post) {
+        long commentairesCount = commentaireRepository.countByPostId(post.getId());
+        long likesCount = likeRepository.countByPostIdAndStatutTrue(post.getId());
+        long favorisCount = favorisRepository.countByPostId(post.getId());
+        return mapper.toPostResponse(post, commentairesCount, likesCount, favorisCount);
+    }
+}
