@@ -57,6 +57,13 @@
     return n || ('Transporteur #' + (t.idUtilisateur != null ? t.idUtilisateur : '?'));
   }
 
+  /* Nom complet de la personne (champs de User : prenom, nom) + email */
+  function personneT(t) {
+    var n = [t.prenom, t.nom].filter(function (x) { return x && String(x).trim(); }).join(' ').trim();
+    var mail = t.email ? String(t.email).trim() : '';
+    return [n, mail].filter(Boolean).join(' · ');
+  }
+
   function parseZones(v) {
     return String(v || '').split(',').map(function (z) { return z.trim(); }).filter(Boolean);
   }
@@ -173,18 +180,19 @@
 
       var rowsT = T.filter(function (t) {
         var zones = (t.zonesCouverture || []).join(' ');
-        return (nomT(t) + ' ' + t.telephone + ' ' + zones).toLowerCase().indexOf(q) !== -1;
+        return (nomT(t) + ' ' + personneT(t) + ' ' + t.telephone + ' ' + zones).toLowerCase().indexOf(q) !== -1;
       });
       $('#tbody-t').innerHTML = rowsT.length ? rowsT.map(function (t) {
         var val = t.statutValidation || 'EN_ATTENTE';
         var zones = t.zonesCouverture && t.zonesCouverture.length
           ? '<br><small>' + esc(t.zonesCouverture.join(', ')) + '</small>' : '';
+        var pers = personneT(t) ? '<br><small>' + esc(personneT(t)) + '</small>' : '';
         var btnValider = val !== 'VALIDE'
           ? '<button type="button" class="btn btn-outline-green btn-sm" data-action="val-t" data-statut="VALIDE" data-id="' + esc(t.id) + '">Valider</button>' : '';
         var btnRefuser = val !== 'REFUSE'
           ? '<button type="button" class="btn btn-outline-green btn-sm" data-action="val-t" data-statut="REFUSE" data-id="' + esc(t.id) + '">Refuser</button>' : '';
         return '<tr>' +
-          '<th scope="row">' + esc(nomT(t)) + zones + '</th>' +
+          '<th scope="row">' + esc(nomT(t)) + pers + zones + '</th>' +
           '<td>' + esc(t.telephone) + '</td>' +
           '<td><span class="tp-badge tp-' + esc(val) + '">' + esc(VALIDATIONS[val] || val) + '</span>' +
             (t.disponible === false ? ' <span class="tp-badge tp-OFF">Indisponible</span>' : '') + '</td>' +
@@ -228,6 +236,9 @@
       if (!t) return;
       editT = id;
       var f = $('#form-t');
+      setField(f, 'prenom', t.prenom);
+      setField(f, 'nom', t.nom);
+      setField(f, 'email', t.email);
       setField(f, 'nomEntreprise', t.nomEntreprise);
       setField(f, 'telephone', t.telephone);
       setField(f, 'idUtilisateur', t.idUtilisateur);
@@ -255,6 +266,11 @@
         telephone: f.elements['telephone'].value,
         nomEntreprise: (f.elements['nomEntreprise'].value || '').trim()
       };
+      /* Champs de User : facultatifs, envoyés seulement s'ils sont remplis */
+      ['prenom', 'nom', 'email'].forEach(function (k) {
+        var el = f.elements[k], v = el ? (el.value || '').trim() : '';
+        if (v) body[k] = v;
+      });
       if (f.elements['zonesCouverture']) body.zonesCouverture = parseZones(f.elements['zonesCouverture'].value);
       if (f.elements['disponible']) body.disponible = f.elements['disponible'].checked;
 

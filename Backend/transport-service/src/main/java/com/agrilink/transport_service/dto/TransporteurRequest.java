@@ -7,11 +7,14 @@ import java.util.List;
 
 /**
  * Création / modification d'un profil transporteur.
- * Le statut de validation n'est plus modifiable ici : il passe par
- * PATCH /transporteurs/{id}/validation (opération de l'administrateur).
+ * nom, prenom et email viennent de User (facultatifs pour l'instant).
+ * Le statut de validation passe par PATCH /transporteurs/{id}/validation.
  */
 public record TransporteurRequest(
         @NotNull Long idUtilisateur,
+        String nom,
+        String prenom,
+        String email,
         @NotBlank String telephone,
         @NotBlank String nomEntreprise,
         List<String> zonesCouverture,
