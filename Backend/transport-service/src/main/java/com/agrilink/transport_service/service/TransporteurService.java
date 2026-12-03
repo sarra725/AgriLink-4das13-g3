@@ -32,6 +32,9 @@ public class TransporteurService {
 
         return repository.save(Transporteur.builder()
                 .idUtilisateur(req.idUtilisateur())
+                .nom(req.nom())
+                .prenom(req.prenom())
+                .email(req.email())
                 .telephone(req.telephone())
                 .nomEntreprise(req.nomEntreprise())
                 .zonesCouverture(req.zonesCouverture() != null
@@ -73,6 +76,18 @@ public class TransporteurService {
         t.setNomEntreprise(req.nomEntreprise());
 
         // Champs facultatifs : s'ils sont absents, on garde la valeur actuelle
+        if (req.nom() != null) {
+            t.setNom(req.nom());
+        }
+
+        if (req.prenom() != null) {
+            t.setPrenom(req.prenom());
+        }
+
+        if (req.email() != null) {
+            t.setEmail(req.email());
+        }
+
         if (req.zonesCouverture() != null) {
             t.setZonesCouverture(req.zonesCouverture());
         }

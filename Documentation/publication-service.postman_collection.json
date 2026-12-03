@@ -1,0 +1,167 @@
+{
+  "info": {
+    "name": "AgriLink - Publication Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8085" },
+    { "key": "userId", "value": "1" },
+    { "key": "userRoles", "value": "AGRICULTEUR" },
+    { "key": "postId", "value": "1" },
+    { "key": "commentaireId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Create Post",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "X-User-Roles", "value": "{{userRoles}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Conseils d'irrigation\",\n  \"contenu\": \"Utilisez le goutte-à-goutte pour économiser l'eau.\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/posts", "host": ["{{baseUrl}}"], "path": ["posts"] }
+      }
+    },
+    {
+      "name": "List Posts (Paginated)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/posts?page=0&size=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["posts"],
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Post by ID",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/posts/{{postId}}", "host": ["{{baseUrl}}"], "path": ["posts", "{{postId}}"] }
+      }
+    },
+    {
+      "name": "Update Post",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "X-User-Roles", "value": "{{userRoles}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titre\": \"Conseils d'irrigation (mis à jour)\",\n  \"contenu\": \"Contenu mis à jour.\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/posts/{{postId}}", "host": ["{{baseUrl}}"], "path": ["posts", "{{postId}}"] }
+      }
+    },
+    {
+      "name": "Delete Post",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "X-User-Roles", "value": "{{userRoles}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/posts/{{postId}}", "host": ["{{baseUrl}}"], "path": ["posts", "{{postId}}"] }
+      }
+    },
+    {
+      "name": "Add Commentaire",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "X-User-Roles", "value": "{{userRoles}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contenu\": \"Très bon article !\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/posts/{{postId}}/commentaires", "host": ["{{baseUrl}}"], "path": ["posts", "{{postId}}", "commentaires"] }
+      }
+    },
+    {
+      "name": "Update Commentaire",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "X-User-Roles", "value": "{{userRoles}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contenu\": \"Commentaire modifié\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/posts/{{postId}}/commentaires/{{commentaireId}}", "host": ["{{baseUrl}}"], "path": ["posts", "{{postId}}", "commentaires", "{{commentaireId}}"] }
+      }
+    },
+    {
+      "name": "Delete Commentaire",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "X-User-Roles", "value": "{{userRoles}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/posts/{{postId}}/commentaires/{{commentaireId}}", "host": ["{{baseUrl}}"], "path": ["posts", "{{postId}}", "commentaires", "{{commentaireId}}"] }
+      }
+    },
+    {
+      "name": "Like Post",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "X-User-Roles", "value": "{{userRoles}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/posts/{{postId}}/likes", "host": ["{{baseUrl}}"], "path": ["posts", "{{postId}}", "likes"] }
+      }
+    },
+    {
+      "name": "Unlike Post",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "X-User-Roles", "value": "{{userRoles}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/posts/{{postId}}/likes", "host": ["{{baseUrl}}"], "path": ["posts", "{{postId}}", "likes"] }
+      }
+    },
+    {
+      "name": "Add Favoris",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "X-User-Roles", "value": "{{userRoles}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/posts/{{postId}}/favoris", "host": ["{{baseUrl}}"], "path": ["posts", "{{postId}}", "favoris"] }
+      }
+    },
+    {
+      "name": "Remove Favoris",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "X-User-Id", "value": "{{userId}}" },
+          { "key": "X-User-Roles", "value": "{{userRoles}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/posts/{{postId}}/favoris", "host": ["{{baseUrl}}"], "path": ["posts", "{{postId}}", "favoris"] }
+      }
+    }
+  ]
+}

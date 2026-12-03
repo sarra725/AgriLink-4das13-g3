@@ -7,9 +7,14 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+
         <module name="eureka" />
         <module name="Gateway" />
+
+        <module name="exploitation-service" />
         <module name="transport-service" />
+        <module name="eureka" />
+        <module name="Gateway" />
       </profile>
       <profile name="Annotation profile for AuthService" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
@@ -21,6 +26,15 @@
         <module name="FarmShopService" />
         <module name="AuthService" />
       </profile>
+      <profile name="Annotation profile for crop-health" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar" />
+        </processorPath>
+        <module name="crop-health" />
+      </profile>
     </annotationProcessing>
   </component>
   <component name="JavacSettings">
@@ -28,7 +42,11 @@
       <module name="AuthService" options="-parameters" />
       <module name="FarmShopService" options="-parameters" />
       <module name="Gateway" options="-parameters" />
+
+      <module name="crop-health" options="-parameters" />
+
       <module name="eureka" options="-parameters" />
+      <module name="exploitation-service" options="-parameters" />
       <module name="transport-service" options="-parameters" />
     </option>
   </component>

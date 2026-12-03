@@ -12,6 +12,9 @@
         <option value="$PROJECT_DIR$/Backend/transport-service/pom.xml" />
         <option value="$PROJECT_DIR$/Backend/AuthService/AuthService/pom.xml" />
         <option value="$PROJECT_DIR$/Backend/Gateway/pom.xml" />
+
+        <option value="$PROJECT_DIR$/Backend/gestion-sante-des-cultures-service/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/exploitation-service/pom.xml" />
       </list>
     </option>
   </component>
