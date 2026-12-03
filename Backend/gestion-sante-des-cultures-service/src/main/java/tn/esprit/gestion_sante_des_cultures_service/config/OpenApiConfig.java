@@ -21,6 +21,8 @@ public class OpenApiConfig {
                         .description("Microservice Crop Health : gestion des plantes, symptômes, maladies, règles de " +
                                 "diagnostic et traitements (administrateur) ; questionnaire et diagnostic des " +
                                 "maladies (agriculteur)."))
-                .servers(List.of(new Server().url("http://localhost:" + port).description("Local")));
+                .servers(List.of(
+                        new Server().url("http://localhost:8080/health").description("Via l'API Gateway"),
+                        new Server().url("http://localhost:" + port).description("Accès direct au microservice")));
     }
 }

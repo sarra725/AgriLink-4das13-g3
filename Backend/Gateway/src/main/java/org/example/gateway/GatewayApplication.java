@@ -31,19 +31,16 @@ public class GatewayApplication {
                 .route("transport", r -> r.path("/transport/**")
                         .filters(f -> f.stripPrefix(1))
                         .uri("lb://transport-service"))
-                // Communauté
-                .route("community", r -> r.path("/community/**")
-                        .filters(f -> f.stripPrefix(1))
-                        .uri("lb://community-service"))
-                // Gestion des publications (Blog)
-                .route("publication", r -> r.path("/posts/**")
+
+                .route("publication", r -> r.path("/publication/**")
+                        .filters(f -> f.stripPrefix(1)
+                                .removeRequestHeader("Origin"))
                         .uri("lb://publication-service"))
-                .route("publication-docs", r -> r.path("/publication/**")
-                        .filters(f -> f.stripPrefix(1))
-                        .uri("lb://publication-service"))
+
                 // Santé des cultures
                 .route("health", r -> r.path("/health/**")
-                        .filters(f -> f.stripPrefix(1))
+                        .filters(f -> f.stripPrefix(1)
+                                .removeRequestHeader("Origin"))
                         .uri("lb://health-service"))
                 // Service commun : Utilisateur & Sécurité
                 .route("user", r -> r.path("/user/**")
