@@ -15,6 +15,7 @@
 
         <option value="$PROJECT_DIR$/Backend/gestion-sante-des-cultures-service/pom.xml" />
         <option value="$PROJECT_DIR$/Backend/exploitation-service/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/publication-service/pom.xml" />
       </list>
     </option>
   </component>

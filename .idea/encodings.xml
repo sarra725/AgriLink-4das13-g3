@@ -7,6 +7,7 @@
     <file url="file://$PROJECT_DIR$/Backend/Gateway/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Backend/exploitation-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Backend/gestion-sante-des-cultures-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Backend/publication-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/Backend/transport-service/src/main/java" charset="UTF-8" />
   </component>
 </project>
