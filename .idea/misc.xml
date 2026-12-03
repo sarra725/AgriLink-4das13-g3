@@ -10,6 +10,8 @@
         <option value="$PROJECT_DIR$/Backend/EurekaServer/eureka/pom.xml" />
         <option value="$PROJECT_DIR$/Backend/FarmShopService/pom.xml" />
         <option value="$PROJECT_DIR$/Backend/transport-service/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/AuthService/AuthService/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/Gateway/pom.xml" />
       </list>
     </option>
   </component>

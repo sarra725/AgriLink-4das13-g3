@@ -43,6 +43,12 @@ public class GatewayApplication {
                 .route("user", r -> r.path("/user/**")
                         .filters(f -> f.stripPrefix(1))
                         .uri("lb://user-service"))
+
+                // AuthService : Keycloak et gestion des utilisateurs
+                .route("auth", r -> r.path("/auth/**")
+                        .filters(f -> f.stripPrefix(1))
+                        .uri("lb://AuthService"))
+
                 .build();
 
     }
