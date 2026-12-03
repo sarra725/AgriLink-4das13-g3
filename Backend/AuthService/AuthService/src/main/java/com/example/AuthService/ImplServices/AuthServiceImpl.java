@@ -30,10 +30,14 @@ public class AuthServiceImpl implements IAuthService {
     @Override
     public User register(UserRequest request) {
 
-        // Un visiteur ne peut pas devenir ADMIN
-        // en envoyant un rôle dans sa requête.
+        if (request.role() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Le rôle est obligatoire"
+            );
+        }
 
-        return saveNewUser(request, Role.CLIENT);
+        return saveNewUser(request, request.role());
     }
 
     // ==========================================
