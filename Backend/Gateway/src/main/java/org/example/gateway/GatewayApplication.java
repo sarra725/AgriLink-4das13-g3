@@ -38,6 +38,9 @@ public class GatewayApplication {
                 // Gestion des publications (Blog)
                 .route("publication", r -> r.path("/posts/**")
                         .uri("lb://publication-service"))
+                .route("publication-docs", r -> r.path("/publication/**")
+                        .filters(f -> f.stripPrefix(1))
+                        .uri("lb://publication-service"))
                 // Santé des cultures
                 .route("health", r -> r.path("/health/**")
                         .filters(f -> f.stripPrefix(1))
