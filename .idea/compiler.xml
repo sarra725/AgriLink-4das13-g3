@@ -12,24 +12,26 @@
         <module name="eureka" />
         <module name="Gateway" />
       </profile>
-      <profile name="Annotation profile for crop-health" enabled="true">
-        <sourceOutputDir name="target/generated-sources/annotations" />
-        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
-        <outputRelativeToContentRoot value="true" />
-        <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar" />
-        </processorPath>
-        <module name="crop-health" />
-      </profile>
       <profile name="Annotation profile for FarmShopService" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
         </processorPath>
         <module name="FarmShopService" />
         <module name="AuthService" />
+      </profile>
+      <profile name="Annotation profile for publication-service" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar" />
+        </processorPath>
+        <module name="publication-service" />
+        <module name="crop-health" />
       </profile>
     </annotationProcessing>
   </component>
@@ -41,6 +43,7 @@
       <module name="crop-health" options="-parameters" />
       <module name="eureka" options="-parameters" />
       <module name="exploitation-service" options="-parameters" />
+      <module name="publication-service" options="-parameters" />
       <module name="transport-service" options="-parameters" />
     </option>
   </component>
