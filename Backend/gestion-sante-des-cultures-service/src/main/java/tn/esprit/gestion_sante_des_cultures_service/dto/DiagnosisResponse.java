@@ -11,6 +11,7 @@ public record DiagnosisResponse(
         @Schema(example = "1") Long id,
         @Schema(example = "1") Long userId,
         @Schema(example = "1") Long farmId,
+        @Schema(description = "Culture malade (exploitation-service), null si non précisée", example = "1") Long cultureId,
         @Schema(example = "1") Long plantId,
         @Schema(example = "Tomate") String plantName,
         @Schema(example = "COMPLETED") DiagnosisStatus status,

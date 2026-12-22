@@ -48,6 +48,9 @@ public class Diagnosis {
     @Column(nullable = false)
     private Long plantId;
 
+    /** Facultatif : la culture malade, gérée par exploitation-service (un simple numéro, autre base). */
+    private Long cultureId;
+
     private LocalDateTime diagnosedAt;
 
     @Enumerated(EnumType.STRING)

@@ -1,0 +1,33 @@
+@for (r of diagnostic.results; track r.id) {
+  <div class="sa-resultat">
+    <div class="sa-resultat-tete">
+      <span>{{ r.diseaseName }}</span>
+      <span>{{ pourcentage(r.matchPercentage) }}</span>
+    </div>
+    <div class="sa-barre" aria-hidden="true"><span [style.width.%]="r.matchPercentage"></span></div>
+    <p class="sa-texte">{{ symptomes(r.explanation) }}</p>
+
+    <p class="form-label">Traitements conseillés</p>
+    @for (t of r.treatments; track t.id) {
+      <div class="sa-traitement">
+        <strong>{{ t.name }}</strong>
+        <span class="sa-badge ms-2" [class.jaune]="t.treatmentType === 'CHEMICAL'" [class.vert]="t.treatmentType === 'BIOLOGICAL'">{{ nomType(t.treatmentType) }}</span>
+        <dl>
+          @if (t.dosage) { <dt>Dosage</dt><dd>{{ t.dosage }}</dd> }
+          @if (t.frequency) { <dt>Fréquence</dt><dd>{{ t.frequency }}</dd> }
+          @if (t.duration) { <dt>Durée</dt><dd>{{ t.duration }}</dd> }
+          @if (t.instructions) { <dt>Instructions</dt><dd>{{ t.instructions }}</dd> }
+          @if (t.precautions) { <dt>Précautions</dt><dd>{{ t.precautions }}</dd> }
+        </dl>
+      </div>
+    } @empty {
+      <p>Aucun traitement enregistré : consultez un technicien agricole.</p>
+    }
+
+    @if (prevention(r.recommendation); as texte) {
+      <p class="mt-3 mb-0"><strong>Prévention :</strong> {{ texte }}</p>
+    }
+  </div>
+} @empty {
+  <p class="mb-0">Aucune maladie ne correspond assez aux symptômes cochés. Surveillez la plante et refaites un diagnostic si de nouveaux symptômes apparaissent.</p>
+}

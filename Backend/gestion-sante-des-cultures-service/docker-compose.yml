@@ -1,0 +1,53 @@
+# Santé des cultures : la base PostgreSQL et le microservice.
+#   docker compose up -d health-postgres   -> seulement la base (on lance le microservice dans IntelliJ)
+#   docker compose up -d --build           -> la base + le microservice
+name: agrilink-sante
+
+services:
+
+  health-postgres:
+    image: postgres:16
+    container_name: agrilink-health-postgres
+    environment:
+      POSTGRES_DB: crop_health_db
+      POSTGRES_USER: health_user
+      POSTGRES_PASSWORD: ${HEALTH_DB_PASSWORD:-health_pwd}
+    ports:
+      # 5433 sur le PC, car 5432 est déjà pris par le PostgreSQL de Keycloak
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - health_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U health_user -d crop_health_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  health-service:
+    build: .
+    container_name: agrilink-health-service
+    ports:
+      - "8081:8081"
+    environment:
+      TZ: Africa/Tunis
+      # Dans Docker, la base s'appelle « health-postgres » et non « localhost »
+      HEALTH_DB_URL: jdbc:postgresql://health-postgres:5432/crop_health_db
+      HEALTH_DB_USER: health_user
+      HEALTH_DB_PASSWORD: ${HEALTH_DB_PASSWORD:-health_pwd}
+      # host.docker.internal = le PC, où tournent Eureka et RabbitMQ
+      EUREKA_URL: http://host.docker.internal:8761/eureka
+      # On dit à Eureka : « je suis joignable sur localhost:8081 » (la Gateway tourne sur le PC)
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      EUREKA_INSTANCE_HOSTNAME: localhost
+      # RabbitMQ tourne sur le PC (docker-compose.yml de la racine, port 5672)
+      RABBITMQ_HOST: host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      health-postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  health_postgres_data:

@@ -52,11 +52,13 @@ public class DiagnosisService {
 
     // ---------- 1. démarrer ----------
 
+    /** userId est envoyé par la page Angular dans la demande. */
     public DiagnosisResponse start(CreateDiagnosisRequest request) {
         Plant plant = plantService.getActivePlant(request.plantId());
         Diagnosis diagnosis = Diagnosis.builder() // le builder initialise les listes answers et results
                 .userId(request.userId())
                 .farmId(request.farmId())
+                .cultureId(request.cultureId())
                 .plantId(plant.getId())
                 .notes(request.notes())
                 .status(DiagnosisStatus.IN_PROGRESS)

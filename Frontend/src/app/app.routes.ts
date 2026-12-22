@@ -8,5 +8,8 @@ export const routes: Routes = [
   { path: 'shop', loadComponent: () => import('./pages/FarmShop/shop.page').then(m => m.ShopPageComponent) },
   //{ path: 'visit', loadComponent: () => import('./pages/visit.page').then(m => m.VisitPageComponent) },
 
+  // Santé des cultures
+  { path: 'sante', loadChildren: () => import('./pages/sante/sante.routes').then(m => m.santeRoutes) },
+
   { path: '**', redirectTo: '' },
 ];
