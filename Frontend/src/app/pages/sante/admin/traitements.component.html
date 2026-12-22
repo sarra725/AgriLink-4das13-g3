@@ -1,0 +1,82 @@
+<h1 class="sa-titre">Traitements</h1>
+<p class="sa-intro">Les solutions conseillées à l'agriculteur. On choisit dans « Maladies » quels traitements soignent quelle maladie.</p>
+@if (message()) { <div class="sa-ok" role="status">{{ message() }}</div> }
+@if (erreur()) { <div class="sa-alerte" role="alert">{{ erreur() }}</div> }
+
+<div class="info-card sa-carte">
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>{{ enEdition() ? 'Modifier : ' + enEdition()!.name : 'Nouveau traitement' }}</h3>
+  <form #f (submit)="enregistrer($event, f)">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="name">Nom <span class="text-soil">*</span></label>
+        <input id="name" name="name" type="text" class="form-control" placeholder="Bouillie bordelaise" maxlength="150" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="treatmentType">Type <span class="text-soil">*</span></label>
+        <select id="treatmentType" name="treatmentType" class="form-select" required>
+          @for (type of types; track type) {
+            <option [value]="type">{{ nomType(type) }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="dosage">Dosage</label>
+        <input id="dosage" name="dosage" type="text" class="form-control" placeholder="20 g/L" maxlength="255" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="frequency">Fréquence</label>
+        <input id="frequency" name="frequency" type="text" class="form-control" placeholder="Tous les 10 jours" maxlength="255" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="duration">Durée</label>
+        <input id="duration" name="duration" type="text" class="form-control" placeholder="3 semaines" maxlength="255" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="instructions">Instructions</label>
+        <input id="instructions" name="instructions" type="text" class="form-control" placeholder="Pulvériser sur tout le feuillage" />
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="precautions">Précautions</label>
+        <input id="precautions" name="precautions" type="text" class="form-control" placeholder="Porter des gants, ne pas traiter avant la pluie" />
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn btn-straw" type="submit">{{ enEdition() ? 'Enregistrer les modifications' : 'Ajouter le traitement' }}</button>
+      @if (enEdition()) {
+        <button class="btn btn-outline-green" type="button" (click)="annuler(f)">Annuler</button>
+      }
+    </div>
+  </form>
+</div>
+
+<div class="info-card">
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-check"></use></svg>Traitements enregistrés</h3>
+  <div class="sa-tableau">
+    <table class="price-table">
+      <thead><tr><th scope="col">Nom</th><th scope="col">Type</th><th scope="col">Dosage</th><th scope="col">Fréquence</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        @for (traitement of traitements(); track traitement.id) {
+          <tr>
+            <th scope="row">{{ traitement.name }}</th>
+            <td><span class="sa-badge" [class.jaune]="traitement.treatmentType === 'CHEMICAL'" [class.vert]="traitement.treatmentType === 'BIOLOGICAL'">{{ nomType(traitement.treatmentType) }}</span></td>
+            <td>{{ traitement.dosage }}</td>
+            <td>{{ traitement.frequency }}</td>
+            <td><span class="sa-badge" [class.vert]="traitement.active" [class.rouge]="!traitement.active">{{ traitement.active ? 'actif' : 'désactivé' }}</span></td>
+            <td>
+              <div class="sa-actions">
+                <button class="btn btn-outline-green btn-sm" type="button" (click)="modifier(traitement, f)">Modifier</button>
+                @if (traitement.active) {
+                  <button class="btn btn-outline-green btn-sm" type="button" (click)="desactiver(traitement)">Désactiver</button>
+                } @else {
+                  <button class="btn btn-outline-green btn-sm" type="button" (click)="reactiver(traitement)">Réactiver</button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="6" class="sa-vide">Aucun traitement. Ajoutez le premier avec le formulaire.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

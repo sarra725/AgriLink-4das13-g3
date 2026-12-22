@@ -1,0 +1,73 @@
+<h1 class="sa-titre">Plantes</h1>
+<p class="sa-intro">Les plantes que l'agriculteur peut choisir pour un diagnostic. Une plante désactivée n'apparaît plus, mais l'historique est conservé.</p>
+@if (message()) { <div class="sa-ok" role="status">{{ message() }}</div> }
+@if (erreur()) { <div class="sa-alerte" role="alert">{{ erreur() }}</div> }
+
+<div class="info-card sa-carte">
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>{{ enEdition() ? 'Modifier : ' + enEdition()!.name : 'Nouvelle plante' }}</h3>
+  <form #f (submit)="enregistrer($event, f)">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="name">Nom <span class="text-soil">*</span></label>
+        <input id="name" name="name" type="text" class="form-control" placeholder="Tomate" maxlength="150" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="scientificName">Nom scientifique</label>
+        <input id="scientificName" name="scientificName" type="text" class="form-control" placeholder="Solanum lycopersicum" maxlength="150" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="family">Famille</label>
+        <input id="family" name="family" type="text" class="form-control" placeholder="Solanaceae" maxlength="100" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="variety">Variété</label>
+        <input id="variety" name="variety" type="text" class="form-control" placeholder="Roma" maxlength="100" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="description">Description</label>
+        <input id="description" name="description" type="text" class="form-control" placeholder="Culture maraîchère sous serre" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="imageUrl">Adresse de l'image</label>
+        <input id="imageUrl" name="imageUrl" type="text" class="form-control" placeholder="https://exemple.com/tomate.jpg" maxlength="500" />
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn btn-straw" type="submit">{{ enEdition() ? 'Enregistrer les modifications' : 'Ajouter la plante' }}</button>
+      @if (enEdition()) {
+        <button class="btn btn-outline-green" type="button" (click)="annuler(f)">Annuler</button>
+      }
+    </div>
+  </form>
+</div>
+
+<div class="info-card">
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-sprout"></use></svg>Plantes enregistrées</h3>
+  <div class="sa-tableau">
+    <table class="price-table">
+      <thead><tr><th scope="col">Nom</th><th scope="col">Famille</th><th scope="col">Variété</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        @for (plante of plantes(); track plante.id) {
+          <tr>
+            <th scope="row">{{ plante.name }}<small>{{ plante.scientificName }}</small></th>
+            <td>{{ plante.family }}</td>
+            <td>{{ plante.variety }}</td>
+            <td><span class="sa-badge" [class.vert]="plante.active" [class.rouge]="!plante.active">{{ plante.active ? 'active' : 'désactivée' }}</span></td>
+            <td>
+              <div class="sa-actions">
+                <button class="btn btn-outline-green btn-sm" type="button" (click)="modifier(plante, f)">Modifier</button>
+                @if (plante.active) {
+                  <button class="btn btn-outline-green btn-sm" type="button" (click)="desactiver(plante)">Désactiver</button>
+                } @else {
+                  <button class="btn btn-outline-green btn-sm" type="button" (click)="reactiver(plante)">Réactiver</button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="5" class="sa-vide">Aucune plante. Ajoutez la première avec le formulaire.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
