@@ -22,7 +22,7 @@
         <module name="FarmShopService" />
         <module name="AuthService" />
       </profile>
-      <profile name="Annotation profile for publication-service" enabled="true">
+      <profile name="Annotation profile for crop-health" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
