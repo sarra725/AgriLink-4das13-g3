@@ -18,3 +18,24 @@ export interface OffreProduit {
   agriculteur?: Agriculteur;
   agriculteurId?: number;
 }
+export interface OffreProduitRequest {
+
+  nomProduit: string;
+
+  description: string;
+
+  prixUnitaire: number;
+
+  unite: string;
+
+  quantiteDispo: number;
+
+  qualite: string;
+
+  categorie: string;
+
+  imageUrl: string;
+
+  agriculteurId: number;
+
+}

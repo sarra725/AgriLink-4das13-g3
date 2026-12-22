@@ -27,5 +27,7 @@ public interface PaymentRepository
             value = "SELECT * FROM payments WHERE id = :id FOR UPDATE",
             nativeQuery = true
     )
-    Optional<Payment> findByIdForUpdate(@Param("id") Long id);
+    Optional<Payment> findByIdForUpdate(
+            @Param("id") Long id
+    );
 }

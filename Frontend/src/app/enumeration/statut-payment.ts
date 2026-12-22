@@ -1,6 +1,13 @@
 export enum StatutPayment {
+
   EN_ATTENTE = 'EN_ATTENTE',
-  CONFIRME = 'CONFIRME',
+
+  REUSSI = 'REUSSI',
+
   ECHOUE = 'ECHOUE',
+
+  REMBOURSE = 'REMBOURSE',
+
   ANNULE = 'ANNULE'
+
 }

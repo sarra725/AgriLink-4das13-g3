@@ -1,5 +1,6 @@
 package com.example.FarmShopService.ImplServices;
 
+import com.example.FarmShopService.Interfservices.INotificationService;
 import com.example.FarmShopService.Interfservices.IPaymentService;
 import com.example.FarmShopService.dto.*;
 import com.example.FarmShopService.entities.*;
@@ -26,6 +27,7 @@ public class PaymentServiceImpl implements IPaymentService {
     private final CommandeRepository commandeRepository;
     private final CarteBancaireRepository carteBancaireRepository;
     private final UserRepository userRepository;
+    private final INotificationService notificationService;
 
     // ==========================================
     // 1. EFFECTUER UN PAIEMENT
@@ -40,10 +42,12 @@ public class PaymentServiceImpl implements IPaymentService {
         );
 
         verifierClientCommande(
-                commande, request.getClientId()
+                commande,
+                request.getClientId()
         );
 
-        if (commande.getStatut() != StatutCommande.ACCEPTEE) {
+        if (commande.getStatut()
+                != StatutCommande.ACCEPTEE) {
 
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -64,20 +68,64 @@ public class PaymentServiceImpl implements IPaymentService {
 
         payment.setCommande(commande);
 
-        // Montant récupéré automatiquement
-        payment.setMontant(commande.getMontantTotal());
+        // Montant calculé côté backend
+        payment.setMontant(
+                commande.getMontantTotal()
+        );
 
-        payment.setDatePayment(LocalDateTime.now());
+        payment.setDatePayment(
+                LocalDateTime.now()
+        );
 
-        appliquerMethode(payment, commande, request);
+        appliquerMethode(
+                payment,
+                commande,
+                request
+        );
 
         commande.setPayment(payment);
 
-        return toResponse(
-                paymentRepository.save(payment)
-        );
-    }
+        Payment savedPayment =
+                paymentRepository.save(payment);
 
+        // Notification uniquement si paiement réussi
+
+        if (savedPayment.getStatut()
+                == StatutPayment.REUSSI) {
+
+            notificationService.creerNotification(
+
+                    commande.getAgriculteur().getId(),
+
+                    commande.getId(),
+
+                    "Payment received",
+
+                    "Payment of "
+                            + savedPayment.getMontant()
+                            + " DT has been received for order #"
+                            + commande.getId()
+                            + ". You can now prepare the order.",
+
+                    TypeNotification.PAIEMENT_EFFECTUE
+            );
+
+            // Supprimer l'ancienne notification
+            // d'acceptation chez le client
+
+            notificationService.supprimerNotificationCommande(
+
+                    commande.getId(),
+
+                    commande.getClient().getId(),
+
+                    TypeNotification.COMMANDE_ACCEPTEE
+            );
+
+        }
+
+        return toResponse(savedPayment);
+    }
     // ==========================================
     // 2. AFFICHER UN PAIEMENT PAR ID
     // ==========================================

@@ -4,9 +4,8 @@ import com.example.FarmShopService.entities.OffreProduit;
 import com.example.FarmShopService.enumeration.CategorieProduit;
 import com.example.FarmShopService.enumeration.StatutOffre;
 
-import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
+
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -49,8 +48,10 @@ public interface OffreProduitRepository
     boolean existsByIdOffreAndLignesCommandesIsNotEmpty(
             Long idOffre
     );
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT o FROM OffreProduit o WHERE o.idOffre = :id")
+    @Query(
+            value = "SELECT * FROM offres_produits WHERE id_offre = :id FOR UPDATE",
+            nativeQuery = true
+    )
     Optional<OffreProduit> findByIdForUpdate(
             @Param("id") Long id);
 }
