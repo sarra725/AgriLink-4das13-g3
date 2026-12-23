@@ -1,0 +1,14 @@
+.community-hero h1 {
+  color: var(--green-800, #1f4d36);
+  font-weight: 700;
+}
+
+.card {
+  border-radius: 12px;
+  border: 1px solid rgba(31, 77, 54, 0.12);
+}
+
+.nav-link.active {
+  font-weight: 700;
+  color: var(--green-800, #1f4d36);
+}

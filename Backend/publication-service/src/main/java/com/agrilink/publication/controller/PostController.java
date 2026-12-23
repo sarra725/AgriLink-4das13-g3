@@ -55,6 +55,11 @@ public class PostController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/{id}/commentaires")
+    public ResponseEntity<java.util.List<CommentaireResponse>> getCommentaires(@PathVariable Long id) {
+        return ResponseEntity.ok(postService.getCommentaires(id));
+    }
+
     @PostMapping("/{id}/commentaires")
     public ResponseEntity<CommentaireResponse> addCommentaire(
             @PathVariable Long id,

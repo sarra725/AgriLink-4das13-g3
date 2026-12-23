@@ -72,6 +72,9 @@ export const routes: Routes = [
 ,
   // Santé des cultures
   { path: 'sante', loadChildren: () => import('./pages/sante/sante.routes').then(m => m.santeRoutes) },
+
+  // Community (Publications / Blog)
+  { path: 'community', loadComponent: () => import('./pages/community/community.page').then(m => m.CommunityPageComponent) },
   
 {
   path: 'payment-methods', canActivate: [clientGuard],

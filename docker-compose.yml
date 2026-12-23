@@ -1,16 +1,17 @@
 services:
-  publication-mysql:
-    image: mysql:8.0
-    container_name: agrilink-publication-mysql
+  publication-postgres:
+    image: postgres:16-alpine
+    container_name: agrilink-publication-postgres
     environment:
-      MYSQL_DATABASE: agrilink_publication
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      POSTGRES_DB: ${DB_NAME:agrilink_publication}
+      POSTGRES_USER: ${DB_USER:postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:postgres}
     ports:
-      - "3307:3306"
+      - "5432:5432"
     volumes:
-      - publication_mysql_data:/var/lib/mysql
+      - publication_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:postgres} -d ${DB_NAME:agrilink_publication}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -32,22 +33,22 @@ services:
       context: ./Backend/publication-service
     container_name: agrilink-publication-service
     ports:
-      - "8086:8086"
+      - "8087:8087"
     environment:
-      SERVER_PORT: 8086
-      DB_HOST: publication-mysql
-      DB_PORT: 3306
-      DB_NAME: agrilink_publication
-      DB_USER: root
-      DB_PASSWORD: ""
+      SERVER_PORT: 8087
+      DB_HOST: publication-postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:agrilink_publication}
+      DB_USER: ${DB_USER:postgres}
+      DB_PASSWORD: ${DB_PASSWORD:postgres}
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
       EUREKA_URL: http://host.docker.internal:8761/eureka
     depends_on:
-      publication-mysql:
+      publication-postgres:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
 
 volumes:
-  publication_mysql_data:
+  publication_postgres_data:
