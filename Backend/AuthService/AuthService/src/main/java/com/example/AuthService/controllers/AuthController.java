@@ -327,9 +327,22 @@ public class AuthController {
 
     ) {
 
-        return authService.getMyProfile(
+        User user = authService.getMyProfile(
                 currentUser.keycloakId()
         );
+
+        if (!Boolean.TRUE.equals(user.getActif()) ||
+                user.getRole() == null ||
+                !currentUser.hasRole(user.getRole().name())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Compte inactif ou rôle non autorisé"
+            );
+
+        }
+
+        return user;
     }
 
     // ==========================================

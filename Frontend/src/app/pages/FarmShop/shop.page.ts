@@ -199,6 +199,33 @@ readonly canManageSelectedOrder = computed(() => {
 
 });
 
+
+// ==================== USER ACCOUNT ====================
+
+readonly profileOpen = signal(false);
+
+toggleProfile(): void {
+
+  this.profileOpen.update(value => !value);
+
+}
+
+async logout(): Promise<void> {
+
+  this.profileOpen.set(false);
+
+  this.notificationOpen.set(false);
+
+  this.notificationSubscription?.unsubscribe();
+
+  this.offresSubscription?.unsubscribe();
+
+  this.basket.clear();
+
+  await this.session.logout();
+
+}
+
   // ==================== CONFIGURATION ====================
 
   readonly backendUrl = 'http://localhost:8084';
@@ -293,7 +320,7 @@ async openPayment(): Promise<void> {
     );
 
     if (
-      this.session.userId() !== clientId ||
+     this.session.user()?.id !== clientId ||
       !this.paymentOpen() ||
       this.selectedOrder()?.id !== order.id
     ) {
@@ -549,6 +576,8 @@ async confirmPayment(): Promise<void> {
   loading = signal(true);
 
   errorMessage = signal('');
+
+  
 
 
   // ==================== NOTIFICATIONS ====================
@@ -1013,59 +1042,8 @@ ngOnInit(): void {
   }
 
 
-  // ==================== SESSION & ROLES ====================
 
-switchRole(
-  role: Role.CLIENT | Role.AGRICULTEUR
-): void {
 
-if (
-
-   this.submittingOrder() ||
-
-  this.processingOrder() ||
-
-  this.processingPayment() ||
-
-  this.paymentLoading() ||
-
-  this.savingProduct()
-
-) {
-  return;
-}
-
-this.closeProductModal();
-
-this.closePayment();
-
-this.closeOrderDetails();
-
-  this.createdOrders.set([]);
-
-  this.orderSuccessMessage.set('');
-
-  this.orderErrorMessage.set('');
-
-  this.session.switchRole(role);
-
-  this.notificationOpen.set(false);
-
-  this.selectedCategory.set('all');
-
-  this.selectedSort.set('featured');
-
-  clearTimeout(this.basketMessageTimer);
-
-  this.basketMessage.set('');
-
-  this.resetCheckoutMessages();
-
-  this.loadOffres();
-
-  this.startNotificationPolling();
-
-}
 
 
   // ==================== NOTIFICATIONS ====================
@@ -1138,9 +1116,11 @@ markNotificationAsRead(notification: Notification): void {
 
       next: updatedNotification => {
 
-        if (this.session.userId() !== userId) {
-          return;
-        }
+      if (this.session.user()?.id !== userId) {
+
+  return;
+
+}
 
         this.notifications.update(items =>
           items.map(item =>
@@ -1172,9 +1152,11 @@ markAllNotificationsAsRead(): void {
 
       next: () => {
 
-        if (this.session.userId() !== userId) {
-          return;
-        }
+       if (this.session.user()?.id !== userId) {
+
+  return;
+
+}
 
         this.notifications.update(items =>
           items.map(item => ({

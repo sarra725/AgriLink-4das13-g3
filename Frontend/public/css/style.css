@@ -3033,3 +3033,386 @@ img { max-width: 100%; height: auto; display: block; }
   color: white;
 
 }
+
+/* ==================== ADD PAYMENT METHOD ==================== */
+
+.add-payment-method-link {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+  width: 100%;
+
+  padding: 14px;
+
+  margin: 15px 0 20px;
+
+  border: 1.5px dashed #a7bc9f;
+
+  border-radius: 10px;
+
+  background: #f1f5ed;
+
+  color: #285943;
+
+  text-decoration: none;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  transition: background 0.2s;
+
+}
+
+.add-payment-method-link:hover {
+
+  background: #e3efdc;
+
+  color: #285943;
+
+}
+
+.add-payment-method-link .ico {
+
+  width: 23px;
+
+  height: 23px;
+
+}
+
+
+
+/* ==================== ACCOUNT PROFILE MENU ==================== */
+
+.account-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* ==================== PROFILE BUTTON ==================== */
+
+.account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 6px 12px 6px 6px;
+
+  background: #fffdf7;
+  border: 1px solid #d3d9c8;
+  border-radius: 50px;
+
+  color: #24543f;
+  font-family: inherit;
+
+  cursor: pointer;
+
+  box-shadow: 0 2px 6px rgba(36, 84, 63, 0.05);
+
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.account-trigger:hover,
+.account-trigger[aria-expanded="true"] {
+  background: #f2f5ec;
+  border-color: #8eaa91;
+  box-shadow: 0 4px 12px rgba(36, 84, 63, 0.1);
+}
+
+.account-trigger:focus-visible {
+  outline: 2px solid #50785b;
+  outline-offset: 3px;
+}
+
+/* ==================== PROFILE AVATAR ==================== */
+
+.account-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: linear-gradient(
+    145deg,
+    #356a4d,
+    #1c4431
+  );
+
+  color: #f2d58a;
+
+  font-size: 17px;
+  font-weight: 700;
+
+  border: 1px solid rgba(231, 203, 121, 0.6);
+}
+
+/* ==================== PROFILE TEXT ==================== */
+
+.account-trigger-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.account-name {
+  color: #24543f;
+
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+
+  text-transform: capitalize;
+
+  max-width: 85px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.account-role {
+  color: #7a8573;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* ==================== CHEVRON ==================== */
+
+.account-chevron {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  color: #50725b;
+
+  transition: transform 0.2s ease;
+}
+
+.account-chevron.rotated {
+  transform: rotate(180deg);
+}
+
+/* ==================== DROPDOWN ==================== */
+
+.account-dropdown {
+  position: absolute;
+
+  right: 0;
+  top: calc(100% + 14px);
+
+  width: 270px;
+  max-width: calc(100vw - 24px);
+  padding: 10px;
+
+  background: #fffdf7;
+
+  border: 1px solid #e0dfd1;
+  border-radius: 18px;
+
+  box-shadow: 0 14px 40px rgba(25, 55, 38, 0.15);
+
+  z-index: 1100;
+
+  animation: accountDropdownIn 0.18s ease-out;
+}
+
+@keyframes accountDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==================== USER INFORMATION ==================== */
+
+.account-information {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px 8px 15px;
+  margin-bottom: 7px;
+
+  border-bottom: 1px solid #e7e2d5;
+}
+
+.account-avatar-lg {
+  width: 46px;
+  height: 46px;
+
+  font-size: 21px;
+}
+
+.account-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+
+
+.account-dropdown a:hover {
+  background: #edf2e8;
+  color: #24543f;
+}
+
+.account-dropdown a:focus-visible,
+.account-dropdown button:focus-visible {
+  outline: 2px solid #50785b;
+}
+
+/* ==================== MENU ICONS ==================== */
+
+.account-menu-icon {
+  width: 21px;
+  height: 21px;
+
+  flex-shrink: 0;
+
+  color: #3c694d;
+}
+
+.account-link-arrow {
+  width: 15px;
+  height: 15px;
+
+  margin-left: auto;
+
+  color: #8d9888;
+}
+
+/* ==================== LOGOUT ==================== */
+
+.account-divider {
+  height: 1px;
+  margin: 7px 4px;
+  background: #e7e2d5;
+}
+
+.account-dropdown .account-logout {
+  color: #b44545;
+}
+
+.account-logout .account-menu-icon {
+  color: #b44545;
+}
+
+.account-dropdown .account-logout:hover {
+  background: #fbeceb;
+}
+
+/* ==================== RESPONSIVE ==================== */
+
+@media (max-width: 576px) {
+
+  .account-trigger {
+    gap: 6px;
+    padding: 5px 8px 5px 5px;
+  }
+
+  .account-trigger-text {
+    display: none;
+  }
+
+  .account-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .account-chevron {
+    width: 15px;
+    height: 15px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .account-dropdown {
+    animation: none;
+  }
+
+  .account-trigger,
+  .account-chevron {
+    transition: none;
+  }
+
+}
+/* ==================== ACCOUNT INFORMATION ==================== */
+
+.account-information strong {
+  color: #24543f;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.account-information small {
+  color: #7c8876;
+  font-size: 12px;
+}
+
+/* ==================== MENU LINKS ==================== */
+
+.account-dropdown a,
+.account-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 13px 10px;
+
+  border: 0;
+  border-radius: 10px;
+
+  background: transparent;
+
+  color: #314b39;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+
+  text-align: left;
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.account-dropdown a:hover {
+  background: #edf2e8;
+  color: #24543f;
+}
+
+.account-dropdown .account-logout {
+  color: #b44545;
+}

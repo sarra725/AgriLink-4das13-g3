@@ -2,6 +2,7 @@ package com.example.FarmShopService.entities;
 
 import com.example.FarmShopService.enumeration.Role;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -19,6 +20,9 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
+    private String keycloakId;
+
     @Column(nullable = false)
     private String nom;
 
@@ -28,8 +32,11 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
+    // Ancienne colonne conservée pour compatibilité.
+    // Le vrai mot de passe est géré par Keycloak.
+
     @JsonIgnore
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String password;
 
     private String telephone;
@@ -45,13 +52,16 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
+
     private String entreprise;
 
     @PrePersist
     protected void onCreate() {
 
         if (dateCreation == null) {
+
             dateCreation = LocalDateTime.now();
+
         }
     }
 }

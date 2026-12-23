@@ -43,4 +43,14 @@ public interface CommandeRepository
             Long agriculteurId,
             StatutPayment statut
     );
+
+    boolean existsByIdAndClientId(
+            Long id,
+            Long clientId
+    );
+
+    boolean existsByIdAndAgriculteurId(
+            Long id,
+            Long agriculteurId
+    );
 }
