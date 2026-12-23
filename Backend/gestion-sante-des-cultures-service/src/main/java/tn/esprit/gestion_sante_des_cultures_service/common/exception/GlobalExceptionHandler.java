@@ -23,6 +23,16 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, "Ressource introuvable", ex.getMessage());
     }
 
+    @ExceptionHandler(AccesRefuseException.class)
+    public ProblemDetail handleAccesRefuse(AccesRefuseException ex) {
+        return problem(HttpStatus.FORBIDDEN, "Accès refusé", ex.getMessage());
+    }
+
+    @ExceptionHandler(ServiceIndisponibleException.class)
+    public ProblemDetail handleServiceIndisponible(ServiceIndisponibleException ex) {
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, "Service indisponible", ex.getMessage());
+    }
+
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleConflict(ConflictException ex) {
         return problem(HttpStatus.CONFLICT, "Conflit", ex.getMessage());

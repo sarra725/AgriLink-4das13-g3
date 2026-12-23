@@ -1001,10 +1001,15 @@
     initBooking();
     initCounters();
     initReveal();
-    initSmoothAnchors();
-    initShopFilters();
-    initCart();
-    initPostcodeChecker();
+initSmoothAnchors();
+
+// Le Marketplace est désormais géré par Angular
+if (!document.querySelector('app-shop-page')) {
+  initShopFilters();
+  initCart();
+}
+
+initPostcodeChecker();
     initFarmMap();
     initPickEstimator();
     initCopyAddress();

@@ -1,0 +1,60 @@
+<h1 class="sa-titre">Symptômes</h1>
+<p class="sa-intro">Les signes visibles sur une plante. On les associe ensuite à une plante dans « Questionnaires ».</p>
+@if (message()) { <div class="sa-ok" role="status">{{ message() }}</div> }
+@if (erreur()) { <div class="sa-alerte" role="alert">{{ erreur() }}</div> }
+
+<div class="info-card sa-carte">
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>{{ enEdition() ? 'Modifier : ' + enEdition()!.name : 'Nouveau symptôme' }}</h3>
+  <form #f (submit)="enregistrer($event, f)">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="name">Nom <span class="text-soil">*</span></label>
+        <input id="name" name="name" type="text" class="form-control" placeholder="Duvet blanc sous les feuilles" maxlength="150" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="imageUrl">Adresse de l'image</label>
+        <input id="imageUrl" name="imageUrl" type="text" class="form-control" placeholder="https://exemple.com/duvet.jpg" maxlength="500" />
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="description">Description</label>
+        <input id="description" name="description" type="text" class="form-control" placeholder="Feutrage blanc visible sur la face inférieure des feuilles" />
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn btn-straw" type="submit">{{ enEdition() ? 'Enregistrer les modifications' : 'Ajouter le symptôme' }}</button>
+      @if (enEdition()) {
+        <button class="btn btn-outline-green" type="button" (click)="annuler(f)">Annuler</button>
+      }
+    </div>
+  </form>
+</div>
+
+<div class="info-card">
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-leaf"></use></svg>Symptômes enregistrés</h3>
+  <div class="sa-tableau">
+    <table class="price-table">
+      <thead><tr><th scope="col">Nom</th><th scope="col">Description</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        @for (symptome of symptomes(); track symptome.id) {
+          <tr>
+            <th scope="row">{{ symptome.name }}</th>
+            <td>{{ symptome.description }}</td>
+            <td><span class="sa-badge" [class.vert]="symptome.active" [class.rouge]="!symptome.active">{{ symptome.active ? 'actif' : 'désactivé' }}</span></td>
+            <td>
+              <div class="sa-actions">
+                <button class="btn btn-outline-green btn-sm" type="button" (click)="modifier(symptome, f)">Modifier</button>
+                @if (symptome.active) {
+                  <button class="btn btn-outline-green btn-sm" type="button" (click)="desactiver(symptome)">Désactiver</button>
+                } @else {
+                  <button class="btn btn-outline-green btn-sm" type="button" (click)="reactiver(symptome)">Réactiver</button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="4" class="sa-vide">Aucun symptôme. Ajoutez le premier avec le formulaire.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

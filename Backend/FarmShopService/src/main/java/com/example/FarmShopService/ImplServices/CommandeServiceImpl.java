@@ -1,6 +1,7 @@
 package com.example.FarmShopService.ImplServices;
 
 import com.example.FarmShopService.Interfservices.ICommandeService;
+import com.example.FarmShopService.Interfservices.INotificationService;
 import com.example.FarmShopService.dto.*;
 import com.example.FarmShopService.entities.*;
 import com.example.FarmShopService.enumeration.*;
@@ -26,7 +27,7 @@ public class CommandeServiceImpl implements ICommandeService {
     private final CommandeRepository commandeRepository;
     private final OffreProduitRepository offreProduitRepository;
     private final UserRepository userRepository;
-
+    private final INotificationService notificationService;
 
     // ==========================================
     // 1. PASSER UNE COMMANDE
@@ -44,17 +45,40 @@ public class CommandeServiceImpl implements ICommandeService {
         Commande commande = new Commande();
 
         commande.setClient(client);
+
         commande.setAdresseLivraison(
                 request.getAdresseLivraison()
         );
 
-        commande.setStatut(StatutCommande.EN_ATTENTE);
+        commande.setStatut(
+                StatutCommande.EN_ATTENTE
+        );
 
         remplirCommande(commande, request);
 
-        return toResponse(
-                commandeRepository.save(commande)
+        Commande savedCommande =
+                commandeRepository.save(commande);
+
+        // Notification de l'agriculteur concerne
+
+        notificationService.creerNotification(
+
+                savedCommande.getAgriculteur().getId(),
+
+                savedCommande.getId(),
+
+                "New order received",
+
+                client.getPrenom() + " " +
+                        client.getNom() +
+                        " placed order #" +
+                        savedCommande.getId() +
+                        ". Please review and accept or reject this order.",
+
+                TypeNotification.NOUVELLE_COMMANDE
         );
+
+        return toResponse(savedCommande);
     }
 
 
@@ -268,9 +292,37 @@ public class CommandeServiceImpl implements ICommandeService {
 
         commande.setStatut(StatutCommande.ACCEPTEE);
 
-        return toResponse(
-                commandeRepository.save(commande)
+        Commande savedCommande =
+                commandeRepository.save(commande);
+
+        // Supprimer la notification de l'agriculteur
+
+        notificationService.supprimerNotificationCommande(
+                savedCommande.getId(),
+                savedCommande.getAgriculteur().getId(),
+                TypeNotification.NOUVELLE_COMMANDE
         );
+
+        // Envoyer une notification au client
+
+        notificationService.creerNotification(
+                savedCommande.getClient().getId(),
+
+                savedCommande.getId(),
+
+                "Order accepted",
+
+                "Your order #" + savedCommande.getId()
+                        + " has been accepted by "
+                        + savedCommande.getAgriculteur().getPrenom()
+                        + " "
+                        + savedCommande.getAgriculteur().getNom()
+                        + ". You can now proceed to payment.",
+
+                TypeNotification.COMMANDE_ACCEPTEE
+        );
+
+        return toResponse(savedCommande);
     }
 
 
@@ -288,13 +340,41 @@ public class CommandeServiceImpl implements ICommandeService {
 
         verifierAbsencePaiement(commande);
 
+        // Restaurer le stock
+
         restituerStock(commande);
 
         commande.setStatut(StatutCommande.REFUSEE);
 
-        return toResponse(
-                commandeRepository.save(commande)
+        Commande savedCommande =
+                commandeRepository.save(commande);
+
+        // Supprimer la notification de l'agriculteur
+
+        notificationService.supprimerNotificationCommande(
+                savedCommande.getId(),
+                savedCommande.getAgriculteur().getId(),
+                TypeNotification.NOUVELLE_COMMANDE
         );
+
+        // Envoyer une notification au client
+
+        notificationService.creerNotification(
+                savedCommande.getClient().getId(),
+
+                savedCommande.getId(),
+
+                "Order rejected",
+
+                "Unfortunately, your order #"
+                        + savedCommande.getId()
+                        + " has been rejected by the farmer. "
+                        + "No payment is required.",
+
+                TypeNotification.COMMANDE_REFUSEE
+        );
+
+        return toResponse(savedCommande);
     }
 
 

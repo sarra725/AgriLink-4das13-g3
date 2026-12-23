@@ -14,7 +14,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import com.example.FarmShopService.ImplServices.ProductImageService;
 
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.MediaType;
+
+import java.util.Map;
 @RestController
 @RequestMapping("/api/offres")
 @RequiredArgsConstructor
@@ -22,6 +27,7 @@ import java.util.List;
 public class OffreProduitController {
 
     private final IOffreProduitService offreProduitService;
+    private final ProductImageService productImageService;
 
     @PostMapping
     public ResponseEntity<OffreProduitResponse> publierOffre(
@@ -204,6 +210,21 @@ public class OffreProduitController {
                         agriculteurId,
                         quantite
                 )
+        );
+    }
+
+    @PostMapping(
+            value = "/upload-image",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<Map<String, String>> uploadImage(
+            @RequestParam("file") MultipartFile file) {
+
+        String imageUrl =
+                productImageService.uploadImage(file);
+
+        return ResponseEntity.ok(
+                Map.of("imageUrl", imageUrl)
         );
     }
 }

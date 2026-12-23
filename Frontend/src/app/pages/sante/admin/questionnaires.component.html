@@ -1,0 +1,67 @@
+<h1 class="sa-titre">Questionnaires</h1>
+<p class="sa-intro">Pour chaque plante, choisissez les symptômes que l'agriculteur pourra cocher.</p>
+@if (message()) { <div class="sa-ok" role="status">{{ message() }}</div> }
+@if (erreur()) { <div class="sa-alerte" role="alert">{{ erreur() }}</div> }
+
+<div class="info-card sa-carte">
+  <label class="form-label" for="plante">Plante</label>
+  <select id="plante" #choix class="form-select" (change)="choisirPlante(+choix.value)">
+    @for (p of plantes(); track p.id) {
+      <option [value]="p.id">{{ p.name }}</option>
+    } @empty {
+      <option value="">Aucune plante active : ajoutez-en une dans « Plantes »</option>
+    }
+  </select>
+</div>
+
+@if (plante(); as p) {
+  <div class="info-card sa-carte">
+    <h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>Ajouter un symptôme : {{ p.name }}</h3>
+    @if (symptomesDisponibles().length > 0) {
+      <form #f (submit)="ajouter($event, f)">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label" for="symptomId">Symptôme <span class="text-soil">*</span></label>
+            <select id="symptomId" name="symptomId" class="form-select" required>
+              @for (s of symptomesDisponibles(); track s.id) {
+                <option [value]="s.id">{{ s.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="displayOrder">Ordre d'affichage</label>
+            <input id="displayOrder" name="displayOrder" type="number" min="0" class="form-control" placeholder="1" />
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="helpText">Aide pour l'agriculteur</label>
+            <input id="helpText" name="helpText" class="form-control" placeholder="Retournez les feuilles, de préférence le matin." />
+          </div>
+        </div>
+        <button class="btn btn-straw mt-4" type="submit">Ajouter au questionnaire</button>
+      </form>
+    } @else {
+      <p class="mb-0">Tous les symptômes actifs sont déjà dans ce questionnaire.</p>
+    }
+  </div>
+
+  <div class="info-card">
+    <h3><svg aria-hidden="true" class="ico"><use href="#i-leaf"></use></svg>Questionnaire : {{ p.name }}</h3>
+    <div class="sa-tableau">
+      <table class="price-table">
+        <thead><tr><th scope="col">Ordre</th><th scope="col">Symptôme</th><th scope="col">Aide</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          @for (q of questions(); track q.id) {
+            <tr>
+              <td>{{ q.displayOrder }}</td>
+              <th scope="row">{{ q.symptomName }}</th>
+              <td>{{ q.helpText }}</td>
+              <td><div class="sa-actions"><button class="btn btn-outline-green btn-sm" type="button" (click)="retirer(q)">Retirer</button></div></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="sa-vide">Aucun symptôme : l'agriculteur ne pourra rien cocher pour cette plante.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

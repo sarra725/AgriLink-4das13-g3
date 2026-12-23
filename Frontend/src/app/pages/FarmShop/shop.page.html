@@ -94,22 +94,341 @@
 
       <!-- Basket and mobile menu -->
       <div class="header-actions">
+<!-- ==================== DEMO ROLE ==================== -->
 
-        <button aria-controls="basket"
-                aria-label="Open basket, 0 items"
-                class="cart-btn"
-                data-bs-target="#basket"
-                data-bs-toggle="offcanvas"
-                data-cart-link=""
-                type="button">
+<select
+  class="form-select form-select-sm"
+  aria-label="Demo role"
+[disabled]="
+  submittingOrder() ||
+  processingOrder() ||
+  processingPayment() ||
+  paymentLoading() ||
+  savingProduct()
+"
+  style="width: auto;"
+  [value]="session.role()"
+  (change)="switchRole(
+    $any($event.target).value
+  )">
 
-          <svg aria-hidden="true" class="ico">
-            <use href="#i-basket"></use>
-          </svg>
+  <option [value]="Role.CLIENT">
+    Customer
+  </option>
 
-          <span class="cart-count is-empty"
-                data-cart-count="">0</span>
+  <option [value]="Role.AGRICULTEUR">
+    Farmer
+  </option>
+
+</select>
+
+<!-- ==================== ORDER HISTORY ==================== -->
+
+<a
+
+  class="cart-btn order-history-link"
+
+  [routerLink]="
+    session.isClient()
+      ? '/my-orders'
+      : '/manage-orders'
+  "
+
+  [attr.aria-label]="
+    session.isClient()
+      ? 'My Orders'
+      : 'Manage Orders'
+  "
+
+  [attr.title]="
+    session.isClient()
+      ? 'My Orders'
+      : 'Manage Orders'
+  ">
+
+  <svg
+    class="ico"
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round">
+
+    <rect
+      x="5"
+      y="4"
+      width="14"
+      height="18"
+      rx="2">
+    </rect>
+
+    <rect
+      x="9"
+      y="2"
+      width="6"
+      height="4"
+      rx="1">
+    </rect>
+
+    <path d="M9 10h6"></path>
+
+    <path d="M9 14h6"></path>
+
+    <path d="M9 18h4"></path>
+
+  </svg>
+
+</a>
+
+
+<!-- ==================== NOTIFICATIONS ==================== -->
+
+<div class="notification-wrapper">
+
+  <button
+    type="button"
+    class="notification-btn"
+    aria-label="Notifications"
+    [attr.aria-expanded]="notificationOpen()"
+    (click)="toggleNotifications()">
+
+    <svg
+      width="23"
+      height="23"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+      <path d="M10 21h4"/>
+
+    </svg>
+
+    @if (unreadCount() > 0) {
+
+      <span class="notification-count">
+        {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+      </span>
+
+    }
+
+  </button>
+
+  @if (notificationOpen()) {
+
+    <div class="notification-dropdown">
+
+      <div class="notification-header">
+
+        <div>
+          <h5>Notifications</h5>
+
+          <small>
+            {{ unreadCount() }} unread notifications
+          </small>
+        </div>
+
+        <button
+          type="button"
+          class="notification-close"
+          aria-label="Close notifications"
+          (click)="toggleNotifications()">
+
+          &times;
+
         </button>
+
+      </div>
+
+      @if (unreadCount() > 0) {
+
+        <div class="notification-actions">
+
+          <button
+            type="button"
+            (click)="markAllNotificationsAsRead()">
+
+            Mark all as read
+
+          </button>
+
+        </div>
+
+      }
+
+      <div class="notification-list">
+
+        @if (notificationLoading()) {
+
+          <div class="notification-empty">
+            Loading notifications...
+          </div>
+
+        } @else if (notificationError()) {
+
+          <div class="notification-empty text-danger">
+            {{ notificationError() }}
+          </div>
+
+        } @else {
+
+          @for (
+            notification of notifications();
+            track notification.id
+          ) {
+
+            <div
+              class="notification-item"
+              [class.unread]="!notification.lue">
+
+              <div class="notification-icon">
+                {{ getNotificationIcon(notification.type) }}
+              </div>
+
+              <div class="notification-content">
+
+                <strong>
+                  {{ notification.titre }}
+                </strong>
+
+                <p>
+                  {{ notification.message }}
+                </p>
+
+                <small>
+                  {{ notification.dateCreation
+                    | date:'dd MMM yyyy, HH:mm' }}
+                </small>
+
+               @if (notification.commandeId) {
+
+  <div class="notification-order">
+
+    Order #{{ notification.commandeId }}
+
+  </div>
+
+  <button
+    type="button"
+    class="notification-view-order"
+    (click)="viewOrder(notification.commandeId!)">
+
+    <svg aria-hidden="true" class="ico">
+      <use href="#i-basket"></use>
+    </svg>
+
+    View order
+
+    <svg aria-hidden="true" class="ico">
+      <use href="#i-arrow"></use>
+    </svg>
+
+  </button>
+
+}
+
+                @if (!notification.lue) {
+
+                  <button
+                    type="button"
+                    class="notification-read-btn"
+                    (click)="markNotificationAsRead(notification)">
+
+                    Mark as read
+
+                  </button>
+
+                }
+
+              </div>
+
+              @if (!notification.lue) {
+
+                <span class="notification-dot"></span>
+
+              }
+
+            </div>
+
+          } @empty {
+
+            <div class="notification-empty">
+
+              <div class="notification-empty-icon">
+                🔔
+              </div>
+
+              <strong>No notifications yet</strong>
+
+              @if (session.isAgriculteur()) {
+
+                <p>
+                  New customer orders will appear here.
+                </p>
+
+              } @else {
+
+                <p>
+                  Updates about your orders will appear here.
+                </p>
+
+              }
+
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+      <div class="notification-footer">
+
+        <span class="notification-online"></span>
+
+        Automatically updated
+
+      </div>
+
+    </div>
+
+  }
+
+</div>
+
+
+    @if (session.isClient()) {
+
+  <button
+    aria-controls="basket"
+    [attr.aria-label]="
+      'Open basket, ' + basket.count() + ' items'
+    "
+    class="cart-btn"
+    data-bs-target="#basket"
+    data-bs-toggle="offcanvas"
+    type="button">
+
+    <svg aria-hidden="true" class="ico">
+      <use href="#i-basket"></use>
+    </svg>
+
+    <span
+      class="cart-count"
+      [class.is-empty]="basket.count() === 0">
+
+      {{ basket.count() }}
+
+    </span>
+
+  </button>
+
+}
 
         <button aria-controls="main-nav"
                 aria-expanded="false"
@@ -163,8 +482,7 @@
 
         </ul>
 
-        <a class="btn btn-straw nav-cta"
-           href="/#boxes">Sign In</a>
+       
 
       </div>
     </div>
@@ -192,9 +510,39 @@
 </div>
 </div>
 <ol class="steps-strip">
-<li><span aria-hidden="true" class="step-num">1</span><span><strong>Fill your basket</strong>It stays saved on this device, so you can come back to it later.</span></li>
-<li><span aria-hidden="true" class="step-num">2</span><span><strong>Collect or have it delivered</strong>Choose a collection day, or check your postcode for our local rounds.</span></li>
-<li><span aria-hidden="true" class="step-num">3</span><span><strong>Pay on handover</strong>Card or cash when you collect, or on the doorstep when we deliver.</span></li>
+
+  <li>
+    <span aria-hidden="true" class="step-num">1</span>
+    <span>
+      <strong>Fill your basket</strong>
+      Choose fresh products from local farmers.
+    </span>
+  </li>
+
+  <li>
+    <span aria-hidden="true" class="step-num">2</span>
+    <span>
+      <strong>Collect or deliver</strong>
+      Choose your preferred collection or delivery option.
+    </span>
+  </li>
+
+  <li>
+    <span aria-hidden="true" class="step-num">3</span>
+    <span>
+      <strong>Farmer confirmation</strong>
+      Send your order and wait for the farmer's approval.
+    </span>
+  </li>
+
+  <li>
+    <span aria-hidden="true" class="step-num">4</span>
+    <span>
+      <strong>Payment</strong>
+      Complete your payment once your order is accepted.
+    </span>
+  </li>
+
 </ol>
 </div>
 </section>
@@ -204,104 +552,225 @@
 <div class="row g-3 align-items-end section-head">
 <div class="col-lg-7">
 <p class="eyebrow"><svg aria-hidden="true" class="ico"><use href="#i-basket"></use></svg>This week’s shelves</p>
-<h2 class="section-title" id="products-title">What’s in the shop</h2>
+<h2 class="section-title" id="products-title">
+  {{ session.isClient() ? 'Explore our fresh products' : 'My products' }}
+</h2>
 </div>
 <div class="col-lg-5">
-<p class="section-lead">Stock changes with the season and the weather. If something sells out before your slot, we swap it for the nearest thing or refund it at the till.</p>
+  <p class="section-lead">
+    @if (session.isClient()) {
+      Discover fresh seasonal products directly
+      from local farmers and fill your basket
+      with quality produce.
+    } @else {
+      Manage your agricultural products,
+      update your prices, track your available
+      stock and publish new offers.
+    }
+  </p>
 </div>
 </div>
+
 <div class="shop-toolbar">
-<div aria-label="Filter by category"
-     class="chip-row"
-     role="group">
 
-  <button aria-pressed="true"
-          class="chip"
-          data-filter="all"
-          type="button">
-    All
-    <span class="chip-count">
-      {{ offres().length }}
-    </span>
-  </button>
+  <div
+    aria-label="Filter by category"
+    class="chip-row"
+    role="group">
 
-  <button aria-pressed="false"
-          class="chip"
-          data-filter="veg"
-          type="button">
-    Veg &amp; fruit
-    <span class="chip-count">
-      {{ countByCategory('VEG_FRUIT') }}
-    </span>
-  </button>
+    <!-- ALL PRODUCTS -->
 
-  <button aria-pressed="false"
-          class="chip"
-          data-filter="eggs"
-          type="button">
-    Eggs
-    <span class="chip-count">
-      {{ countByCategory('EGGS') }}
-    </span>
-  </button>
+    <button
+      [attr.aria-pressed]="selectedCategory() === 'all'"
+      class="chip"
+      type="button"
+      (click)="selectedCategory.set('all')">
 
-  <button aria-pressed="false"
-          class="chip"
-          data-filter="honey"
-          type="button">
-    Honey
-    <span class="chip-count">
-      {{ countByCategory('HONEY') }}
-    </span>
-  </button>
+      All
 
-  <button aria-pressed="false"
-          class="chip"
-          data-filter="preserves"
-          type="button">
-    Preserves
-    <span class="chip-count">
-      {{ countByCategory('PRESERVES') }}
-    </span>
-  </button>
+      <span class="chip-count">
+        {{ offres().length }}
+      </span>
 
-  <button aria-pressed="false"
-          class="chip"
-          data-filter="meat"
-          type="button">
-    Meat boxes
-    <span class="chip-count">
-      {{ countByCategory('MEAT_BOXES') }}
-    </span>
-  </button>
+    </button>
+
+    <!-- VEGETABLES & FRUIT -->
+
+    <button
+      [attr.aria-pressed]="selectedCategory() === 'veg'"
+      class="chip"
+      type="button"
+      (click)="selectedCategory.set('veg')">
+
+      Veg &amp; fruit
+
+      <span class="chip-count">
+        {{ countByCategory('VEG_FRUIT') }}
+      </span>
+
+    </button>
+
+    <!-- EGGS -->
+
+    <button
+      [attr.aria-pressed]="selectedCategory() === 'eggs'"
+      class="chip"
+      type="button"
+      (click)="selectedCategory.set('eggs')">
+
+      Eggs
+
+      <span class="chip-count">
+        {{ countByCategory('EGGS') }}
+      </span>
+
+    </button>
+
+    <!-- HONEY -->
+
+    <button
+      [attr.aria-pressed]="selectedCategory() === 'honey'"
+      class="chip"
+      type="button"
+      (click)="selectedCategory.set('honey')">
+
+      Honey
+
+      <span class="chip-count">
+        {{ countByCategory('HONEY') }}
+      </span>
+
+    </button>
+
+    <!-- PRESERVES -->
+
+    <button
+      [attr.aria-pressed]="selectedCategory() === 'preserves'"
+      class="chip"
+      type="button"
+      (click)="selectedCategory.set('preserves')">
+
+      Preserves
+
+      <span class="chip-count">
+        {{ countByCategory('PRESERVES') }}
+      </span>
+
+    </button>
+
+    <!-- MEAT BOXES -->
+
+    <button
+      [attr.aria-pressed]="selectedCategory() === 'meat'"
+      class="chip"
+      type="button"
+      (click)="selectedCategory.set('meat')">
+
+      Meat boxes
+
+      <span class="chip-count">
+        {{ countByCategory('MEAT_BOXES') }}
+      </span>
+
+    </button>
+
+  </div>
+
+  <!-- RESULT COUNT & SORT -->
+
+  <div class="toolbar-end">
+
+    <p
+      aria-live="polite"
+      class="result-count">
+
+      Showing {{ filteredOffres().length }} products
+
+    </p>
+
+    <div class="sort-field">
+
+      <label for="sort">Sort</label>
+
+      <select
+        class="form-select"
+        id="sort"
+        [value]="selectedSort()"
+        (change)="selectedSort.set($any($event.target).value)">
+
+        <option value="featured">
+          Featured
+        </option>
+
+        <option value="low">
+          Price, low to high
+        </option>
+
+        <option value="high">
+          Price, high to low
+        </option>
+
+        <option value="name">
+          Name, A to Z
+        </option>
+
+        <option value="newest">
+          Newest products
+        </option>
+
+      </select>
+
+    </div>
+
+  </div>
 
 </div>
-<div class="toolbar-end">
-<p aria-live="polite"
-   class="result-count"
-   data-result-count="">
-  Showing {{ offres().length }} products
-</p>
-<div class="sort-field">
-<label for="sort">Sort</label>
-<select class="form-select" data-sort="" id="sort">
-<option value="featured">Featured</option>
-<option value="low">Price, low to high</option>
-<option value="high">Price, high to low</option>
-<option value="name">Name, A to Z</option>
-</select>
-</div>
-</div>
-</div>
+
 @if (loading()) {
   <p>Loading products...</p>
 } @else if (errorMessage()) {
   <p>{{ errorMessage() }}</p>
 }
 
-<ul class="product-grid" data-product-grid="">
+@if (session.isAgriculteur()) {
 
-  @for (offre of offres(); track offre.idOffre) {
+  <div
+    class="d-flex justify-content-between
+           align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+
+      <h3 class="mb-1">
+        Manage your products
+      </h3>
+
+      <p class="text-muted mb-0">
+        Publish fresh produce and manage your offers.
+      </p>
+
+    </div>
+
+  <button
+  class="btn btn-green"
+  type="button"
+  [disabled]="savingProduct()"
+  (click)="openAddProduct()">
+
+  <svg aria-hidden="true" class="ico">
+    <use href="#i-plus"></use>
+  </svg>
+
+  Add product
+
+</button>
+
+  </div>
+
+}
+
+<ul class="product-grid">
+
+  @for (offre of filteredOffres(); track offre.idOffre) {
 
     <li class="product-card"
         [attr.data-cat]="getCategoryKey(offre.categorie)"
@@ -332,6 +801,33 @@
         <h3 class="product-name">
           {{ offre.nomProduit }}
         </h3>
+        @if (session.isAgriculteur()) {
+
+  <div class="farmer-product-info">
+
+    <span
+      class="product-status-badge"
+      [attr.data-status]="offre.statut">
+
+      {{ getProductStatusLabel(offre.statut) }}
+
+    </span>
+
+    <span class="product-stock-info">
+
+      <svg aria-hidden="true" class="ico">
+        <use href="#i-basket"></use>
+      </svg>
+
+      {{ offre.quantiteDispo }} {{ offre.unite }}
+
+      in stock
+
+    </span>
+
+  </div>
+
+}
 
         <p class="product-desc">
           {{ offre.description }}
@@ -347,24 +843,185 @@
             </span>
           </p>
 
-          <button
-            class="btn-add"
-            [attr.aria-label]="'Add ' + offre.nomProduit + ' to basket'"
-            [attr.data-add]="'offre-' + offre.idOffre"
-            [attr.data-img]="backendUrl + offre.imageUrl"
-            [attr.data-name]="offre.nomProduit"
-            [attr.data-price]="offre.prixUnitaire"
-            [attr.data-unit]="'per ' + offre.unite"
-            [disabled]="offre.quantiteDispo <= 0"
-            type="button">
+          @if (session.isClient()) {
 
-            <svg aria-hidden="true" class="ico">
-              <use href="#i-plus"></use>
-            </svg>
+  <button
+    class="btn-add"
+    type="button"
 
-            <span class="add-label">Add</span>
+    [attr.aria-label]="
+      'Add ' + offre.nomProduit + ' to basket'
+    "
 
-          </button>
+    [disabled]="
+      offre.idOffre == null ||
+      offre.quantiteDispo < 1 ||
+      basket.getQuantity(offre.idOffre!) + 1 >
+        offre.quantiteDispo
+    "
+
+    (click)="addToBasket(offre)">
+
+    <svg aria-hidden="true" class="ico">
+      <use href="#i-plus"></use>
+    </svg>
+
+    <span class="add-label">
+
+      @if (offre.quantiteDispo < 1) {
+
+        Out of stock
+
+      } @else if (
+        basket.getQuantity(offre.idOffre!) + 1 >
+        offre.quantiteDispo
+      ) {
+
+        Stock limit
+
+      } @else {
+
+        Add to box
+
+      }
+
+    </span>
+
+  </button>
+
+}
+
+@if (
+  session.isAgriculteur() &&
+  offre.agriculteurId === session.userId()
+) {
+
+  <div class="dropdown">
+
+    <button
+      class="btn btn-outline-green btn-sm"
+      type="button"
+      data-bs-toggle="dropdown"
+      aria-expanded="false"
+      aria-label="Manage product">
+
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="currentColor">
+
+        <circle cx="12" cy="5" r="2"/>
+        <circle cx="12" cy="12" r="2"/>
+        <circle cx="12" cy="19" r="2"/>
+
+      </svg>
+
+    </button>
+
+<ul class="dropdown-menu dropdown-menu-end product-actions-menu">
+
+  <!-- UPDATE PRODUCT -->
+
+  <li>
+    <button
+      class="dropdown-item"
+      type="button"
+      [disabled]="savingProduct()"
+      (click)="openEditProduct(offre)">
+
+      <svg class="product-action-icon" viewBox="0 0 24 24">
+        <path d="m16 3 5 5L8 21H3v-5L16 3z"/>
+        <path d="m13 6 5 5"/>
+      </svg>
+
+      Update product
+
+    </button>
+  </li>
+
+  <!-- UPDATE STOCK -->
+
+  <li>
+    <button
+      class="dropdown-item"
+      type="button"
+      [disabled]="savingProduct()"
+      (click)="updateProductStock(offre)">
+
+      <svg class="product-action-icon" viewBox="0 0 24 24">
+        <path d="m12 3 9 5v8l-9 5-9-5V8z"/>
+        <path d="m3 8 9 5 9-5M12 13v8"/>
+        <path d="m7.5 5.5 9 5"/>
+      </svg>
+
+      Update stock
+
+    </button>
+  </li>
+
+  <!-- ACTIVATE / DEACTIVATE -->
+
+  <li>
+    <button
+      class="dropdown-item"
+      type="button"
+      [disabled]="savingProduct()"
+      (click)="toggleProductStatus(offre)">
+
+      @if (offre.statut === 'INACTIVE') {
+
+        <svg class="product-action-icon" viewBox="0 0 24 24">
+          <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+
+        Activate product
+
+      } @else {
+
+        <svg class="product-action-icon" viewBox="0 0 24 24">
+          <path d="M3 3l18 18"/>
+          <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+          <path d="M9 5.5A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.5"/>
+          <path d="M6 6.5C3.5 8.5 2 12 2 12s4 7 10 7a10 10 0 0 0 5-1.5"/>
+        </svg>
+
+        Deactivate product
+
+      }
+
+    </button>
+  </li>
+
+  <li>
+    <hr class="dropdown-divider">
+  </li>
+
+  <!-- DELETE PRODUCT -->
+
+  <li>
+    <button
+      class="dropdown-item text-danger"
+      type="button"
+      [disabled]="savingProduct()"
+      (click)="deleteProduct(offre)">
+
+      <svg class="product-action-icon" viewBox="0 0 24 24">
+        <path d="M3 6h18M9 6V3h6v3"/>
+        <path d="m5 6 1 15h12l1-15"/>
+        <path d="M10 10v7M14 10v7"/>
+      </svg>
+
+      Delete product
+
+    </button>
+  </li>
+
+</ul>
+  </div>
+
+}
 
         </div>
 
@@ -408,29 +1065,90 @@
 <div class="delivery-card">
 <h3><svg aria-hidden="true" class="ico"><use href="#i-truck"></use></svg>Local delivery</h3>
 <ul>
-<li>Tuesday and Friday rounds, 9am to 5pm</li>
-<li>£3.50, or free on orders of £45 and over</li>
-<li>Minimum order £20; meat arrives frozen in wool-lined boxes</li>
+  <li>Delivery directly to your doorstep</li>
+
+  <li>
+    {{ DELIVERY_FEE }} DT, or free on orders of
+    {{ FREE_DELIVERY_THRESHOLD }} DT and over
+  </li>
+
+  <li>
+    Fresh products delivered from local farmers
+  </li>
 </ul>
 </div>
 </div>
+
 <div class="col-lg-4">
-<div class="delivery-card is-dark">
-<h3><svg aria-hidden="true" class="ico"><use href="#i-pin"></use></svg>Do we deliver to you?</h3>
-<form data-postcode-check="" novalidate="">
-<label class="form-label text-white" for="pc-check">Your postcode</label>
-<div class="postcode-form">
-<input autocomplete="postal-code" class="form-control" id="pc-check" name="postcode" placeholder="e.g. DT10 4PQ" type="text"/>
-<button class="btn btn-straw" type="submit">Check</button>
+
+  <div class="delivery-card is-dark">
+
+    <h3>
+
+      <svg aria-hidden="true" class="ico">
+        <use href="#i-pin"></use>
+      </svg>
+
+      Do we deliver to you?
+
+    </h3>
+
+    <label
+      class="form-label text-white"
+      for="pc-check">
+
+      Your postcode
+
+    </label>
+
+    <div class="postcode-form">
+
+      <input
+        autocomplete="postal-code"
+        class="form-control"
+        id="pc-check"
+        placeholder="e.g. 1000"
+        type="text"
+        maxlength="4"
+        inputmode="numeric"
+        [value]="publicPostcode()"
+        (input)="updatePublicPostcode($any($event.target).value)"/>
+
+      <button
+        class="btn btn-straw"
+        type="button"
+        (click)="checkPublicPostcode()">
+
+        Check
+
+      </button>
+
+    </div>
+
+    @if (publicPostcodeMessage()) {
+
+      <p
+        aria-live="polite"
+        class="postcode-result"
+        [class.text-success]="publicPostcodeValid()"
+        [class.text-danger]="!publicPostcodeValid()">
+
+        {{ publicPostcodeMessage() }}
+
+      </p>
+
+    }
+
+    <p class="mb-0 mt-3">
+      Enter your Tunisian postcode.
+      Delivery availability will be confirmed
+      when your order is processed.
+    </p>
+
+  </div>
+
 </div>
-<p aria-live="polite" class="postcode-result" data-postcode-result=""></p>
-</form>
-<p class="mb-0 mt-3">Our rounds cover these postcode districts:</p>
-<ul class="zone-list">
-<li>DT9</li><li>DT10</li><li>DT11</li><li>SP7</li><li>SP8</li><li>BA8</li><li>BA9</li>
-</ul>
-</div>
-</div>
+
 </div>
 </div>
 </section>
@@ -509,57 +1227,2148 @@
 </div>
 </div>
 </footer>
+
 <!-- ============================ BASKET DRAWER ============================ -->
-<div aria-labelledby="basket-title" class="offcanvas offcanvas-end cart-drawer" data-mode="collect" id="basket" tabindex="-1">
-<div class="offcanvas-header">
-<h2 class="offcanvas-title" id="basket-title"><svg aria-hidden="true" class="ico"><use href="#i-basket"></use></svg>Your basket</h2>
-<button aria-label="Close basket" class="btn-close" data-bs-dismiss="offcanvas" type="button"></button>
-</div>
-<div class="offcanvas-body">
-<div class="cart-empty" data-cart-empty="">
-<svg aria-hidden="true" class="ico"><use href="#i-basket"></use></svg>
-<h3>Your basket is empty</h3>
-<p>Add a few things from the shelves. They stay here on this device, even if you close the page.</p>
-<button class="btn btn-green" data-bs-dismiss="offcanvas" type="button">Browse the shop</button>
-</div>
-<div class="cart-body" data-cart-body="" hidden="">
-<ul class="cart-items" data-cart-items=""></ul>
-<p class="fulfil-title">How would you like it?</p>
-<fieldset class="fulfil-toggle">
-<legend class="visually-hidden">Collection or delivery</legend>
-<input checked="" id="fulfil-collect" name="fulfil" type="radio" value="collect"/>
-<label class="fulfil-option" for="fulfil-collect"><strong><svg aria-hidden="true" class="ico"><use href="#i-barn"></use></svg>Collect</strong><span>Free, from the farm shop</span></label>
-<input id="fulfil-deliver" name="fulfil" type="radio" value="deliver"/>
-<label class="fulfil-option" for="fulfil-deliver"><strong><svg aria-hidden="true" class="ico"><use href="#i-truck"></use></svg>Deliver</strong><span>£3.50, free over £45</span></label>
-</fieldset>
-<div class="fulfil-panel" data-for="collect">
-<label class="form-label" for="collect-slot">Collection day</label>
-<select class="form-select" data-collect-slot="" id="collect-slot"></select>
-</div>
-<div class="fulfil-panel" data-for="deliver">
-<label class="form-label" for="deliver-postcode">Delivery postcode</label>
-<div class="deliver-check" data-deliver-check="">
-<input autocomplete="postal-code" class="form-control" data-deliver-postcode="" id="deliver-postcode" placeholder="e.g. DT10 4PQ" type="text"/>
-<button class="btn btn-outline-green" type="button">Check</button>
-</div>
-<p aria-live="polite" class="postcode-result" data-deliver-result=""></p>
-<div class="free-meter" data-free-meter="">
-<div class="meter-track"><div class="meter-fill"></div></div>
-<p class="meter-note"></p>
-</div>
-</div>
-<dl class="cart-totals">
-<div><dt>Subtotal</dt><dd data-cart-subtotal="">£0.00</dd></div>
-<div><dt>Collection or delivery</dt><dd data-cart-fee="">Free</dd></div>
-<div class="total-row"><dt>Total</dt><dd data-cart-total="">£0.00</dd></div>
-</dl>
-<button class="btn btn-green btn-lg w-100" data-checkout="" type="button">Place order</button>
-<p class="checkout-error" data-checkout-error="" role="alert"></p>
-<p class="cart-note">Pay by card or cash when your order is handed over.</p>
-</div>
-<div class="cart-success" data-cart-success="" hidden="" role="status"></div>
-</div>
-</div>
-<p aria-live="polite" class="visually-hidden" data-cart-live=""></p>
+
+<div
+  aria-labelledby="basket-title"
+  class="offcanvas offcanvas-end cart-drawer"
+  [attr.data-mode]="fulfilMode()"
+  id="basket"
+  tabindex="-1">
+
+  <!-- BASKET HEADER -->
+
+  <div class="offcanvas-header">
+
+    <h2 class="offcanvas-title" id="basket-title">
+      <svg aria-hidden="true" class="ico">
+        <use href="#i-basket"></use>
+      </svg>
+      Your basket
+    </h2>
+
+    <button
+      aria-label="Close basket"
+      class="btn-close"
+      data-bs-dismiss="offcanvas"
+      type="button">
+    </button>
+
+  </div>
+
+  <div class="offcanvas-body">
 
 
+    @if (
+  session.isClient() &&
+  orderSuccessMessage()
+) {
+
+  <div class="order-success-card">
+
+    <div class="order-success-icon">
+      ✓
+    </div>
+
+    <h3>Order request submitted!</h3>
+
+    <p>
+      {{ orderSuccessMessage() }}
+    </p>
+
+    @for (
+      order of createdOrders();
+      track order.id
+    ) {
+
+      <div class="submitted-order">
+
+        <div class="submitted-order-header">
+
+          <strong>
+            Order #{{ order.id }}
+          </strong>
+
+          <span class="order-pending-badge">
+            Pending confirmation
+          </span>
+
+        </div>
+
+        <p>
+          Farmer:
+          {{ order.prenomAgriculteur }}
+          {{ order.nomAgriculteur }}
+        </p>
+
+        <p>
+          Products:
+          {{ order.lignesCommandes.length }}
+        </p>
+
+        <strong>
+
+          {{ order.montantTotal | number:'1.3-3' }}
+          DT
+
+        </strong>
+
+      </div>
+
+    }
+
+    <p class="order-waiting-note">
+
+      You will receive a notification
+      when the farmer accepts or rejects
+      your order.
+
+    </p>
+
+    <button
+      class="btn btn-green w-100"
+      type="button"
+      (click)="
+        orderSuccessMessage.set('');
+        createdOrders.set([])
+      "
+      data-bs-dismiss="offcanvas"
+    >
+
+      Continue shopping
+
+    </button>
+
+  </div>
+
+}
+
+@if (
+  session.isClient() &&
+  orderErrorMessage()
+) {
+
+  <div class="alert alert-danger">
+
+    {{ orderErrorMessage() }}
+
+  </div>
+
+}
+
+  @if (
+  session.isClient() &&
+  orderSuccessMessage() &&
+  basket.items().length === 0
+) {
+
+  <!-- Order confirmation displayed above -->
+
+} @else if (
+  !session.isClient() ||
+  basket.items().length === 0
+) {
+
+      <!-- ==================== EMPTY BASKET ==================== -->
+
+      <div class="cart-empty">
+
+        <svg aria-hidden="true" class="ico">
+          <use href="#i-basket"></use>
+        </svg>
+
+        <h3>Your basket is empty</h3>
+
+        <p>
+          Discover fresh products from our local farmers.
+          Your selected products will stay here,
+          even if you close the page.
+        </p>
+
+        <button
+          class="btn btn-green"
+          data-bs-dismiss="offcanvas"
+          type="button">
+
+          Browse the shop
+
+        </button>
+
+      </div>
+
+    } @else {
+
+      <div class="cart-body">
+
+        <!-- ==================== BASKET ITEMS ==================== -->
+
+        <ul class="cart-items">
+
+          @for (
+            item of basket.items();
+            track item.offre.idOffre
+          ) {
+
+            <li class="cart-item">
+
+              <img
+                [src]="backendUrl + item.offre.imageUrl"
+                [alt]="item.offre.nomProduit"
+                width="72"
+                height="58">
+
+              <div class="cart-item-body">
+
+                <p class="cart-item-name">
+                  {{ item.offre.nomProduit }}
+                </p>
+
+                <p class="cart-item-unit">
+                  {{ item.offre.prixUnitaire | number:'1.3-3' }}
+                  DT / {{ item.offre.unite }}
+                </p>
+
+                <!-- QUANTITY -->
+
+                <div class="stepper stepper-sm">
+
+                  <button
+                    class="stepper-btn"
+                    type="button"
+                    aria-label="Decrease quantity"
+                    (click)="decreaseQuantity(item.offre.idOffre!)">
+
+                    −
+
+                  </button>
+
+                  <span class="stepper-val" aria-live="polite">
+                    {{ item.quantity }}
+                  </span>
+
+                  <button
+                    class="stepper-btn"
+                    type="button"
+                    aria-label="Increase quantity"
+                    [disabled]="
+                      item.quantity + 1 > item.offre.quantiteDispo
+                    "
+                    (click)="increaseQuantity(item.offre.idOffre!)">
+
+                    +
+
+                  </button>
+
+                </div>
+
+              </div>
+
+              <!-- PRICE & REMOVE -->
+
+              <div class="cart-item-end">
+
+                <p class="cart-line">
+                  {{
+                    item.offre.prixUnitaire * item.quantity
+                    | number:'1.3-3'
+                  }} DT
+                </p>
+
+                <button
+                  class="cart-remove"
+                  type="button"
+                  aria-label="Remove product"
+                  (click)="removeFromBasket(item.offre.idOffre!)">
+
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path d="M3 6h18M9 6V3h6v3"/>
+                    <path d="M5 6l1 15h12l1-15"/>
+                    <path d="M10 10v7M14 10v7"/>
+
+                  </svg>
+
+                </button>
+
+              </div>
+
+            </li>
+
+          }
+
+        </ul>
+
+        <!-- ==================== FULFILMENT ==================== -->
+
+        <p class="fulfil-title">
+          How would you like it?
+        </p>
+
+        <fieldset class="fulfil-toggle">
+
+          <legend class="visually-hidden">
+            Collection or delivery
+          </legend>
+
+          <!-- COLLECT -->
+
+          <input
+            id="fulfil-collect"
+            name="fulfil"
+            type="radio"
+            value="collect"
+            [checked]="fulfilMode() === 'collect'"
+            (change)="changeFulfilMode('collect')"/>
+
+          <label
+            class="fulfil-option"
+            for="fulfil-collect">
+
+            <strong>
+
+              <svg aria-hidden="true" class="ico">
+                <use href="#i-barn"></use>
+              </svg>
+
+              Collect
+
+            </strong>
+
+            <span>Free, directly from the farm</span>
+
+          </label>
+
+          <!-- DELIVER -->
+
+          <input
+            id="fulfil-deliver"
+            name="fulfil"
+            type="radio"
+            value="deliver"
+            [checked]="fulfilMode() === 'deliver'"
+            (change)="changeFulfilMode('deliver')"/>
+
+          <label
+            class="fulfil-option"
+            for="fulfil-deliver">
+
+            <strong>
+
+              <svg aria-hidden="true" class="ico">
+                <use href="#i-truck"></use>
+              </svg>
+
+              Deliver
+
+            </strong>
+
+            <span>7 DT, free over 100 DT</span>
+
+          </label>
+
+        </fieldset>
+
+        <!-- ==================== COLLECTION PANEL ==================== -->
+
+        @if (fulfilMode() === 'collect') {
+
+          <div class="fulfil-panel" data-for="collect">
+
+            <label
+              class="form-label"
+              for="collect-slot">
+
+              Collection day
+
+            </label>
+
+         <select
+  class="form-select"
+  id="collect-slot"
+  [value]="collectionDate()"
+  (change)="collectionDate.set($any($event.target).value)"
+>
+
+  <option value="">
+    Select a collection day
+  </option>
+
+  @for (day of collectionDays; track day.value) {
+
+    <option [value]="day.value">
+      {{ day.label }}
+    </option>
+
+  }
+
+</select>
+
+            <p class="cart-note mt-2">
+              Collect your order directly from the farmer
+              after order confirmation.
+            </p>
+
+          </div>
+
+        }
+
+        <!-- ==================== DELIVERY PANEL ==================== -->
+
+        @if (fulfilMode() === 'deliver') {
+
+          <div class="fulfil-panel" data-for="deliver">
+
+            <!-- DELIVERY ADDRESS -->
+
+            <label
+              class="form-label"
+              for="delivery-address">
+
+              Delivery address
+
+            </label>
+
+            <input
+              class="form-control mb-3"
+              id="delivery-address"
+              autocomplete="street-address"
+              placeholder="Street, city, governorate"
+              type="text"
+              [value]="deliveryAddress()"
+              (input)="deliveryAddress.set($any($event.target).value)"/>
+
+            <!-- POSTAL CODE -->
+
+            <label
+              class="form-label"
+              for="deliver-postcode">
+
+              Delivery postcode
+
+            </label>
+
+            <div class="deliver-check">
+
+              <input
+                autocomplete="postal-code"
+                class="form-control"
+                id="deliver-postcode"
+                placeholder="e.g. 1000"
+                type="text"
+                inputmode="numeric"
+                maxlength="4"
+                [value]="deliveryPostcode()"
+                (input)="updatePostcode($any($event.target).value)"/>
+
+              <button
+                class="btn btn-outline-green"
+                type="button"
+                (click)="checkPostcode()">
+
+                Check
+
+              </button>
+
+            </div>
+
+            <!-- POSTCODE RESULT -->
+
+            @if (postcodeMessage()) {
+
+              <p
+                aria-live="polite"
+                class="postcode-result"
+                [class.text-success]="postcodeValid()"
+                [class.text-danger]="!postcodeValid()">
+
+                {{ postcodeMessage() }}
+
+              </p>
+
+            }
+
+            <!-- FREE DELIVERY PROGRESS -->
+
+            <div class="free-meter">
+
+              <div
+                class="meter-track"
+                role="progressbar"
+                aria-label="Free delivery progress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="freeDeliveryProgress()">
+
+                <div
+                  class="meter-fill"
+                  [style.width.%]="freeDeliveryProgress()">
+                </div>
+
+              </div>
+
+              <p class="meter-note">
+
+                @if (remainingForFreeDelivery() > 0) {
+
+                  Add
+                  <strong>
+                    {{
+                      remainingForFreeDelivery()
+                      | number:'1.3-3'
+                    }} DT
+                  </strong>
+                  more to unlock free delivery.
+
+                } @else {
+
+                  Congratulations! You unlocked free delivery.
+
+                }
+
+              </p>
+
+            </div>
+
+          </div>
+
+        }
+<!-- ==================== ORDER BREAKDOWN BY FARMER ==================== -->
+
+@if (farmerOrderBreakdown().length > 0) {
+
+  <section class="farmer-breakdown">
+
+    <div class="farmer-breakdown-header">
+
+      <svg class="ico" aria-hidden="true">
+        <use href="#i-tractor"></use>
+      </svg>
+
+      <h6>Order breakdown by farmer</h6>
+
+      <span class="farmer-count-badge">
+        {{ farmerOrderBreakdown().length }}
+      </span>
+
+    </div>
+
+    <p class="farmer-breakdown-description">
+
+      Your basket contains products from
+
+      <strong>
+        {{ farmerOrderBreakdown().length }}
+      </strong>
+
+      {{ farmerOrderBreakdown().length === 1
+        ? 'farmer'
+        : 'different farmers' }}.
+
+    </p>
+
+    <div class="farmer-breakdown-list">
+
+      @for (
+        farmer of farmerOrderBreakdown();
+        track farmer.farmerId
+      ) {
+
+        <div class="farmer-breakdown-card">
+
+          <!-- Farmer icon -->
+
+          <div class="farmer-breakdown-avatar">
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round">
+
+              <circle cx="12" cy="8" r="3.5"/>
+
+              <path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
+
+            </svg>
+
+          </div>
+
+          <!-- Farmer information -->
+
+          <div class="farmer-breakdown-info">
+
+            <strong>
+              {{ farmer.farmerName }}
+            </strong>
+
+            <small>
+
+              {{ farmer.productCount }}
+
+              {{ farmer.productCount === 1
+                ? 'product'
+                : 'products' }}
+
+              ·
+
+              {{ farmer.totalQuantity }}
+
+              {{ farmer.totalQuantity === 1
+                ? 'unit'
+                : 'units' }}
+
+            </small>
+
+          </div>
+
+          <!-- Farmer subtotal -->
+
+          <div class="farmer-breakdown-price">
+
+            <small>Subtotal</small>
+
+            <strong>
+              {{ farmer.subtotal | number:'1.3-3' }} DT
+            </strong>
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+    <!-- Information message -->
+
+    <div class="farmer-breakdown-note">
+
+      <svg class="ico" aria-hidden="true">
+        <use href="#i-info"></use>
+      </svg>
+
+      <span>
+
+        @if (farmerOrderBreakdown().length > 1) {
+
+          Your basket will be split into
+          {{ farmerOrderBreakdown().length }}
+          separate orders. Each farmer will review
+          and confirm their own order independently.
+
+        } @else {
+
+          The farmer will review and confirm
+          your order before payment.
+
+        }
+
+      </span>
+
+    </div>
+
+  </section>
+
+}
+
+        
+        <!-- ==================== BASKET TOTALS ==================== -->
+
+        <dl class="cart-totals">
+
+          <div>
+
+            <dt>Items</dt>
+
+            <dd>{{ basket.count() }}</dd>
+
+          </div>
+
+          <div>
+
+            <dt>Subtotal</dt>
+
+            <dd>
+              {{ basket.total() | number:'1.3-3' }} DT
+            </dd>
+
+          </div>
+
+          <div>
+
+            <dt>Collection or delivery</dt>
+
+            <dd>
+
+              @if (deliveryFee() === 0) {
+
+                Free
+
+              } @else {
+
+                {{ deliveryFee() | number:'1.3-3' }} DT
+
+              }
+
+            </dd>
+
+          </div>
+
+          <div class="total-row">
+
+            <dt>Total</dt>
+
+            <dd>
+              {{ grandTotal() | number:'1.3-3' }} DT
+            </dd>
+
+          </div>
+
+        </dl>
+
+        <!-- ==================== CHECKOUT ==================== -->
+
+
+@if (checkoutError()) {
+
+  <div class="alert alert-danger mb-3" role="alert">
+
+    <svg class="ico me-2" aria-hidden="true">
+      <use href="#i-info"></use>
+    </svg>
+
+    {{ checkoutError() }}
+
+  </div>
+
+}
+
+<button
+  class="btn btn-green btn-lg w-100"
+  type="button"
+  [disabled]="
+    submittingOrder() ||
+    basket.items().length === 0
+  "
+  (click)="proceedToCheckout()">
+
+  @if (submittingOrder()) {
+
+    <span
+      class="spinner-border spinner-border-sm me-2"
+      aria-hidden="true">
+    </span>
+
+    Sending order request...
+
+  } @else {
+
+    Send order request
+
+    <svg class="ico ms-2" aria-hidden="true">
+      <use href="#i-arrow"></use>
+    </svg>
+
+  }
+
+</button>
+
+
+<p class="cart-note mt-2">
+
+  No payment is required now.
+  The farmer must confirm your order
+  before you can proceed to payment.
+
+</p>
+
+
+        @if (checkoutMessage()) {
+
+          <p class="text-success mt-2" role="status">
+            {{ checkoutMessage() }}
+          </p>
+
+        }
+
+        <p class="cart-note">
+
+          <svg aria-hidden="true" class="ico">
+            <use href="#i-basket"></use>
+          </svg>
+
+          Fresh products, directly from local farmers.
+
+        </p>
+
+        <button
+          class="btn btn-outline-green w-100 mt-3"
+          type="button"
+          (click)="clearBasket()">
+
+          Clear basket
+
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>
+
+<p aria-live="polite" class="visually-hidden">
+  {{ basketMessage() }}
+</p>
+
+<!-- ==================== BASKET NOTIFICATION ==================== -->
+
+@if (basketMessage() && session.isClient()) {
+
+  <div
+    class="position-fixed bottom-0 end-0 m-4
+           shadow rounded-3 p-3 text-white"
+    style="background: #285943; z-index: 1090;"
+    role="status">
+
+    <div class="d-flex align-items-center gap-3">
+
+      <svg
+        width="25"
+        height="25"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2">
+
+        <circle cx="12" cy="12" r="10"/>
+        <path d="m7 12 3 3 7-7"/>
+
+      </svg>
+
+      <div>
+
+        <strong>Basket update</strong>
+
+        <div>{{ basketMessage() }}</div>
+
+      </div>
+
+      <button
+        type="button"
+        class="btn-close btn-close-white"
+        aria-label="Close"
+        (click)="basketMessage.set('')">
+      </button>
+
+    </div>
+
+  </div>
+
+}
+
+<!-- ==================== ORDER DETAILS MODAL ==================== -->
+
+@if (orderDetailsOpen()) {
+
+  <div
+    class="order-modal-backdrop"
+    (click)="closeOrderDetails()">
+
+    <section
+      class="order-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="order-modal-title"
+      (click)="$event.stopPropagation()">
+
+      <!-- HEADER -->
+
+      <div class="order-modal-header">
+
+        <div>
+
+          <p class="order-modal-eyebrow">
+            AGRILINK MARKETPLACE
+          </p>
+
+          <h2 id="order-modal-title">
+
+            Order details
+
+            @if (selectedOrder(); as order) {
+              #{{ order.id }}
+            }
+
+          </h2>
+
+        </div>
+
+        <button
+          type="button"
+          class="order-modal-close"
+          aria-label="Close order details"
+          [disabled]="processingOrder()"
+          (click)="closeOrderDetails()">
+
+          &times;
+
+        </button>
+
+      </div>
+
+      <!-- LOADING -->
+
+      @if (orderDetailsLoading()) {
+
+        <div class="order-modal-loading">
+
+          <div
+            class="spinner-border text-success"
+            role="status">
+          </div>
+
+          <p>Loading order details...</p>
+
+        </div>
+
+      } @else if (orderDetailsError()) {
+
+        <div class="alert alert-danger m-4">
+
+          {{ orderDetailsError() }}
+
+        </div>
+
+      } @else if (selectedOrder(); as order) {
+
+        <div class="order-modal-body">
+
+          <!-- STATUS -->
+
+          <div class="order-status-row">
+
+            <span>Order status</span>
+
+            <span
+              class="order-status-badge"
+              [attr.data-status]="order.statut">
+
+              {{ getOrderStatusLabel(order.statut) }}
+
+            </span>
+
+          </div>
+
+          <!-- CUSTOMER AND FARMER -->
+
+          <div class="order-information-grid">
+
+            <div class="order-information-card">
+
+              <small>Customer</small>
+
+              <strong>
+                {{ order.prenomClient }}
+                {{ order.nomClient }}
+              </strong>
+
+              <span>
+                Customer #{{ order.clientId }}
+              </span>
+
+            </div>
+
+            <div class="order-information-card">
+
+              <small>Farmer</small>
+
+              <strong>
+                {{ order.prenomAgriculteur }}
+                {{ order.nomAgriculteur }}
+              </strong>
+
+              <span>
+                Farmer #{{ order.agriculteurId }}
+              </span>
+
+            </div>
+
+            <div class="order-information-card">
+
+              <small>Order date</small>
+
+              <strong>
+                {{ order.dateCommande
+                  | date:'dd MMM yyyy' }}
+              </strong>
+
+              <span>
+                {{ order.dateCommande | date:'HH:mm' }}
+              </span>
+
+            </div>
+
+            <div class="order-information-card">
+
+              <small>Collection / Delivery</small>
+
+              <strong>
+                {{ order.adresseLivraison }}
+              </strong>
+
+            </div>
+
+          </div>
+
+          <!-- PRODUCTS -->
+
+          <h3 class="order-products-title">
+
+            Ordered products
+
+            <span>
+              {{ order.lignesCommandes.length }}
+            </span>
+
+          </h3>
+
+          <div class="order-products-list">
+
+            @for (
+              ligne of order.lignesCommandes;
+              track ligne.id
+            ) {
+
+              <div class="order-product-item">
+
+                <img
+                  [src]="backendUrl + ligne.imageUrl"
+                  [alt]="ligne.nomProduit"
+                  class="order-product-image">
+
+                <div class="order-product-info">
+
+                  <strong>
+                    {{ ligne.nomProduit }}
+                  </strong>
+
+                  <small>
+
+                    {{ ligne.qte }}
+                    {{ ligne.unite }}
+
+                    ×
+
+                    {{ ligne.prixUnit
+                      | number:'1.3-3' }} DT
+
+                  </small>
+
+                </div>
+
+                <strong class="order-product-price">
+
+                  {{ ligne.sousTotal
+                    | number:'1.3-3' }} DT
+
+                </strong>
+
+              </div>
+
+            }
+
+          </div>
+
+          <!-- TOTAL -->
+
+          <div class="order-total-row">
+
+            <span>Order total</span>
+
+            <strong>
+
+              {{ order.montantTotal
+                | number:'1.3-3' }} DT
+
+            </strong>
+
+          </div>
+
+          <!-- FARMER ACTIONS -->
+
+          @if (canManageSelectedOrder()) {
+
+            <div class="order-decision-note">
+
+              Please review the order carefully
+              before accepting or rejecting it.
+
+            </div>
+
+            <div class="order-decision-actions">
+
+              <button
+                type="button"
+                class="order-reject-btn"
+                [disabled]="processingOrder()"
+                (click)="rejectOrder()">
+
+                <svg aria-hidden="true" class="ico">
+                  <use href="#i-x"></use>
+                </svg>
+
+                Reject order
+
+              </button>
+
+              <button
+                type="button"
+                class="order-accept-btn"
+                [disabled]="processingOrder()"
+                (click)="acceptOrder()">
+
+                <svg aria-hidden="true" class="ico">
+                  <use href="#i-check"></use>
+                </svg>
+
+                Accept order
+
+              </button>
+
+            </div>
+
+          }
+
+          <!-- CUSTOMER WAITING MESSAGE -->
+
+          @if (
+            session.isClient() &&
+            order.statut === StatutCommande.EN_ATTENTE
+          ) {
+
+            <div class="order-state-message pending">
+
+              <strong>
+                Awaiting farmer confirmation
+              </strong>
+
+              <p>
+                You will receive a notification
+                when the farmer responds.
+              </p>
+
+            </div>
+
+          }
+
+        <!-- ==================== ACCEPTED ORDER ==================== -->
+
+@if (
+  order.statut === StatutCommande.ACCEPTEE
+) {
+
+  <div class="order-state-message accepted">
+
+    <strong>Order accepted!</strong>
+
+    @if (session.isClient()) {
+
+      <p>
+        Your order has been accepted by the farmer.
+        You can now proceed to payment.
+      </p>
+
+      @if (canPaySelectedOrder()) {
+
+        <button
+          type="button"
+          class="proceed-payment-btn"
+          [disabled]="processingPayment() || paymentLoading()"
+          (click)="openPayment()">
+
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2">
+
+            <rect
+              x="2"
+              y="5"
+              width="20"
+              height="14"
+              rx="3">
+            </rect>
+
+            <path d="M2 10h20"></path>
+
+          </svg>
+
+          Proceed to payment
+
+          <span>
+
+            {{ order.montantTotal
+              | number:'1.3-3' }} DT
+
+          </span>
+
+        </button>
+
+      }
+
+    } @else {
+
+      <p>
+        Waiting for the customer
+        to complete payment.
+      </p>
+
+    }
+
+  </div>
+
+}
+
+<!-- ==================== PAID ORDER ==================== -->
+
+@if (
+  order.statut === StatutCommande.CONFIRMEE
+) {
+
+  <div class="order-state-message accepted">
+
+    <strong>Payment completed</strong>
+
+    @if (session.isClient()) {
+
+      <p>
+        Your payment was successful.
+        The farmer can now prepare your order.
+      </p>
+
+    } @else {
+
+      <p>
+        Payment received successfully.
+        You can now prepare this order.
+      </p>
+
+    }
+
+  </div>
+
+}
+
+
+          <!-- REJECTED ORDER -->
+
+          @if (
+            order.statut === StatutCommande.REFUSEE
+          ) {
+
+            <div class="order-state-message rejected">
+
+              <strong>Order rejected</strong>
+
+              <p>
+                This order has been rejected.
+                No payment is required.
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+  </div>
+
+}
+
+
+<!-- ==================== PAYMENT MODAL ==================== -->
+
+@if (paymentOpen()) {
+
+  <div
+    class="order-modal-backdrop payment-backdrop"
+    (click)="closePayment()">
+
+    <section
+      class="order-modal payment-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="payment-title"
+      (click)="$event.stopPropagation()">
+
+      <!-- HEADER -->
+
+      <div class="order-modal-header">
+
+        <div>
+
+          <p class="order-modal-eyebrow">
+            AGRILINK MARKETPLACE
+          </p>
+
+          <h2 id="payment-title">
+            Complete your payment
+          </h2>
+
+        </div>
+
+        <button
+          type="button"
+          class="order-modal-close"
+          aria-label="Close payment"
+          [disabled]="processingPayment() || paymentLoading()"
+          (click)="closePayment()">
+
+          &times;
+
+        </button>
+
+      </div>
+
+
+      <!-- BODY -->
+
+      <div class="order-modal-body">
+
+        @if (paymentLoading()) {
+
+          <div class="order-modal-loading">
+
+            <div
+              class="spinner-border text-success"
+              role="status">
+            </div>
+
+            <p>Loading payment cards...</p>
+
+          </div>
+
+        } @else if (selectedOrder(); as order) {
+
+          <!-- BANK CARD PREVIEW -->
+
+          @if (selectedPaymentCard(); as card) {
+
+            <div class="payment-card-preview">
+
+              <div class="payment-card-top">
+
+                <div class="payment-card-chip"></div>
+
+                <strong>{{ card.type }}</strong>
+
+              </div>
+
+              <div class="payment-card-number">
+
+                •••• •••• ••••
+                {{ card.derniersQuatreChiffres }}
+
+              </div>
+
+              <div class="payment-card-bottom">
+
+                <div>
+
+                  <small>CARD HOLDER</small>
+
+                  <strong>
+
+                    {{ card.prenomClient }}
+                    {{ card.nomClient }}
+
+                  </strong>
+
+                </div>
+
+                <div>
+
+                  <small>EXPIRES</small>
+
+                  <strong>
+
+                    {{ card.expirationDate
+                      | date:'MM/yy' }}
+
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          }
+
+
+          <!-- SELECT CARD -->
+
+          <h3 class="payment-section-title">
+
+            Select your payment card
+
+          </h3>
+
+          <div class="payment-cards-list">
+
+            @for (
+              card of paymentCards();
+              track card.idCarte
+            ) {
+
+              <label
+                class="payment-card-option"
+                [class.selected]="
+                  selectedCardId() === card.idCarte
+                ">
+
+                <input
+                  type="radio"
+                  name="payment-card"
+                  [checked]="
+                    selectedCardId() === card.idCarte
+                  "
+                  [disabled]="processingPayment()"
+                  (change)="
+                    selectedCardId.set(card.idCarte)
+                  ">
+
+                <div class="payment-card-option-info">
+
+                  <strong>
+
+                    {{ card.type }}
+
+                    •••• {{ card.derniersQuatreChiffres }}
+
+                  </strong>
+
+                  <small>
+
+                    Expires
+
+                    {{ card.expirationDate
+                      | date:'MM/yy' }}
+
+                  </small>
+
+                </div>
+
+              </label>
+
+            } @empty {
+
+              <p class="text-muted">
+
+                No valid payment card found.
+
+              </p>
+
+            }
+
+          </div>
+
+
+          <!-- ORDER SUMMARY -->
+
+          <div class="payment-summary">
+
+            <div class="payment-summary-row">
+
+              <span>Order reference</span>
+
+              <strong>#{{ order.id }}</strong>
+
+            </div>
+
+            <div class="payment-summary-row">
+
+              <span>Farmer</span>
+
+              <strong>
+
+                {{ order.prenomAgriculteur }}
+                {{ order.nomAgriculteur }}
+
+              </strong>
+
+            </div>
+
+            <div class="payment-summary-row">
+
+              <span>Payment method</span>
+
+              <strong>Bank card</strong>
+
+            </div>
+
+            <div class="payment-summary-row">
+
+              <span>Collection / Delivery</span>
+
+              <strong>
+                {{ order.adresseLivraison }}
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <!-- TOTAL -->
+
+          <div class="order-total-row">
+
+            <span>Total to pay</span>
+
+            <strong>
+
+              {{ order.montantTotal
+                | number:'1.3-3' }} DT
+
+            </strong>
+
+          </div>
+
+
+          <!-- ERROR -->
+
+          @if (paymentError()) {
+
+            <div class="alert alert-danger">
+
+              {{ paymentError() }}
+
+            </div>
+
+          }
+
+
+          <!-- PAY BUTTON -->
+
+          <button
+            type="button"
+            class="payment-submit-btn"
+            [disabled]="
+              processingPayment() ||
+              selectedCardId() === null ||
+              !canPaySelectedOrder()
+            "
+            (click)="confirmPayment()">
+
+            @if (processingPayment()) {
+
+              <span
+                class="spinner-border spinner-border-sm">
+              </span>
+
+              Processing payment...
+
+            } @else {
+
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <rect
+                  x="3"
+                  y="11"
+                  width="18"
+                  height="11"
+                  rx="2">
+                </rect>
+
+                <path d="M7 11V7a5 5 0 0110 0v4">
+                </path>
+
+              </svg>
+
+              Pay
+
+              {{ order.montantTotal
+                | number:'1.3-3' }} DT
+
+            }
+
+          </button>
+
+          <p class="payment-security-note">
+
+            Demo payment —
+            no real money will be charged.
+
+          </p>
+
+        }
+
+      </div>
+
+    </section>
+
+  </div>
+
+}
+
+
+<!-- ==================== PRODUCT MANAGEMENT MODAL ==================== -->
+
+@if (productModalOpen()) {
+
+  <div
+    class="order-modal-backdrop product-modal-backdrop"
+    (click)="closeProductModal()">
+
+    <section
+      class="order-modal product-form-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-modal-title"
+      (click)="$event.stopPropagation()">
+
+      <!-- HEADER -->
+
+      <div class="order-modal-header">
+
+        <div>
+
+          <p class="order-modal-eyebrow">
+            AGRILINK · FARMER MANAGEMENT
+          </p>
+
+          <h2 id="product-modal-title">
+
+            {{ productMode() === 'add'
+                ? 'Add new product'
+                : 'Update product' }}
+
+          </h2>
+
+        </div>
+
+        <button
+          class="order-modal-close"
+          type="button"
+          aria-label="Close product form"
+          [disabled]="savingProduct()"
+          (click)="closeProductModal()">
+
+          &times;
+
+        </button>
+
+      </div>
+
+      <!-- BODY -->
+
+      <div class="order-modal-body">
+
+        <form
+          class="product-management-form"
+          (submit)="$event.preventDefault(); saveProduct()">
+
+  
+       <!-- ==================== PRODUCT IMAGE UPLOAD ==================== -->
+
+<div class="product-image-field">
+
+  <label class="form-label">
+
+    Product image *
+
+  </label>
+
+  <!-- IMAGE INPUT -->
+
+  <input
+    #productImageInput
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    hidden
+    [disabled]="savingProduct()"
+    (change)="onProductImageSelected($event);
+              productImageInput.value = ''">
+
+  @if (productImagePreview()) {
+
+    <!-- IMAGE PREVIEW -->
+
+    <div class="product-preview-container">
+
+      <img
+        [src]="productImagePreview()"
+        alt="Product image preview"
+        class="product-upload-preview">
+
+      <div class="product-preview-actions">
+
+        <button
+          type="button"
+          class="product-change-image"
+          [disabled]="savingProduct()"
+          (click)="productImageInput.click()">
+
+          <svg viewBox="0 0 24 24">
+            <path d="m16 3 5 5L8 21H3v-5L16 3z"/>
+            <path d="m13 6 5 5"/>
+          </svg>
+
+          Change image
+
+        </button>
+
+        @if (selectedImageFile()) {
+
+          <button
+            type="button"
+            class="product-remove-image"
+            aria-label="Cancel image selection"
+            [disabled]="savingProduct()"
+            (click)="cancelImageSelection()">
+
+            <svg viewBox="0 0 24 24">
+              <path d="M6 6l12 12M18 6 6 18"/>
+            </svg>
+
+          </button>
+
+        }
+
+      </div>
+
+    </div>
+
+    <!-- IMAGE INFORMATION -->
+
+    @if (selectedImageFile(); as file) {
+
+      <div class="selected-image-information">
+
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="m21 15-5-5L5 21"/>
+        </svg>
+
+        <div>
+
+          <strong>{{ file.name }}</strong>
+
+          <small>
+
+            {{ file.size / 1024 | number:'1.0-0' }} KB
+
+          </small>
+
+        </div>
+
+        <span class="image-ready-badge">
+
+          Ready to upload
+
+        </span>
+
+      </div>
+
+    } @else {
+
+      <small class="current-image-label">
+
+        Current product image
+
+      </small>
+
+    }
+
+  } @else {
+
+    <!-- EMPTY UPLOAD AREA -->
+
+    <button
+      type="button"
+      class="product-upload-zone"
+      [disabled]="savingProduct()"
+      (click)="productImageInput.click()">
+
+      <div class="upload-icon-circle">
+
+        <svg viewBox="0 0 24 24">
+
+          <path d="M12 16V3M7 8l5-5 5 5"/>
+
+          <path d="M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/>
+
+        </svg>
+
+      </div>
+
+      <strong>Click to upload an image</strong>
+
+      <span>Select a photo of your farm product</span>
+
+      <small>JPG, PNG or WebP · Max 5 MB</small>
+
+    </button>
+
+  }
+
+  <!-- UPLOADING -->
+
+  @if (imageUploading()) {
+
+    <div class="image-uploading-message">
+
+      <span class="spinner-border spinner-border-sm"></span>
+
+      Uploading product image...
+
+    </div>
+
+  }
+
+  <!-- IMAGE ERROR -->
+
+  @if (imageError()) {
+
+    <div class="alert alert-danger mt-2 mb-0">
+
+      {{ imageError() }}
+
+    </div>
+
+  }
+
+</div>
+
+          <!-- PRODUCT NAME -->
+
+          <div>
+
+            <label
+              class="form-label"
+              for="product-name">
+
+              Product name *
+
+            </label>
+
+            <input
+              id="product-name"
+              class="form-control"
+              type="text"
+              required
+              placeholder="e.g. Fresh Carrots"
+              [value]="productForm().nomProduit"
+              (input)="updateProductField(
+                'nomProduit',
+                $any($event.target).value
+              )">
+
+          </div>
+
+          <!-- CATEGORY AND QUALITY -->
+
+          <div class="product-form-grid">
+
+            <div>
+
+              <label
+                class="form-label"
+                for="product-category">
+
+                Category *
+
+              </label>
+
+              <select
+                id="product-category"
+                class="form-select"
+                [value]="productForm().categorie"
+                (change)="updateProductField(
+                  'categorie',
+                  $any($event.target).value
+                )">
+
+                @for (
+                  category of productCategories;
+                  track category.value
+                ) {
+
+                  <option [value]="category.value">
+
+                    {{ category.label }}
+
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+            <div>
+
+              <label
+                class="form-label"
+                for="product-quality">
+
+                Quality *
+
+              </label>
+
+              <select
+                id="product-quality"
+                class="form-select"
+                [value]="productForm().qualite"
+                (change)="updateProductField(
+                  'qualite',
+                  $any($event.target).value
+                )">
+
+                @for (
+                  quality of productQualities;
+                  track quality.value
+                ) {
+
+                  <option [value]="quality.value">
+
+                    {{ quality.label }}
+
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+          </div>
+
+          <!-- PRICE AND QUANTITY -->
+
+          <div class="product-form-grid">
+
+            <div>
+
+              <label
+                class="form-label"
+                for="product-price">
+
+                Unit price (DT) *
+
+              </label>
+
+              <input
+                id="product-price"
+                class="form-control"
+                type="number"
+                required
+                min="0.001"
+                max="999999999.999"
+                step="0.001"
+                [value]="productForm().prixUnitaire"
+                (input)="updateProductField(
+                  'prixUnitaire',
+                  $any($event.target).valueAsNumber
+                )">
+
+            </div>
+
+            <div>
+
+              <label
+                class="form-label"
+                for="product-quantity">
+
+                Available quantity *
+
+              </label>
+
+              <input
+                id="product-quantity"
+                class="form-control"
+                type="number"
+                required
+                min="0"
+                step="any"
+                [value]="productForm().quantiteDispo"
+                (input)="updateProductField(
+                  'quantiteDispo',
+                  $any($event.target).valueAsNumber
+                )">
+
+            </div>
+
+          </div>
+
+          <!-- UNIT -->
+
+          <div>
+
+            <label
+              class="form-label"
+              for="product-unit">
+
+              Unit *
+
+            </label>
+
+            <select
+              id="product-unit"
+              class="form-select"
+              [value]="productForm().unite"
+              (change)="updateProductField(
+                'unite',
+                $any($event.target).value
+              )">
+
+              @for (unit of productUnits; track unit) {
+
+                <option [value]="unit">
+                  {{ unit }}
+                </option>
+
+              }
+
+            </select>
+
+          </div>
+
+          <!-- DESCRIPTION -->
+
+          <div>
+
+            <label
+              class="form-label"
+              for="product-description">
+
+              Description *
+
+            </label>
+
+            <textarea
+              id="product-description"
+              class="form-control"
+              rows="4"
+              required
+              maxlength="2000"
+              placeholder="Describe your fresh farm product..."
+              [value]="productForm().description"
+              (input)="updateProductField(
+                'description',
+                $any($event.target).value
+              )">
+
+            </textarea>
+
+          </div>
+
+          <!-- OWNER -->
+
+          <div class="product-owner-box">
+
+            <svg aria-hidden="true" class="ico">
+              <use href="#i-barn"></use>
+            </svg>
+
+            <div>
+
+              <small>Product owner</small>
+
+              <strong>
+
+                {{ session.user().prenom }}
+                {{ session.user().nom }}
+
+              </strong>
+
+            </div>
+
+          </div>
+
+          <!-- ERROR -->
+
+          @if (productError()) {
+
+            <div class="alert alert-danger">
+
+              {{ productError() }}
+
+            </div>
+
+          }
+
+          <!-- ACTIONS -->
+
+          <div class="product-form-actions">
+
+            <button
+              class="btn btn-outline-green"
+              type="button"
+              [disabled]="savingProduct()"
+              (click)="closeProductModal()">
+
+              Cancel
+
+            </button>
+
+            <button
+              class="btn btn-green"
+              type="submit"
+              [disabled]="savingProduct()">
+
+             @if (savingProduct()) {
+
+  <span class="spinner-border spinner-border-sm">
+  </span>
+
+  {{ imageUploading()
+      ? 'Uploading image...'
+      : 'Saving product...' }}
+
+} @else {
+
+  {{ productMode() === 'add'
+      ? 'Publish product'
+      : 'Save changes' }}
+
+}
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}
