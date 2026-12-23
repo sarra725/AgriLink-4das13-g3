@@ -7,6 +7,6 @@ export const routes: Routes = [
 
   { path: 'shop', loadComponent: () => import('./pages/FarmShop/shop.page').then(m => m.ShopPageComponent) },
   //{ path: 'visit', loadComponent: () => import('./pages/visit.page').then(m => m.VisitPageComponent) },
-
+    { path: 'exploitation', loadChildren: () => import('./exploitation/exploitation.routes').then(m => m.EXPLOITATION_ROUTES) },
   { path: '**', redirectTo: '' },
 ];
