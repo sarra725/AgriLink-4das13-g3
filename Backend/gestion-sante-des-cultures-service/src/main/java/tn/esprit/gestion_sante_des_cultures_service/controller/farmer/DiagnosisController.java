@@ -13,9 +13,12 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import tn.esprit.gestion_sante_des_cultures_service.client.CultureClient;
+import tn.esprit.gestion_sante_des_cultures_service.client.FermeClient;
 import tn.esprit.gestion_sante_des_cultures_service.dto.CreateDiagnosisRequest;
 import tn.esprit.gestion_sante_des_cultures_service.dto.DiagnosisAnswerRequest;
 import tn.esprit.gestion_sante_des_cultures_service.dto.DiagnosisResponse;
+import tn.esprit.gestion_sante_des_cultures_service.messaging.MaladieDetecteePublisher;
 import tn.esprit.gestion_sante_des_cultures_service.service.DiagnosisService;
 
 import java.net.URI;
@@ -28,15 +31,28 @@ import java.util.List;
 public class DiagnosisController {
 
     private final DiagnosisService diagnosisService;
+    private final FermeClient fermeClient;
+    private final CultureClient cultureClient;
+    private final MaladieDetecteePublisher maladieDetecteePublisher;
 
     @PostMapping
-    @Operation(summary = "Démarrer un diagnostic", description = "Crée un diagnostic IN_PROGRESS pour une plante active.")
+    @Operation(summary = "Démarrer un diagnostic",
+            description = "Crée un diagnostic IN_PROGRESS pour une plante active. cultureId est facultatif : "
+                    + "s'il est donné, la culture doit être dans la ferme farmId (vérifié chez exploitation-service).")
     @ApiResponse(responseCode = "201", description = "Diagnostic créé")
     @ApiResponse(responseCode = "400", description = "Données invalides",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    @ApiResponse(responseCode = "404", description = "Plante introuvable ou désactivée",
+    @ApiResponse(responseCode = "403", description = "Ferme d'un autre agriculteur, ou culture d'une autre ferme",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Plante introuvable ou désactivée, ferme ou culture introuvable",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Culture déjà récoltée",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<DiagnosisResponse> start(@Valid @RequestBody CreateDiagnosisRequest request) {
+        fermeClient.verifierFerme(request.farmId(), request.userId());                    // appel à exploitation-service
+        if (request.cultureId() != null) {                                                // culture facultative
+            cultureClient.verifierCulture(request.cultureId(), request.farmId());
+        }
         DiagnosisResponse created = diagnosisService.start(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(created.id()).toUri();
@@ -71,7 +87,9 @@ public class DiagnosisController {
     @PostMapping("/{id}/run")
     @Operation(summary = "Exécuter le diagnostic",
             description = "Évalue les règles actives de la plante, enregistre les maladies retenues (pourcentage, "
-                    + "explication, recommandation, traitements actifs) et passe le diagnostic à COMPLETED.")
+                    + "explication, recommandation, traitements actifs) et passe le diagnostic à COMPLETED. "
+                    + "Si une maladie est trouvée et que le diagnostic a une culture, l'événement MaladieDetectee "
+                    + "est envoyé dans RabbitMQ (exchange agrilink.events, clé maladie.detectee).")
     @ApiResponse(responseCode = "200", description = "Diagnostic exécuté")
     @ApiResponse(responseCode = "400", description = "Aucun symptôme coché",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
@@ -80,13 +98,13 @@ public class DiagnosisController {
     @ApiResponse(responseCode = "409", description = "Diagnostic déjà exécuté",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     public DiagnosisResponse run(@PathVariable Long id) {
-        return diagnosisService.run(id);
+        DiagnosisResponse resultat = diagnosisService.run(id);
+        maladieDetecteePublisher.publier(resultat);   // RabbitMQ : prévient exploitation-service (asynchrone)
+        return resultat;
     }
 
     @GetMapping("/history")
     @Operation(summary = "Historique des diagnostics d'un agriculteur", description = "Du plus récent au plus ancien.")
-    @ApiResponse(responseCode = "400", description = "userId manquant",
-            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     public List<DiagnosisResponse> history(@Parameter(description = "Id de l'agriculteur", example = "1")
                                            @RequestParam Long userId) {
         return diagnosisService.history(userId);

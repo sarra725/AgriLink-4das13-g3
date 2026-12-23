@@ -48,7 +48,7 @@ public class AuthController {
     // Création par ADMIN
     // ==========================================
 
-    @PostMapping("/users")
+    @PostMapping("/user")
     @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<User> createUser(
 
@@ -88,7 +88,7 @@ public class AuthController {
     // Utilisateur par ID
     // ==========================================
 
-    @GetMapping("/users/{id}")
+    @GetMapping("/user/{id}")
     @SecurityRequirement(name = "bearerAuth")
     public User getUserById(
 
@@ -108,7 +108,7 @@ public class AuthController {
     // Modifier un utilisateur
     // ==========================================
 
-    @PutMapping("/users/{id}")
+    @PutMapping("/user/{id}")
     @SecurityRequirement(name = "bearerAuth")
     public User updateUser(
 
@@ -131,7 +131,7 @@ public class AuthController {
     // Suppression logique
     // ==========================================
 
-    @DeleteMapping("/users/{id}")
+    @DeleteMapping("/user/{id}")
     @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<Void> deleteUser(
 
@@ -155,7 +155,7 @@ public class AuthController {
     // Activer un compte
     // ==========================================
 
-    @PatchMapping("/users/{id}/activer")
+    @PatchMapping("/user/{id}/activer")
     @SecurityRequirement(name = "bearerAuth")
     public User activateUser(
 
@@ -175,7 +175,7 @@ public class AuthController {
     // Désactiver un compte
     // ==========================================
 
-    @PatchMapping("/users/{id}/desactiver")
+    @PatchMapping("/user/{id}/desactiver")
     @SecurityRequirement(name = "bearerAuth")
     public User deactivateUser(
 
@@ -197,7 +197,7 @@ public class AuthController {
     // Changer le rôle
     // ==========================================
 
-    @PatchMapping("/users/{id}/role")
+    @PatchMapping("/user/{id}/role")
     @SecurityRequirement(name = "bearerAuth")
     public User changeRole(
 
@@ -318,7 +318,7 @@ public class AuthController {
     // Mon profil
     // ==========================================
 
-    @GetMapping("/me")
+    @GetMapping("/myProfile")
     @SecurityRequirement(name = "bearerAuth")
     public User getMyProfile(
 
@@ -327,16 +327,29 @@ public class AuthController {
 
     ) {
 
-        return authService.getMyProfile(
+        User user = authService.getMyProfile(
                 currentUser.keycloakId()
         );
+
+        if (!Boolean.TRUE.equals(user.getActif()) ||
+                user.getRole() == null ||
+                !currentUser.hasRole(user.getRole().name())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Compte inactif ou rôle non autorisé"
+            );
+
+        }
+
+        return user;
     }
 
     // ==========================================
     // Modifier mon profil
     // ==========================================
 
-    @PutMapping("/me")
+    @PutMapping("/myProfile")
     @SecurityRequirement(name = "bearerAuth")
     public User updateMyProfile(
 
@@ -358,23 +371,23 @@ public class AuthController {
     // Réinitialisation du mot de passe
     // ==========================================
 
-    @PostMapping("/users/{id}/reset-password")
-    @SecurityRequirement(name = "bearerAuth")
-    public ResponseEntity<Void> resetPassword(
-
-            @RequestAttribute("authenticatedUser")
-            AuthenticatedUser currentUser,
-
-            @PathVariable Long id
-
-    ) {
-
-        requireAdmin(currentUser);
-
-        authService.resetPassword(id);
-
-        return ResponseEntity.noContent().build();
-    }
+//    @PostMapping("/user/{id}/reset-password")
+//    @SecurityRequirement(name = "bearerAuth")
+//    public ResponseEntity<Void> resetPassword(
+//
+//            @RequestAttribute("authenticatedUser")
+//            AuthenticatedUser currentUser,
+//
+//            @PathVariable Long id
+//
+//    ) {
+//
+//        requireAdmin(currentUser);
+//
+//        authService.resetPassword(id);
+//
+//        return ResponseEntity.noContent().build();
+//    }
 
     // ==========================================
     // Déconnexion

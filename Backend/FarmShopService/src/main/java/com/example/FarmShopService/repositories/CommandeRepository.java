@@ -4,10 +4,8 @@ import com.example.FarmShopService.entities.Commande;
 import com.example.FarmShopService.enumeration.StatutCommande;
 
 import com.example.FarmShopService.enumeration.StatutPayment;
-import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -34,13 +32,25 @@ public interface CommandeRepository
     List<Commande> findByStatut(
             StatutCommande statut);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT c FROM Commande c WHERE c.id = :id")
+    @Query(
+            value = "SELECT * FROM commandes WHERE id = :id FOR UPDATE",
+            nativeQuery = true
+    )
     Optional<Commande> findByIdForUpdate(
             @Param("id") Long id);
 
     List<Commande> findByAgriculteurIdAndPaymentStatutOrderByDateCommandeDesc(
             Long agriculteurId,
             StatutPayment statut
+    );
+
+    boolean existsByIdAndClientId(
+            Long id,
+            Long clientId
+    );
+
+    boolean existsByIdAndAgriculteurId(
+            Long id,
+            Long agriculteurId
     );
 }

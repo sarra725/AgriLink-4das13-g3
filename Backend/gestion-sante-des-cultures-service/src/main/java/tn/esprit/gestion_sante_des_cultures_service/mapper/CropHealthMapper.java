@@ -171,7 +171,7 @@ public final class CropHealthMapper {
         List<DiagnosisResultResponse> results = d.getResults().stream()
                 .map(CropHealthMapper::toResponse)
                 .toList();
-        return new DiagnosisResponse(d.getId(), d.getUserId(), d.getFarmId(), d.getPlantId(), plantName,
+        return new DiagnosisResponse(d.getId(), d.getUserId(), d.getFarmId(), d.getCultureId(), d.getPlantId(), plantName,
                 d.getStatus(), d.getDiagnosedAt(), d.getNotes(), d.getCreatedAt(), symptomIds, results);
     }
 }

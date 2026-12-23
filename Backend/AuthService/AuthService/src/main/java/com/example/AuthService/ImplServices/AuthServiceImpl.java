@@ -23,23 +23,21 @@ public class AuthServiceImpl implements IAuthService {
 
     private final KeycloakService keycloakService;
 
-    // ==========================================
-    // Inscription publique
-    // ==========================================
 
     @Override
     public User register(UserRequest request) {
 
-        if (request.role() == null) {
+        if (request.role() != Role.CLIENT &&
+                request.role() != Role.AGRICULTEUR) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Le rôle est obligatoire"
+                    "Inscription réservée aux clients et agriculteurs"
             );
         }
 
         return saveNewUser(request, request.role());
     }
-
     // ==========================================
     // Création par un administrateur
     // ==========================================

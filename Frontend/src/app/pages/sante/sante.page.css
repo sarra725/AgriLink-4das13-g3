@@ -1,0 +1,58 @@
+/* Seulement les petits compléments de la partie Santé (préfixe sa-).
+   Tout le reste vient de public/css/style.css, comme les autres pages. */
+.sa-espace { background: var(--paper); padding: 2.5rem 0 9rem; min-height: 60vh; }
+.page-hero.sa-accueil { padding-bottom: 3rem; }
+.sa-espace .info-card { height: auto; }
+.sa-titre { font-size: clamp(1.8rem, 3vw, 2.4rem); margin-bottom: .4rem; }
+.sa-intro { color: var(--muted); max-width: 44rem; margin-bottom: 1.5rem; }
+.sa-carte { margin-bottom: 1.5rem; }
+
+/* menu de gauche */
+.sa-espace .sa-menu { padding: 1.2rem; }
+.sa-menu-titre { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem .8rem; }
+.sa-menu a { display: block; padding: .55rem .9rem; border-radius: 999px; font-weight: 600; }
+.sa-menu a:hover { background: var(--green-100); color: var(--green-900); }
+.sa-menu a.is-active { background: var(--green-800); color: var(--cream); }
+.sa-numero { padding: 0 .8rem .8rem; }
+.sa-numero .form-label { font-size: .85rem; margin-bottom: .2rem; }
+@media (min-width: 992px) { .sa-espace .sa-menu { position: sticky; top: 100px; } }
+
+/* messages */
+.sa-alerte, .sa-ok { padding: .75rem 1rem; border-radius: 10px; margin-bottom: 1rem; }
+.sa-alerte { background: #f6cfc7; color: #8a2b1a; }
+.sa-ok { background: #d9e8c4; color: #2f5d1f; }
+/* le message reste visible même si on est en bas de la page */
+.sa-espace .sa-alerte, .sa-espace .sa-ok { position: sticky; top: 90px; z-index: 5; }
+.sa-vide { text-align: center; padding: 1.5rem; color: var(--muted); }
+
+/* étiquettes */
+.sa-badge { display: inline-block; padding: .2rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; background: var(--cream-2); color: var(--soil-700); }
+.sa-badge.vert { background: #d9e8c4; color: #2f5d1f; }
+.sa-badge.jaune { background: #fbe7b0; color: #7a5a05; }
+.sa-badge.rouge { background: #f6cfc7; color: #8a2b1a; }
+
+/* tableaux */
+.sa-tableau { overflow-x: auto; }
+.sa-tableau .price-table th, .sa-tableau .price-table td { padding-right: .9rem; }
+.sa-tableau .price-table td:last-child, .sa-tableau .price-table th:last-child { padding-right: .2rem; }
+.sa-tableau .price-table tbody th small { display: block; font-weight: 400; color: var(--muted); }
+.sa-actions { display: flex; gap: .4rem; justify-content: flex-end; }
+.sa-tableau .sa-actions .btn { font-family: var(--font-body); }
+
+/* cases à cocher et boutons radio : toute la ligne est cliquable */
+.sa-choix { display: flex; gap: .8rem; align-items: flex-start; padding: .8rem 1rem; margin-bottom: .6rem; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.sa-choix:hover { background: var(--cream); }
+.sa-choix input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; flex: none; accent-color: var(--green-800); }
+.sa-choix strong { display: block; color: var(--ink); }
+.sa-choix small { color: var(--muted); }
+
+/* résultat du diagnostic */
+.sa-resultat + .sa-resultat { margin-top: 1.8rem; padding-top: 1.8rem; border-top: 1px dashed var(--line-2); }
+.sa-resultat-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--green-900); }
+.sa-barre { height: 12px; border-radius: 999px; background: var(--cream-2); overflow: hidden; margin: .5rem 0 1rem; }
+.sa-barre span { display: block; height: 100%; border-radius: 999px; background: var(--green-800); }
+.sa-texte { white-space: pre-line; }
+.sa-traitement { padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 12px; margin-bottom: .6rem; }
+.sa-traitement dl { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; margin: .5rem 0 0; font-size: .92rem; }
+.sa-traitement dt { color: var(--muted); font-weight: 600; }
+.sa-traitement dd { margin: 0; }

@@ -11,13 +11,14 @@ import jakarta.ws.rs.NotFoundException;
 
 import lombok.RequiredArgsConstructor;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
-
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter
@@ -84,7 +85,14 @@ public class JwtAuthenticationFilter
 
             user = jwtValidator.validate(token);
 
+            log.info("JWT successfully validated");
+
         } catch (Exception exception) {
+
+            log.error(
+                    "JWT validation failed. Exception type: {}",
+                    exception.getClass().getSimpleName()
+            );
 
             writeError(
                     response,

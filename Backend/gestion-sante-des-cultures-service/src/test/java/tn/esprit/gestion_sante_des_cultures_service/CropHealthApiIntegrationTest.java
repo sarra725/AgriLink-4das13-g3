@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
@@ -15,10 +16,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * Tests d'intégration des contrôleurs avec MockMvc, sur une base H2 en mémoire (pas besoin de MySQL ni d'Eureka).
+ * Tests d'intégration des contrôleurs avec MockMvc, sur une base H2 en mémoire (pas besoin de PostgreSQL ni d'Eureka).
+ * exploitation-service est remplacé par FauxServicesConfig. Pas de token : l'agriculteur est donné par userId.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(FauxServicesConfig.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class CropHealthApiIntegrationTest {
 
@@ -309,7 +312,7 @@ class CropHealthApiIntegrationTest {
                 .andExpect(jsonPath("$.results[0].treatments[0].name", is("Bouillie bordelaise")))
                 .andExpect(jsonPath("$.results[0].confirmed", is(false)));
 
-        mvc.perform(get("/api/diagnoses/history?userId=1"))
+        mvc.perform(get("/api/diagnoses/history").param("userId", "1"))
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].results", hasSize(1)));
     }
@@ -417,9 +420,17 @@ class CropHealthApiIntegrationTest {
     }
 
     @Test
-    void historique_sansUserId_renvoie400() throws Exception {
-        mvc.perform(get("/api/diagnoses/history"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.title", is("Paramètre manquant")));
+    void diagnostic_sansAgriculteur_renvoie400() throws Exception {
+        mvc.perform(post("/api/diagnoses").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"farmId\":1,\"plantId\":1}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void historique_dUnAutreAgriculteur_estVide() throws Exception {
+        Catalogue c = catalogue();
+        diagnostic(c.tomate(), c.duvet()); // créé par l'agriculteur 1
+        mvc.perform(get("/api/diagnoses/history").param("userId", "2"))
+                .andExpect(jsonPath("$", hasSize(0)));
     }
 }

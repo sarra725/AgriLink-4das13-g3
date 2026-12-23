@@ -1,0 +1,148 @@
+<svg aria-hidden="true" class="sprite" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<symbol id="logo" viewBox="0 0 48 48">
+<clipPath id="logo-clip"><circle cx="24" cy="24" r="23"></circle></clipPath>
+<g clip-path="url(#logo-clip)">
+<rect height="48" style="fill:var(--green-800)" width="48"></rect>
+<circle cx="24" cy="27" r="9.5" style="fill:var(--straw)"></circle>
+<rect height="21" style="fill:var(--soil)" width="48" y="27"></rect>
+<path d="M24 27 1 48M24 27 12 48M24 27v21M24 27l12 21M24 27l23 21" style="fill:none;stroke:var(--straw);stroke-width:1.8;opacity:.6"></path>
+</g>
+<circle cx="24" cy="24" r="22.2" style="fill:none;stroke:var(--straw);stroke-width:1.4;opacity:.5"></circle>
+</symbol>
+<symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"></path><path d="M12 12C12 8 9 6 4.8 6c0 4 3 6 7.2 6z"></path><path d="M12 10.2c0-3.6 2.6-6.2 7.2-6.2 0 4-3 6.2-7.2 6.2z"></path></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15z"></path><path d="M5 19 14.5 9.5M10 14.2H7M13 11.2V8.4"></path></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"></circle><path d="M12 7.2V12l3.2 2"></path></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></symbol>
+<symbol id="i-barn" viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5V20h-17z"></path><path d="M9 20v-6h6v6M9 14l6 6M15 14l-6 6M10.5 9h3"></path></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"></circle><path d="M12 11v5.2M12 7.8h.01"></path></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect height="15" rx="2" width="17" x="3.5" y="5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></symbol>
+<symbol id="i-tomato" viewBox="0 0 24 24"><circle cx="12" cy="13.6" r="7"></circle><path d="M8.6 7.2 12 8.8l3.4-1.6M12 8.8V4.2"></path></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect height="11.5" rx="2" width="11.5" x="8.5" y="8.5"></rect><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"></path></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"></path><path d="M14.5 7.5v2M14.5 11v2M14.5 14.5v2"></path></symbol>
+</svg>
+<a class="skip-link" href="/sante#main">Aller au contenu</a>
+
+<!-- ============================ BARRE DU HAUT ============================ -->
+<div class="topbar">
+  <div class="container topbar-inner">
+    <p class="topbar-note mb-0">
+      <svg aria-hidden="true" class="ico"><use href="#i-sprout"></use></svg>
+      Santé des cultures
+    </p>
+    <p class="mb-0">Agriculteur n° {{ agriculteurId() }}</p>
+  </div>
+</div>
+
+<!-- ============================ EN-TÊTE (le même que la page shop) ============================ -->
+<header class="site-header" [class.is-scrolled]="defile()">
+  <nav aria-label="Main" class="navbar navbar-expand-lg">
+    <div class="container">
+      <a aria-label="AgriLink, home" class="brand" href="/">
+        <svg aria-hidden="true" class="brand-mark"><use href="#logo"></use></svg>
+        <span class="brand-text">
+          <span class="brand-name">AgriLink</span>
+          <span class="brand-sub">Grow · Connect · Trade · Deliver</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button aria-controls="main-nav" aria-expanded="false" aria-label="Open menu" class="navbar-toggler"
+                data-bs-target="#main-nav" data-bs-toggle="collapse" type="button">
+          <span class="toggler-bar"></span>
+          <span class="toggler-bar"></span>
+          <span class="toggler-bar"></span>
+        </button>
+      </div>
+      <div class="collapse navbar-collapse" id="main-nav">
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/#boxes">Our Farm</a></li>
+          <li class="nav-item"><a aria-current="page" class="nav-link active" href="/sante">Crop Health</a></li>
+          <li class="nav-item"><a class="nav-link" href="/shop">Farm shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="/transport">Deliveries</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============================ ACCUEIL ============================ -->
+  <section aria-labelledby="sante-title" class="page-hero sa-accueil">
+    <div class="container">
+      <p class="eyebrow"><svg aria-hidden="true" class="ico"><use href="#i-sprout"></use></svg>Santé des cultures</p>
+      <h1 id="sante-title">Trouvez ce qui rend vos <span class="hand-underline">plantes malades<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 300 24"><path d="M4 15C58 8 136 5 198 8c40 2 72 4 98 1"></path><path d="M42 20c64-5 150-6 226-3"></path></svg></span></h1>
+      <p class="page-hero-lead">Choisissez la plante, cochez les symptômes que vous voyez, et recevez la maladie probable avec les traitements conseillés.</p>
+      <ul class="hero-chips">
+        <li><svg aria-hidden="true" class="ico"><use href="#i-tomato"></use></svg>Choisir la plante</li>
+        <li><svg aria-hidden="true" class="ico"><use href="#i-check"></use></svg>Cocher les symptômes</li>
+        <li><svg aria-hidden="true" class="ico"><use href="#i-leaf"></use></svg>Lire le diagnostic</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================ MENU + ÉCRANS ============================ -->
+  <section class="sa-espace">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-3">
+          <nav class="info-card sa-menu" aria-label="Santé des cultures">
+            <p class="sa-menu-titre">Agriculteur</p>
+            <div class="sa-numero">
+              <label class="form-label" for="agriculteur">N° agriculteur</label>
+              <input #numero id="agriculteur" type="number" min="1" class="form-control"
+                     [value]="agriculteurId()" (change)="changerAgriculteur(numero)" />
+            </div>
+            <a routerLink="/sante/nouveau-diagnostic" routerLinkActive="is-active">Nouveau diagnostic</a>
+            <a routerLink="/sante/mes-diagnostics" routerLinkActive="is-active">Mes diagnostics</a>
+
+            <p class="sa-menu-titre mt-4">Administration</p>
+            <a routerLink="/sante/plantes" routerLinkActive="is-active">Plantes</a>
+            <a routerLink="/sante/symptomes" routerLinkActive="is-active">Symptômes</a>
+            <a routerLink="/sante/questionnaires" routerLinkActive="is-active">Questionnaires</a>
+            <a routerLink="/sante/traitements" routerLinkActive="is-active">Traitements</a>
+            <a routerLink="/sante/maladies" routerLinkActive="is-active">Maladies</a>
+            <a routerLink="/sante/regles" routerLinkActive="is-active">Règles et points</a>
+          </nav>
+        </div>
+        <div class="col-lg-9">
+          <router-outlet />
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============================ PIED DE PAGE ============================ -->
+<footer class="site-footer">
+  <div aria-hidden="true" class="footer-edge"></div>
+  <div class="container">
+    <div class="row g-4 g-lg-5 footer-top">
+      <div class="col-lg-6">
+        <a aria-label="AgriLink, home" class="brand brand-light" href="/">
+          <svg aria-hidden="true" class="brand-mark"><use href="#logo"></use></svg>
+          <span class="brand-text">
+            <span class="brand-name">AgriLink</span>
+            <span class="brand-sub">Grow · Connect · Trade · Deliver</span>
+          </span>
+        </a>
+        <p class="footer-blurb">Du champ au client : une plateforme pour planter, surveiller, récolter, vendre et livrer.</p>
+      </div>
+      <div class="col-lg-6">
+        <h2 class="footer-title">Explore</h2>
+        <ul class="footer-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/sante">Crop Health</a></li>
+          <li><a href="/shop">Farm shop</a></li>
+          <li><a href="/transport">Deliveries</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© AgriLink, 4DAS13 groupe 3, Esprit School of Engineering.</p>
+      <p>Template by <a href="https://uicookies.com/">uiCookies</a></p>
+    </div>
+  </div>
+</footer>

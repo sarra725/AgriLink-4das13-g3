@@ -1,0 +1,77 @@
+<h1 class="sa-titre">Maladies</h1>
+<p class="sa-intro">La prévention et les traitements choisis ici sont affichés dans le résultat du diagnostic.</p>
+@if (message()) { <div class="sa-ok" role="status">{{ message() }}</div> }
+@if (erreur()) { <div class="sa-alerte" role="alert">{{ erreur() }}</div> }
+
+<div class="info-card sa-carte">
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>{{ enEdition() ? 'Modifier : ' + enEdition()!.name : 'Nouvelle maladie' }}</h3>
+  <form #f (submit)="enregistrer($event, f)">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="name">Nom <span class="text-soil">*</span></label>
+        <input id="name" name="name" type="text" class="form-control" placeholder="Mildiou" maxlength="150" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="scientificName">Nom scientifique</label>
+        <input id="scientificName" name="scientificName" type="text" class="form-control" placeholder="Phytophthora infestans" maxlength="150" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="causes">Causes</label>
+        <input id="causes" name="causes" type="text" class="form-control" placeholder="Humidité élevée, températures douces" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="prevention">Prévention</label>
+        <input id="prevention" name="prevention" type="text" class="form-control" placeholder="Aérer les cultures, éviter d'arroser le feuillage" />
+      </div>
+      <fieldset class="col-12">
+        <legend class="form-label">Traitements qui la soignent</legend>
+        @for (traitement of traitements(); track traitement.id) {
+          @if (traitement.active || choisis().includes(traitement.id)) {
+            <label class="sa-choix">
+              <input type="checkbox" [checked]="choisis().includes(traitement.id)" (change)="basculer(traitement.id)" />
+              <span><strong>{{ traitement.name }}</strong><small>{{ nomType(traitement.treatmentType) }}{{ traitement.active ? '' : ', désactivé' }}</small></span>
+            </label>
+          }
+        } @empty {
+          <p class="sa-vide">Aucun traitement. Créez-en d'abord un dans « Traitements ».</p>
+        }
+      </fieldset>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn btn-straw" type="submit">{{ enEdition() ? 'Enregistrer les modifications' : 'Ajouter la maladie' }}</button>
+      @if (enEdition()) {
+        <button class="btn btn-outline-green" type="button" (click)="annuler(f)">Annuler</button>
+      }
+    </div>
+  </form>
+</div>
+
+<div class="info-card">
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-info"></use></svg>Maladies enregistrées</h3>
+  <div class="sa-tableau">
+    <table class="price-table">
+      <thead><tr><th scope="col">Nom</th><th scope="col">Traitements</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        @for (maladie of maladies(); track maladie.id) {
+          <tr>
+            <th scope="row">{{ maladie.name }}<small>{{ maladie.scientificName }}</small></th>
+            <td>{{ nomsTraitements(maladie) }}</td>
+            <td><span class="sa-badge" [class.vert]="maladie.active" [class.rouge]="!maladie.active">{{ maladie.active ? 'active' : 'désactivée' }}</span></td>
+            <td>
+              <div class="sa-actions">
+                <button class="btn btn-outline-green btn-sm" type="button" (click)="modifier(maladie, f)">Modifier</button>
+                @if (maladie.active) {
+                  <button class="btn btn-outline-green btn-sm" type="button" (click)="desactiver(maladie)">Désactiver</button>
+                } @else {
+                  <button class="btn btn-outline-green btn-sm" type="button" (click)="reactiver(maladie)">Réactiver</button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="4" class="sa-vide">Aucune maladie. Ajoutez la première avec le formulaire.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

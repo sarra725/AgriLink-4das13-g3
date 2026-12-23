@@ -1,0 +1,1033 @@
+<div class="orders-page">
+
+  <!-- ==================== HEADER ==================== -->
+
+<!-- ==================== ORIGINAL AGRILINK LOGO ==================== -->
+
+<svg
+  aria-hidden="true"
+  class="sprite"
+  focusable="false"
+  xmlns="http://www.w3.org/2000/svg">
+
+  <symbol id="orders-logo" viewBox="0 0 48 48">
+
+    <clipPath id="orders-logo-clip">
+
+      <circle cx="24" cy="24" r="23"></circle>
+
+    </clipPath>
+
+    <g clip-path="url(#orders-logo-clip)">
+
+      <rect
+        height="48"
+        width="48"
+        style="fill:var(--green-800)">
+      </rect>
+
+      <circle
+        cx="24"
+        cy="27"
+        r="9.5"
+        style="fill:var(--straw)">
+      </circle>
+
+      <rect
+        height="21"
+        y="27"
+        width="48"
+        style="fill:var(--soil)">
+      </rect>
+
+      <path
+        d="M24 27 1 48M24 27 12 48M24 27v21M24 27l12 21M24 27l23 21"
+        style="fill:none;stroke:var(--straw);stroke-width:1.8;opacity:.6">
+      </path>
+
+    </g>
+
+    <circle
+      cx="24"
+      cy="24"
+      r="22.2"
+      style="fill:none;stroke:var(--straw);stroke-width:1.4;opacity:.5">
+    </circle>
+
+  </symbol>
+
+</svg>
+
+<!-- ==================== TOP BAR ==================== -->
+
+<div class="topbar">
+
+  <div class="container topbar-inner">
+
+    <p>
+
+      <span class="orders-online-dot"></span>
+
+      AgriLink Marketplace
+
+    </p>
+
+    <p class="topbar-note">
+
+      <svg
+        class="ico"
+        aria-hidden="true"
+        viewBox="0 0 24 24">
+
+        <path d="M12 21v-9"></path>
+
+        <path d="M12 12C12 8 9 6 4.8 6c0 4 3 6 7.2 6z"></path>
+
+        <path d="M12 10.2c0-3.6 2.6-6.2 7.2-6.2 0 4-3 6.2-7.2 6.2z"></path>
+
+      </svg>
+
+      From local farms to your doorstep
+
+    </p>
+
+    <p>
+
+      Grow together. Trade better.
+
+    </p>
+
+  </div>
+
+</div>
+
+<!-- ==================== HEADER ==================== -->
+
+<header class="site-header">
+
+  <nav
+    aria-label="Main navigation"
+    class="navbar navbar-expand-lg">
+
+    <div class="container">
+
+      <!-- ==================== ORIGINAL LOGO ==================== -->
+
+      <a
+
+        aria-label="AgriLink, home"
+
+        class="brand"
+
+        routerLink="/">
+
+        <svg aria-hidden="true" class="brand-mark">
+
+          <use href="#orders-logo"></use>
+
+        </svg>
+
+        <span class="brand-text">
+
+          <span class="brand-name">
+
+            AgriLink
+
+          </span>
+
+          <span class="brand-sub">
+
+            Grow · Connect · Trade · Deliver
+
+          </span>
+
+        </span>
+
+      </a>
+
+      <!-- ==================== HEADER ACTIONS ==================== -->
+
+      <div class="header-actions">
+
+        <!-- CURRENT ROLE -->
+
+        <div class="orders-current-role">
+
+          <svg
+            class="ico"
+            viewBox="0 0 24 24"
+            aria-hidden="true">
+
+            <circle cx="12" cy="8" r="4"></circle>
+
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
+
+          </svg>
+
+          {{ session.isClient() ? 'Customer' : 'Farmer' }}
+
+        </div>
+
+        <!-- ACTIVE ORDER HISTORY -->
+
+        <a
+
+          class="cart-btn order-history-link orders-icon-active"
+
+          [routerLink]="
+
+            session.isClient()
+
+              ? '/my-orders'
+
+              : '/manage-orders'
+
+          "
+
+          aria-current="page"
+
+          [attr.title]="pageTitle()"
+
+          [attr.aria-label]="pageTitle()">
+
+          <svg
+
+            class="ico"
+
+            aria-hidden="true"
+
+            viewBox="0 0 24 24">
+
+            <rect
+              x="5"
+              y="4"
+              width="14"
+              height="18"
+              rx="2">
+            </rect>
+
+            <rect
+              x="9"
+              y="2"
+              width="6"
+              height="4"
+              rx="1">
+            </rect>
+
+            <path d="M9 10h6"></path>
+
+            <path d="M9 14h6"></path>
+
+            <path d="M9 18h4"></path>
+
+          </svg>
+
+        </a>
+
+        <!-- BACK TO SHOP -->
+
+        <a
+
+          class="cart-btn orders-back-icon"
+
+          routerLink="/shop"
+
+          title="Back to farm shop"
+
+          aria-label="Back to farm shop">
+
+          <svg
+            class="ico"
+            aria-hidden="true"
+            viewBox="0 0 24 24">
+
+            <path d="m12 19-7-7 7-7"></path>
+
+            <path d="M5 12h14"></path>
+
+          </svg>
+
+        </a>
+
+        <!-- MOBILE MENU -->
+
+        <button
+
+          aria-controls="orders-main-nav"
+
+          aria-expanded="false"
+
+          aria-label="Open menu"
+
+          class="navbar-toggler"
+
+          data-bs-target="#orders-main-nav"
+
+          data-bs-toggle="collapse"
+
+          type="button">
+
+          <span class="toggler-bar"></span>
+
+          <span class="toggler-bar"></span>
+
+          <span class="toggler-bar"></span>
+
+        </button>
+
+      </div>
+
+      <!-- ==================== NAVIGATION MENU ==================== -->
+
+      <div
+
+        class="collapse navbar-collapse"
+
+        id="orders-main-nav">
+
+        <ul class="navbar-nav">
+
+          <li class="nav-item">
+
+            <a
+              class="nav-link"
+              routerLink="/">
+
+              Home
+
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+              class="nav-link"
+              routerLink="/"
+              fragment="boxes">
+
+              Our Farm
+
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+              class="nav-link"
+              routerLink="/"
+              fragment="pyo">
+
+              Crop Health
+
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+
+              class="nav-link active"
+
+              routerLink="/shop">
+
+              Farm shop
+
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+              class="nav-link"
+              routerLink="/"
+              fragment="events">
+
+              Deliveries
+
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+              class="nav-link"
+              routerLink="/visit">
+
+              Community
+
+            </a>
+
+          </li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+  </nav>
+
+</header>
+
+  <main class="orders-container orders-main">
+
+    <!-- ==================== PAGE TITLE ==================== -->
+
+    <div class="orders-heading">
+
+      <div>
+
+        <h1>{{ pageTitle() }}</h1>
+
+        <p>{{ pageDescription() }}</p>
+
+      </div>
+
+      <button
+
+        type="button"
+
+        class="orders-refresh-btn"
+
+        [disabled]="
+          loading() ||
+          processingOrderId() !== null
+        "
+
+        (click)="loadOrders()">
+
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2">
+
+          <path d="M20 11a8 8 0 1 0-2 6"/>
+          <path d="M20 4v7h-7"/>
+
+        </svg>
+
+        Refresh
+
+      </button>
+
+    </div>
+
+    <!-- ==================== STATISTICS ==================== -->
+
+    <section class="orders-statistics">
+
+      <div class="order-stat-card total-stat">
+
+        <span class="order-stat-icon">
+
+          <svg viewBox="0 0 24 24">
+
+            <rect x="5" y="4" width="14" height="18" rx="2"/>
+
+            <path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4"/>
+
+          </svg>
+
+        </span>
+
+        <div>
+
+          <span>Total orders</span>
+
+          <strong>{{ totalOrders() }}</strong>
+
+        </div>
+
+      </div>
+
+      <div class="order-stat-card pending-stat">
+
+        <span class="order-stat-icon">
+
+          <svg viewBox="0 0 24 24">
+
+            <circle cx="12" cy="12" r="9"/>
+
+            <path d="M12 7v5l3 2"/>
+
+          </svg>
+
+        </span>
+
+        <div>
+
+          <span>Pending confirmation</span>
+
+          <strong>{{ pendingOrders() }}</strong>
+
+        </div>
+
+      </div>
+
+      <div class="order-stat-card payment-stat">
+
+        <span class="order-stat-icon">
+
+          <svg viewBox="0 0 24 24">
+
+            <rect x="2" y="5" width="20" height="14" rx="3"/>
+
+            <path d="M2 10h20M6 15h4"/>
+
+          </svg>
+
+        </span>
+
+        <div>
+
+          <span>Awaiting payment</span>
+
+          <strong>{{ awaitingPaymentOrders() }}</strong>
+
+        </div>
+
+      </div>
+
+      <div class="order-stat-card completed-stat">
+
+        <span class="order-stat-icon">
+
+          <svg viewBox="0 0 24 24">
+
+            <circle cx="12" cy="12" r="9"/>
+
+            <path d="m8 12 3 3 5-6"/>
+
+          </svg>
+
+        </span>
+
+        <div>
+
+          <span>Completed orders</span>
+
+          <strong>{{ completedOrders() }}</strong>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ==================== FILTERS ==================== -->
+
+    <section class="orders-filters">
+
+      <div class="orders-search">
+
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2">
+
+          <circle cx="10" cy="10" r="6"/>
+
+          <path d="m15 15 6 6"/>
+
+        </svg>
+
+        <input
+
+          type="search"
+
+          aria-label="Search orders"
+
+          placeholder="Search by order, name or product..."
+
+          [value]="searchTerm()"
+
+          (input)="updateSearch($any($event.target).value)">
+
+      </div>
+
+      <select
+
+        class="orders-status-filter"
+
+        aria-label="Filter orders by status"
+
+        [value]="selectedStatus()"
+
+        (change)="updateStatus($any($event.target).value)">
+
+        <option value="all">All statuses</option>
+
+        @for (status of statuses; track status) {
+
+          <option [value]="status">
+
+            {{ getStatusLabel(status) }}
+
+          </option>
+
+        }
+
+      </select>
+
+      <button
+
+        type="button"
+
+        class="orders-reset-btn"
+
+        (click)="resetFilters()">
+
+        Clear filters
+
+      </button>
+
+    </section>
+
+    <!-- ==================== LOADING ==================== -->
+
+    @if (loading()) {
+
+      <div class="orders-empty-state">
+
+        <div class="spinner-border text-success"></div>
+
+        <h3>Loading orders...</h3>
+
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <div class="alert alert-danger" role="alert">
+
+        {{ errorMessage() }}
+
+      </div>
+
+    } @else if (filteredOrders().length === 0) {
+
+      <!-- ==================== EMPTY STATE ==================== -->
+
+      <div class="orders-empty-state">
+
+        <svg viewBox="0 0 24 24">
+
+          <path d="M4 7h16v14H4zM8 7V4h8v3"/>
+
+          <path d="M9 12h6M9 16h6"/>
+
+        </svg>
+
+        <h3>No orders found</h3>
+
+        @if (orders().length > 0) {
+
+          <p>Try changing your search or filters.</p>
+
+          <button
+            type="button"
+            class="orders-primary-btn"
+            (click)="resetFilters()">
+
+            Clear filters
+
+          </button>
+
+        } @else if (session.isClient()) {
+
+          <p>Your future orders will appear here.</p>
+
+          <a
+            routerLink="/shop"
+            class="orders-primary-btn">
+
+            Explore the marketplace
+
+          </a>
+
+        } @else {
+
+          <p>New customer requests will appear here.</p>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <!-- ==================== ORDERS LIST ==================== -->
+
+      <div class="orders-results-count">
+
+        {{ filteredOrders().length }}
+
+        {{ filteredOrders().length === 1 ? 'order' : 'orders' }}
+
+      </div>
+
+      <section class="orders-grid">
+
+        @for (order of filteredOrders(); track order.id) {
+
+          <article class="history-order-card">
+
+            <!-- ORDER HEADER -->
+
+            <div class="history-order-header">
+
+              <div>
+
+                <h3>Order #{{ order.id }}</h3>
+
+                <span class="history-order-date">
+
+                  {{ order.dateCommande
+                    | date:'dd MMM yyyy, HH:mm' }}
+
+                </span>
+
+              </div>
+
+              <span
+
+                class="history-status-badge"
+
+                [attr.data-status]="order.statut">
+
+                {{ getStatusLabel(order.statut, order) }}
+
+              </span>
+
+            </div>
+
+            <!-- CUSTOMER OR FARMER -->
+
+            <div class="history-order-person">
+
+              <svg viewBox="0 0 24 24">
+
+                <circle cx="12" cy="8" r="4"/>
+
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+
+              </svg>
+
+              <div>
+
+                @if (session.isClient()) {
+
+                  <small>Farmer</small>
+
+                  <strong>
+
+                    {{ order.prenomAgriculteur }}
+
+                    {{ order.nomAgriculteur }}
+
+                  </strong>
+
+                } @else {
+
+                  <small>Customer</small>
+
+                  <strong>
+
+                    {{ order.prenomClient }}
+
+                    {{ order.nomClient }}
+
+                  </strong>
+
+                }
+
+              </div>
+
+            </div>
+
+            <!-- PRODUCTS -->
+
+            <div class="history-products">
+
+              @for (
+
+                ligne of order.lignesCommandes;
+
+                track ligne.id
+
+              ) {
+
+                <div class="history-product">
+
+                  @if (ligne.imageUrl) {
+
+                    <img
+
+                      [src]="getImageUrl(ligne.imageUrl)"
+
+                      [alt]="ligne.nomProduit"
+
+                      loading="lazy">
+
+                  } @else {
+
+                    <div class="history-product-placeholder">
+
+                      <svg viewBox="0 0 24 24">
+
+                        <path d="M12 22V12"/>
+
+                        <path d="M12 14C2 14 2 3 2 3s10 0 10 11"/>
+
+                      </svg>
+
+                    </div>
+
+                  }
+
+                  <div class="history-product-info">
+
+                    <strong>
+
+                      {{ ligne.nomProduit }}
+
+                    </strong>
+
+                    <small>
+
+                      {{ ligne.qte }} {{ ligne.unite }}
+
+                      ×
+
+                      {{ ligne.prixUnit | number:'1.3-3' }} DT
+
+                    </small>
+
+                  </div>
+
+                  <strong class="history-product-price">
+
+                    {{ ligne.sousTotal | number:'1.3-3' }} DT
+
+                  </strong>
+
+                </div>
+
+              }
+
+            </div>
+
+            <!-- DELIVERY / COLLECTION -->
+
+            <div class="history-fulfilment">
+
+              @if (isCollection(order)) {
+
+                <svg viewBox="0 0 24 24">
+
+                  <path d="m2 10 10-8 10 8M4 9v13h16V9"/>
+
+                  <path d="M9 22V12h6v10"/>
+
+                </svg>
+
+              } @else {
+
+                <svg viewBox="0 0 24 24">
+
+                  <rect x="2" y="5" width="12" height="12" rx="1"/>
+
+                  <path d="M14 9h4l4 4v4h-8"/>
+
+                  <circle cx="6" cy="19" r="2"/>
+
+                  <circle cx="18" cy="19" r="2"/>
+
+                </svg>
+
+              }
+
+              <div>
+
+                <strong>
+
+                  {{ isCollection(order)
+
+                    ? 'Collection'
+
+                    : 'Delivery' }}
+
+                </strong>
+
+                <small>
+
+                  {{ getFulfilmentDetails(order) }}
+
+                </small>
+
+              </div>
+
+            </div>
+
+            <!-- TOTAL -->
+
+            <div class="history-order-total">
+
+              <span>Order total</span>
+
+              <strong>
+
+                {{ order.montantTotal | number:'1.3-3' }} DT
+
+              </strong>
+
+            </div>
+
+            <!-- STATUS MESSAGE -->
+
+            <div
+
+              class="history-status-message"
+
+              [attr.data-status]="order.statut">
+
+              {{ getStatusMessage(order) }}
+
+            </div>
+
+            <!-- ACTIONS -->
+
+            <div class="history-order-actions">
+
+              <a
+
+                class="orders-outline-btn"
+
+                routerLink="/shop"
+
+                [queryParams]="{ orderId: order.id }">
+
+                <svg viewBox="0 0 24 24">
+
+                  <rect x="5" y="3" width="14" height="18" rx="2"/>
+
+                  <path d="M9 8h6M9 12h6M9 16h4"/>
+
+                </svg>
+
+                View details
+
+              </a>
+
+              <!-- CUSTOMER PAYMENT -->
+
+              @if (
+
+                session.isClient() &&
+
+                order.statut === StatutCommande.ACCEPTEE
+
+              ) {
+
+                <a
+
+                  class="orders-primary-btn"
+
+                  routerLink="/shop"
+
+                  [queryParams]="{ orderId: order.id }">
+
+                  <svg viewBox="0 0 24 24">
+
+                    <rect x="2" y="5" width="20" height="14" rx="3"/>
+
+                    <path d="M2 10h20"/>
+
+                  </svg>
+
+                  Proceed to payment
+
+                </a>
+
+              }
+
+              <!-- FARMER REVIEW -->
+
+              @if (
+
+                session.isAgriculteur() &&
+
+                order.statut === StatutCommande.EN_ATTENTE
+
+              ) {
+
+                <a
+
+                  class="orders-primary-btn"
+
+                  routerLink="/shop"
+
+                  [queryParams]="{ orderId: order.id }">
+
+                  Review request
+
+                </a>
+
+              }
+
+              <!-- FARMER ORDER PROGRESSION -->
+
+              @if (
+
+                session.isAgriculteur() &&
+
+                getNextStatus(order)
+
+              ) {
+
+                <button
+
+                  class="orders-primary-btn"
+
+                  type="button"
+
+                  [disabled]="processingOrderId() !== null"
+
+                  (click)="advanceOrder(order)">
+
+                  @if (processingOrderId() === order.id) {
+
+                    Updating...
+
+                  } @else {
+
+                    {{ getNextActionLabel(order) }}
+
+                  }
+
+                </button>
+
+              }
+
+            </div>
+
+          </article>
+
+        }
+
+      </section>
+
+    }
+
+  </main>
+
+</div>
