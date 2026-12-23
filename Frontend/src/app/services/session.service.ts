@@ -1,18 +1,32 @@
 import {
   Injectable,
+  inject,
   signal,
   computed
 } from '@angular/core';
 
+import {
+  HttpClient,
+  HttpBackend,
+  HttpParams
+} from '@angular/common/http';
+
+import { Router } from '@angular/router';
+
+import { firstValueFrom } from 'rxjs';
+
 import { Role } from '../enumeration/role';
 
-type DemoRole = Role.CLIENT | Role.AGRICULTEUR;
+import {
+  User,
+  SessionUser,
+  UserRequest
+} from '../models/user';
 
-interface DemoUser {
-  id: number;
-  nom: string;
-  prenom: string;
-  role: DemoRole;
+interface TokenResponse {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
 }
 
 @Injectable({
@@ -20,31 +34,57 @@ interface DemoUser {
 })
 export class SessionService {
 
-  private readonly client: DemoUser = {
-    id: 3,
-    nom: 'Ben Salem',
-    prenom: 'Amine',
-    role: Role.CLIENT
-  };
+  // ==================== CONFIGURATION ====================
 
-  private readonly agriculteur: DemoUser = {
-    id: 1,
-    nom: 'Ben Ali',
-    prenom: 'Ahmed',
-    role: Role.AGRICULTEUR
-  };
+  private readonly http =
+    new HttpClient(inject(HttpBackend));
 
-  private readonly currentUser = signal<DemoUser>(
-    localStorage.getItem('agrilink-role') === Role.AGRICULTEUR
-      ? this.agriculteur
-      : this.client
+  private readonly router = inject(Router);
+
+  private readonly gatewayUrl =
+    'http://localhost:8080';
+
+  private readonly keycloakUrl =
+    'http://localhost:9090/realms/agrilink/protocol/openid-connect';
+
+  private readonly clientId =
+    'agrilink-frontend-demo';
+
+  // Local demonstration only.
+
+  private readonly storageKey =
+    'agrilink-demo-refresh-token';
+
+  // ==================== TOKENS ====================
+
+  private accessToken: string | null = null;
+
+  private refreshToken: string | null = null;
+
+  private expiresAt = 0;
+
+  private refreshPromise: Promise<string> | null = null;
+
+  private sessionVersion = 0;
+
+  // ==================== CURRENT USER ====================
+
+  private readonly currentUser =
+    signal<SessionUser | null>(null);
+
+  readonly user =
+    this.currentUser.asReadonly();
+
+  readonly initializationError =
+    signal('');
+
+  readonly role = computed(
+    () => this.user()?.role ?? null
   );
 
-  readonly user = this.currentUser.asReadonly();
-
-  readonly role = computed(() => this.user().role);
-
-  readonly userId = computed(() => this.user().id);
+  readonly isAuthenticated = computed(
+    () => this.user() !== null
+  );
 
   readonly isClient = computed(
     () => this.role() === Role.CLIENT
@@ -54,14 +94,471 @@ export class SessionService {
     () => this.role() === Role.AGRICULTEUR
   );
 
-  switchRole(role: DemoRole): void {
+  readonly fullName = computed(() => {
 
-    this.currentUser.set(
-      role === Role.CLIENT
-        ? this.client
-        : this.agriculteur
+    const user = this.user();
+
+    return user
+      ? `${user.prenom} ${user.nom}`
+      : '';
+
+  });
+
+  // ==================== INITIALIZATION ====================
+
+  async init(): Promise<void> {
+
+    this.initializationError.set('');
+
+    const version = this.sessionVersion;
+
+    try {
+
+      // Retrieve the saved refresh token.
+
+      const savedRefreshToken =
+        sessionStorage.getItem(this.storageKey);
+
+      if (!savedRefreshToken) {
+
+        this.currentUser.set(null);
+
+        return;
+
+      }
+
+      this.refreshToken = savedRefreshToken;
+
+      // Request a new access token from Keycloak.
+
+      await this.refreshAccessToken();
+
+      // Reload the authenticated user's profile.
+
+      await this.loadProfile();
+
+      console.log('AgriLink session restored successfully');
+
+    } catch (error) {
+
+      if (version === this.sessionVersion) {
+
+        this.clearSession();
+
+      }
+
+      this.initializationError.set(
+        'Unable to restore your session. Please sign in again.'
+      );
+
+      console.warn('Session restoration failed');
+
+    }
+
+  }
+
+  // ==================== LOGIN ====================
+
+  async login(
+    email: string,
+    password: string
+  ): Promise<void> {
+
+    this.clearSession();
+
+    const version = this.sessionVersion;
+
+    this.initializationError.set('');
+
+    const body = new HttpParams()
+
+      .set('grant_type', 'password')
+
+      .set('client_id', this.clientId)
+
+      .set('username', email.trim())
+
+      .set('password', password)
+
+      .set('scope', 'openid');
+
+    try {
+
+      const response = await firstValueFrom(
+
+        this.http.post<TokenResponse>(
+
+          `${this.keycloakUrl}/token`,
+
+          body.toString(),
+
+          {
+            headers: {
+              'Content-Type':
+                'application/x-www-form-urlencoded'
+            }
+          }
+
+        )
+
+      );
+
+      if (version !== this.sessionVersion) {
+
+        throw new Error('Session changed');
+
+      }
+
+      // Store authentication tokens.
+
+      this.saveTokens(response);
+
+      // Retrieve the user from FarmShop.
+
+      await this.loadProfile();
+
+    } catch (error) {
+
+      if (version === this.sessionVersion) {
+
+        this.clearSession();
+
+      }
+
+      throw error;
+
+    }
+
+  }
+
+  // ==================== SAVE TOKENS ====================
+
+  private saveTokens(response: TokenResponse): void {
+
+    this.accessToken = response.access_token;
+
+    this.refreshToken = response.refresh_token;
+
+    this.expiresAt =
+      Date.now() + response.expires_in * 1000;
+
+    // Preserve the refresh token after page reload.
+    // For local demonstration only.
+
+    try {
+
+      sessionStorage.setItem(
+
+        this.storageKey,
+
+        response.refresh_token
+
+      );
+
+    } catch {
+
+      console.warn(
+        'Unable to persist the demonstration session'
+      );
+
+    }
+
+  }
+
+  // ==================== LOAD PROFILE ====================
+
+  async loadProfile(): Promise<void> {
+
+    const version = this.sessionVersion;
+
+    const token = await this.getValidToken();
+
+    const profile = await firstValueFrom(
+
+      this.http.get<SessionUser>(
+
+        `${this.gatewayUrl}/marche/api/session/me`,
+
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+
+      )
+
     );
 
-    localStorage.setItem('agrilink-role', role);
+    if (version !== this.sessionVersion) {
+
+      throw new Error('Session changed');
+
+    }
+
+    // Only FarmShop roles are authorized.
+
+    if (
+      profile.role !== Role.CLIENT &&
+      profile.role !== Role.AGRICULTEUR
+    ) {
+
+      throw new Error(
+        'Invalid Farm Shop role'
+      );
+
+    }
+
+    // Set the authenticated user.
+
+    this.currentUser.set(profile);
+
   }
+
+  // ==================== USER ID ====================
+
+  userId(): number {
+
+    const user = this.user();
+
+    if (!user) {
+
+      throw new Error(
+        'No authenticated user'
+      );
+
+    }
+
+    return user.id;
+
+  }
+
+  // ==================== REGISTER ====================
+
+  register(request: UserRequest) {
+
+    return this.http.post<User>(
+
+      `${this.gatewayUrl}/auth/api/auth/register`,
+
+      request
+
+    );
+
+  }
+
+  // ==================== VALID TOKEN ====================
+
+  async getValidToken(): Promise<string> {
+
+    const token = this.accessToken;
+
+    if (!token) {
+
+      throw new Error(
+        'No authenticated session'
+      );
+
+    }
+
+    // Use the current token if it is still valid.
+
+    if (Date.now() < this.expiresAt - 30000) {
+
+      return token;
+
+    }
+
+    // Prevent multiple simultaneous refresh requests.
+
+    if (!this.refreshPromise) {
+
+      this.refreshPromise =
+        this.refreshAccessToken();
+
+    }
+
+    const pendingRefresh = this.refreshPromise;
+
+    try {
+
+      return await pendingRefresh;
+
+    } finally {
+
+      if (this.refreshPromise === pendingRefresh) {
+
+        this.refreshPromise = null;
+
+      }
+
+    }
+
+  }
+
+  // ==================== REFRESH TOKEN ====================
+
+  private async refreshAccessToken(): Promise<string> {
+
+    const version = this.sessionVersion;
+
+    const refreshToken = this.refreshToken;
+
+    if (!refreshToken) {
+
+      this.clearSession();
+
+      throw new Error(
+        'Session expired'
+      );
+
+    }
+
+    const body = new HttpParams()
+
+      .set('grant_type', 'refresh_token')
+
+      .set('client_id', this.clientId)
+
+      .set('refresh_token', refreshToken);
+
+    try {
+
+      const response = await firstValueFrom(
+
+        this.http.post<TokenResponse>(
+
+          `${this.keycloakUrl}/token`,
+
+          body.toString(),
+
+          {
+            headers: {
+              'Content-Type':
+                'application/x-www-form-urlencoded'
+            }
+          }
+
+        )
+
+      );
+
+      if (version !== this.sessionVersion) {
+
+        throw new Error('Session changed');
+
+      }
+
+      // Save the new access and refresh tokens.
+
+      this.saveTokens(response);
+
+      return response.access_token;
+
+    } catch (error) {
+
+      if (version === this.sessionVersion) {
+
+        this.clearSession();
+
+      }
+
+      throw error;
+
+    }
+
+  }
+
+  // ==================== CLEAR SESSION ====================
+
+  clearSession(): void {
+
+    this.sessionVersion++;
+
+    this.currentUser.set(null);
+
+    this.accessToken = null;
+
+    this.refreshToken = null;
+
+    this.refreshPromise = null;
+
+    this.expiresAt = 0;
+
+    // Remove the saved refresh token.
+
+    try {
+
+      sessionStorage.removeItem(this.storageKey);
+
+    } catch {
+
+      console.warn(
+        'Unable to remove the persisted session'
+      );
+
+    }
+
+  }
+
+  // ==================== LOGOUT ====================
+
+  async logout(): Promise<void> {
+
+    const refreshToken = this.refreshToken;
+
+    // Remove the Angular session immediately.
+
+    this.clearSession();
+
+    try {
+
+      if (refreshToken) {
+
+        const body = new HttpParams()
+
+          .set('client_id', this.clientId)
+
+          .set('refresh_token', refreshToken);
+
+        // Terminate the Keycloak session.
+
+        await firstValueFrom(
+
+          this.http.post(
+
+            `${this.keycloakUrl}/logout`,
+
+            body.toString(),
+
+            {
+              headers: {
+                'Content-Type':
+                  'application/x-www-form-urlencoded'
+              },
+
+              responseType: 'text'
+            }
+
+          )
+
+        );
+
+      }
+
+    } catch {
+
+      this.initializationError.set(
+
+        'Signed out locally. Remote logout could not be completed.'
+
+      );
+
+    } finally {
+
+      await this.router.navigate(['/login']);
+
+    }
+
+  }
+
 }

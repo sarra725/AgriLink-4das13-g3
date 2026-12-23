@@ -54,4 +54,9 @@ public interface OffreProduitRepository
     )
     Optional<OffreProduit> findByIdForUpdate(
             @Param("id") Long id);
+
+    boolean existsByIdOffreAndAgriculteurId(
+            Long idOffre,
+            Long agriculteurId
+    );
 }

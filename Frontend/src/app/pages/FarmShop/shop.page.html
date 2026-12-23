@@ -72,14 +72,13 @@
 </div>
 </div>
 <!-- ============================ HEADER ============================ -->
-<!-- ============================ HEADER ============================ -->
 
 <header class="site-header" data-sticky-header="">
   <nav aria-label="Main" class="navbar navbar-expand-lg">
     <div class="container">
 
       <!-- Logo AgriLink -->
-      <a aria-label="AgriLink, home" class="brand" href="/">
+     <a aria-label="AgriLink, home" class="brand" routerLink="/">
         <svg aria-hidden="true" class="brand-mark">
           <use href="#logo"></use>
         </svg>
@@ -94,95 +93,261 @@
 
       <!-- Basket and mobile menu -->
       <div class="header-actions">
-<!-- ==================== DEMO ROLE ==================== -->
+<!-- ==================== USER PROFILE MENU ==================== -->
 
-<select
-  class="form-select form-select-sm"
-  aria-label="Demo role"
-[disabled]="
-  submittingOrder() ||
-  processingOrder() ||
-  processingPayment() ||
-  paymentLoading() ||
-  savingProduct()
-"
-  style="width: auto;"
-  [value]="session.role()"
-  (change)="switchRole(
-    $any($event.target).value
-  )">
+<div
+  class="account-menu"
+  (keydown.escape)="profileOpen.set(false)">
 
-  <option [value]="Role.CLIENT">
-    Customer
-  </option>
+  <button
+    type="button"
+    class="account-trigger"
+    (click)="toggleProfile()"
+    [attr.aria-expanded]="profileOpen()"
+    aria-controls="account-dropdown"
+    aria-label="Open account menu">
 
-  <option [value]="Role.AGRICULTEUR">
-    Farmer
-  </option>
+    <!-- PROFILE AVATAR -->
 
-</select>
+    <span class="account-avatar">
 
-<!-- ==================== ORDER HISTORY ==================== -->
+      {{ (session.user()?.prenom?.charAt(0) || 'U') | uppercase }}
 
-<a
+    </span>
 
-  class="cart-btn order-history-link"
+    <!-- PROFILE NAME AND ROLE -->
 
-  [routerLink]="
-    session.isClient()
-      ? '/my-orders'
-      : '/manage-orders'
-  "
+    <span class="account-trigger-text">
 
-  [attr.aria-label]="
-    session.isClient()
-      ? 'My Orders'
-      : 'Manage Orders'
-  "
+      <strong class="account-name">
 
-  [attr.title]="
-    session.isClient()
-      ? 'My Orders'
-      : 'Manage Orders'
-  ">
+        {{ session.user()?.prenom }}
 
-  <svg
-    class="ico"
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.8"
-    stroke-linecap="round"
-    stroke-linejoin="round">
+      </strong>
 
-    <rect
-      x="5"
-      y="4"
-      width="14"
-      height="18"
-      rx="2">
-    </rect>
+      <small class="account-role">
 
-    <rect
-      x="9"
-      y="2"
-      width="6"
-      height="4"
-      rx="1">
-    </rect>
+        {{ session.isClient() ? 'Customer' : 'Farmer' }}
 
-    <path d="M9 10h6"></path>
+      </small>
 
-    <path d="M9 14h6"></path>
+    </span>
 
-    <path d="M9 18h4"></path>
+    <!-- DROPDOWN ARROW -->
 
-  </svg>
+    <svg
+      class="account-chevron"
+      [class.rotated]="profileOpen()"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true">
 
-</a>
+      <path d="m6 9 6 6 6-6"></path>
 
+    </svg>
 
+  </button>
+
+  @if (profileOpen()) {
+
+    <div
+      id="account-dropdown"
+      class="account-dropdown">
+
+      <!-- USER INFORMATION -->
+
+      <div class="account-information">
+
+        <span class="account-avatar account-avatar-lg">
+
+          {{ (session.user()?.prenom?.charAt(0) || 'U') | uppercase }}
+
+        </span>
+
+        <div class="account-details">
+
+          <strong>
+
+            {{ session.fullName() }}
+
+          </strong>
+
+          <small>
+
+            {{ session.isClient()
+              ? 'Customer account'
+              : 'Farmer account' }}
+
+          </small>
+
+        </div>
+
+      </div>
+
+      <!-- ==================== CLIENT MENU ==================== -->
+
+      @if (session.isClient()) {
+
+        <a
+          routerLink="/my-orders"
+          (click)="profileOpen.set(false)">
+
+          <svg
+            class="account-menu-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            <rect x="5" y="4" width="14" height="18" rx="2"></rect>
+
+            <rect x="9" y="2" width="6" height="4" rx="1"></rect>
+
+            <path d="M9 10h6M9 14h6M9 18h4"></path>
+
+          </svg>
+
+          <span>My orders</span>
+
+          <svg
+            class="account-link-arrow"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true">
+
+            <path d="m9 6 6 6-6 6"></path>
+
+          </svg>
+
+        </a>
+
+        <a
+          routerLink="/payment-methods"
+          (click)="profileOpen.set(false)">
+
+          <svg
+            class="account-menu-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+
+            <path d="M2 10h20M6 15h4"></path>
+
+          </svg>
+
+          <span>Payment methods</span>
+
+          <svg
+            class="account-link-arrow"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true">
+
+            <path d="m9 6 6 6-6 6"></path>
+
+          </svg>
+
+        </a>
+
+      }
+
+      <!-- ==================== FARMER MENU ==================== -->
+
+      @if (session.isAgriculteur()) {
+
+        <a
+          routerLink="/manage-orders"
+          (click)="profileOpen.set(false)">
+
+          <svg
+            class="account-menu-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            <rect x="5" y="4" width="14" height="18" rx="2"></rect>
+
+            <rect x="9" y="2" width="6" height="4" rx="1"></rect>
+
+            <path d="M9 10h6M9 14h6M9 18h4"></path>
+
+          </svg>
+
+          <span>Manage orders</span>
+
+          <svg
+            class="account-link-arrow"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true">
+
+            <path d="m9 6 6 6-6 6"></path>
+
+          </svg>
+
+        </a>
+
+      }
+
+      <!-- ==================== LOGOUT ==================== -->
+
+      <div class="account-divider"></div>
+
+      <button
+        type="button"
+        class="account-logout"
+        (click)="logout()">
+
+        <svg
+          class="account-menu-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+
+          <path d="M10 17l5-5-5-5"></path>
+
+          <path d="M15 12H3"></path>
+
+          <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path>
+
+        </svg>
+
+        <span>Sign out</span>
+
+      </button>
+
+    </div>
+
+  }
+
+</div>
 <!-- ==================== NOTIFICATIONS ==================== -->
 
 <div class="notification-wrapper">
@@ -446,45 +611,68 @@
       </div>
 
       <!-- Navigation menu -->
-      <div class="collapse navbar-collapse" id="main-nav">
+    <!-- Navigation menu -->
 
-        <ul class="navbar-nav">
+<div class="collapse navbar-collapse" id="main-nav">
 
-          <li class="nav-item">
-            <a class="nav-link" href="/">Home</a>
-          </li>
+  <ul class="navbar-nav">
 
-          <li class="nav-item">
-            <a class="nav-link"
-               href="/#boxes">Our Farm</a>
-          </li>
+    <li class="nav-item">
 
-          <li class="nav-item">
-            <a class="nav-link"
-               href="/#pyo">Crop Health</a>
-          </li>
+      <a class="nav-link" routerLink="/">
+        Home
+      </a>
 
-          <li class="nav-item">
-            <a class="nav-link active"
-               aria-current="page"
-               href="/shop">Farm shop</a>
-          </li>
+    </li>
 
-          <li class="nav-item">
-            <a class="nav-link"
-               href="/#events">Deliveries</a>
-          </li>
+    <li class="nav-item">
 
-          <li class="nav-item">
-            <a class="nav-link"
-               href="/visit">Community</a>
-          </li>
+      <a class="nav-link" routerLink="/" fragment="boxes">
+        Our Farm
+      </a>
 
-        </ul>
+    </li>
 
-       
+    <li class="nav-item">
 
-      </div>
+      <a class="nav-link" routerLink="/sante">
+        Crop Health
+      </a>
+
+    </li>
+
+    <li class="nav-item">
+
+      <a
+        class="nav-link active"
+        aria-current="page"
+        routerLink="/shop">
+
+        Farm shop
+
+      </a>
+
+    </li>
+
+    <li class="nav-item">
+
+      <a class="nav-link" routerLink="/transport">
+        Deliveries
+      </a>
+
+    </li>
+
+    <li class="nav-item">
+
+      <a class="nav-link" routerLink="/" fragment="events">
+        Community
+      </a>
+
+    </li>
+
+  </ul>
+
+</div>
     </div>
   </nav>
 </header>
@@ -1171,7 +1359,9 @@
 <div class="container">
 <div class="row g-4 g-lg-5 footer-top">
 <div class="col-lg-4">
-<a aria-label="Brookmoor Farm, home" class="brand brand-light" href="/">
+<a aria-label="AgriLink, home"
+   class="brand brand-light"
+   routerLink="/">
 <svg aria-hidden="true" class="brand-mark"><use href="#logo"></use></svg>
 <span class="brand-text">
 <span class="brand-name">Brookmoor Farm</span>
@@ -1188,12 +1378,37 @@
 <div class="col-6 col-md-4 col-lg-2">
 <h2 class="footer-title">Explore</h2>
 <ul class="footer-links">
-<li><a href="/#season">In season now</a></li>
-<li><a href="/#boxes">Veg box subscriptions</a></li>
-<li><a href="/#pyo">Pick your own</a></li>
-<li><a href="/#events">Farm events</a></li>
-<li><a href="/shop">Farm shop online</a></li>
-<li><a href="/visit#faq">Visitor FAQ</a></li>
+
+  <li>
+    <a routerLink="/" fragment="season">
+      In season now
+    </a>
+  </li>
+
+  <li>
+    <a routerLink="/" fragment="boxes">
+      Veg box subscriptions
+    </a>
+  </li>
+
+  <li>
+    <a routerLink="/" fragment="pyo">
+      Pick your own
+    </a>
+  </li>
+
+  <li>
+    <a routerLink="/" fragment="events">
+      Farm events
+    </a>
+  </li>
+
+  <li>
+    <a routerLink="/shop">
+      Farm shop online
+    </a>
+  </li>
+
 </ul>
 </div>
 <div class="col-12 col-md-4 col-lg-3 order-last order-md-0">
@@ -2690,7 +2905,51 @@
 
           </div>
 
+<!-- ==================== ADD PAYMENT CARD ==================== -->
 
+@if (!processingPayment()) {
+
+  <a
+
+    class="add-payment-method-link"
+
+    routerLink="/payment-methods"
+
+    [queryParams]="{ orderId: order.id }">
+
+    <svg
+
+      class="ico"
+
+      aria-hidden="true"
+
+      viewBox="0 0 24 24">
+
+      <rect
+
+        x="2"
+
+        y="5"
+
+        width="20"
+
+        height="14"
+
+        rx="3">
+
+      </rect>
+
+      <path d="M2 10h20"></path>
+
+      <path d="M9 15h6M12 12v6"></path>
+
+    </svg>
+
+    Add a new payment card
+
+  </a>
+
+}
           <!-- ORDER SUMMARY -->
 
           <div class="payment-summary">
@@ -3300,12 +3559,13 @@
 
               <small>Product owner</small>
 
-              <strong>
+         <strong>
 
-                {{ session.user().prenom }}
-                {{ session.user().nom }}
+  {{ session.user()?.prenom }}
 
-              </strong>
+  {{ session.user()?.nom }}
+
+</strong>
 
             </div>
 

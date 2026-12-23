@@ -1,0 +1,1283 @@
+<div class="auth-page">
+
+  <!-- ==================== SVG ICONS ==================== -->
+
+  <svg
+    class="sprite"
+    aria-hidden="true"
+    xmlns="http://www.w3.org/2000/svg">
+
+    <!-- ORIGINAL AGRILINK LOGO -->
+
+    <symbol id="auth-logo" viewBox="0 0 48 48">
+
+      <clipPath id="auth-logo-clip">
+        <circle cx="24" cy="24" r="23"></circle>
+      </clipPath>
+
+      <g clip-path="url(#auth-logo-clip)">
+
+        <rect
+          width="48"
+          height="48"
+          style="fill:var(--green-800)">
+        </rect>
+
+        <circle
+          cx="24"
+          cy="27"
+          r="9.5"
+          style="fill:var(--straw)">
+        </circle>
+
+        <rect
+          y="27"
+          width="48"
+          height="21"
+          style="fill:var(--soil)">
+        </rect>
+
+        <path
+          d="M24 27 1 48M24 27 12 48M24 27v21M24 27l12 21M24 27l23 21"
+          style="fill:none;stroke:var(--straw);stroke-width:1.8;opacity:.6">
+        </path>
+
+      </g>
+
+      <circle
+        cx="24"
+        cy="24"
+        r="22.2"
+        style="fill:none;stroke:var(--straw);stroke-width:1.4;opacity:.5">
+      </circle>
+
+    </symbol>
+
+    <!-- MAIL -->
+
+    <symbol id="auth-mail" viewBox="0 0 24 24">
+
+      <rect x="3" y="5" width="18" height="14" rx="2"/>
+
+      <path d="m3 7 9 6 9-6"/>
+
+    </symbol>
+
+    <!-- PASSWORD -->
+
+    <symbol id="auth-lock" viewBox="0 0 24 24">
+
+      <rect x="5" y="10" width="14" height="12" rx="2"/>
+
+      <path d="M8 10V6a4 4 0 0 1 8 0v4M12 15v3"/>
+
+    </symbol>
+
+    <!-- USER -->
+
+    <symbol id="auth-user" viewBox="0 0 24 24">
+
+      <circle cx="12" cy="8" r="4"/>
+
+      <path d="M4 22v-2a8 8 0 0 1 16 0v2"/>
+
+    </symbol>
+
+    <!-- EYE -->
+
+    <symbol id="auth-eye" viewBox="0 0 24 24">
+
+      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>
+
+      <circle cx="12" cy="12" r="3"/>
+
+    </symbol>
+
+    <!-- EYE OFF -->
+
+    <symbol id="auth-eye-off" viewBox="0 0 24 24">
+
+      <path d="M3 3l18 18M10 5h2c6 0 10 7 10 7s-1 2-3 4M6 6c-3 2-4 6-4 6s4 7 10 7c2 0 3 0 5-1"/>
+
+    </symbol>
+
+    <!-- PHONE -->
+
+    <symbol id="auth-phone" viewBox="0 0 24 24">
+
+      <path d="M5 3H9l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C10 21 3 14 3 5a2 2 0 0 1 2-2z"/>
+
+    </symbol>
+
+    <!-- LOCATION -->
+
+    <symbol id="auth-location" viewBox="0 0 24 24">
+
+      <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/>
+
+      <circle cx="12" cy="10" r="3"/>
+
+    </symbol>
+
+    <!-- BASKET -->
+
+    <symbol id="auth-basket" viewBox="0 0 24 24">
+
+      <path d="M3 10h18l-2 10H5zM8 10l3-6M16 10l-3-6M9 14v3M12 14v3M15 14v3"/>
+
+    </symbol>
+
+    <!-- TRACTOR -->
+
+    <symbol id="auth-tractor" viewBox="0 0 24 24">
+
+      <circle cx="7" cy="17" r="4"/>
+
+      <circle cx="19" cy="18" r="2.5"/>
+
+      <path d="M5 13V5h7l2 8h6v2M11 5v8H5M3 5h10"/>
+
+    </symbol>
+
+    <!-- LEAF -->
+
+    <symbol id="auth-leaf" viewBox="0 0 24 24">
+
+      <path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15zM5 19l10-10"/>
+
+    </symbol>
+
+    <!-- CHECK -->
+
+    <symbol id="auth-check" viewBox="0 0 24 24">
+
+      <path d="m5 12 4 4L19 6"/>
+
+    </symbol>
+
+    <!-- ARROW -->
+
+    <symbol id="auth-arrow" viewBox="0 0 24 24">
+
+      <path d="M4 12h16m-7-7 7 7-7 7"/>
+
+    </symbol>
+
+  </svg>
+
+  <!-- ==================== TOP BAR ==================== -->
+
+  <div class="topbar">
+
+    <div class="container topbar-inner">
+
+      <p>AgriLink Marketplace</p>
+
+      <p class="topbar-note">
+
+        <svg class="ico" aria-hidden="true">
+
+          <use href="#auth-leaf"></use>
+
+        </svg>
+
+        From local farms to your doorstep
+
+      </p>
+
+      <p>Grow together. Trade better.</p>
+
+    </div>
+
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+
+  <header class="site-header">
+
+    <nav class="navbar">
+
+      <div class="container auth-navbar">
+
+        <!-- LOGO -->
+
+        <a
+          class="brand"
+          routerLink="/"
+          aria-label="AgriLink home">
+
+          <svg class="brand-mark" aria-hidden="true">
+
+            <use href="#auth-logo"></use>
+
+          </svg>
+
+          <span class="brand-text">
+
+            <span class="brand-name">
+              AgriLink
+            </span>
+
+            <span class="brand-sub">
+              Grow · Connect · Trade · Deliver
+            </span>
+
+          </span>
+
+        </a>
+
+        <!-- NAVIGATION -->
+
+        <div class="auth-nav-links">
+
+          <a routerLink="/">
+            Home
+          </a>
+
+          <a routerLink="/shop">
+            Farm shop
+          </a>
+
+          @if (isRegister) {
+
+            <a
+              class="auth-nav-button"
+              routerLink="/login">
+
+              Sign in
+
+            </a>
+
+          } @else {
+
+            <a
+              class="auth-nav-button"
+              routerLink="/register">
+
+              Join AgriLink
+
+            </a>
+
+          }
+
+        </div>
+
+      </div>
+
+    </nav>
+
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+
+  <main class="auth-main">
+
+    <div
+      class="auth-layout"
+      [class.register-layout]="isRegister">
+
+      <!-- ==================== IMAGE PANEL ==================== -->
+
+      <aside class="auth-visual">
+
+        <div class="auth-visual-content">
+
+          <div class="auth-leaf-mark">
+
+            <svg aria-hidden="true">
+
+              <use href="#auth-leaf"></use>
+
+            </svg>
+
+          </div>
+
+          @if (isRegister) {
+
+            <h2>
+
+              Stronger together.
+
+              <span>
+                Growing a better future.
+              </span>
+
+            </h2>
+
+            <p>
+
+              Join a community of passionate farmers
+
+              and conscious customers building a more
+
+              connected agricultural future.
+
+            </p>
+
+          } @else {
+
+            <h2>
+
+              Growing connections.
+
+              <span>
+                Harvesting opportunities.
+              </span>
+
+            </h2>
+
+            <p>
+
+              Bringing farmers and customers together
+
+              through a smarter and more connected
+
+              agricultural marketplace.
+
+            </p>
+
+          }
+
+          <div class="auth-benefits">
+
+            <div>
+
+              <svg aria-hidden="true">
+                <use href="#auth-check"></use>
+              </svg>
+
+              Connect directly with local farmers
+
+            </div>
+
+            <div>
+
+              <svg aria-hidden="true">
+                <use href="#auth-check"></use>
+              </svg>
+
+              Buy and sell fresh agricultural products
+
+            </div>
+
+            <div>
+
+              <svg aria-hidden="true">
+                <use href="#auth-check"></use>
+              </svg>
+
+              Track orders from farm to doorstep
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </aside>
+
+      <!-- ==================== FORM PANEL ==================== -->
+
+      <section class="auth-form-panel">
+
+        @if (!isRegister) {
+
+          <!-- ==================== LOGIN ==================== -->
+
+          <div class="auth-heading">
+
+            <h1>Welcome back.</h1>
+
+            <p>Sign in to your AgriLink account.</p>
+
+          </div>
+
+<!-- ==================== LOGIN FORM ==================== -->
+
+<form
+  [formGroup]="loginForm"
+  (ngSubmit)="login()"
+  novalidate>
+
+  <!-- ==================== EMAIL ==================== -->
+
+  <div class="auth-field">
+
+    <label for="login-email">
+      Email address
+    </label>
+
+    <div class="auth-input">
+
+      <svg aria-hidden="true">
+        <use href="#auth-mail"></use>
+      </svg>
+
+      <input
+        id="login-email"
+        type="email"
+        formControlName="email"
+        autocomplete="username"
+        placeholder="you@example.com">
+
+    </div>
+
+    @if (isInvalid(loginForm.controls.email)) {
+
+      <small class="auth-error">
+
+        Please enter a valid email address.
+
+      </small>
+
+    }
+
+  </div>
+
+  <!-- ==================== PASSWORD ==================== -->
+
+  <div class="auth-field">
+
+    <label for="login-password">
+      Password
+    </label>
+
+    <div class="auth-input">
+
+      <svg aria-hidden="true">
+        <use href="#auth-lock"></use>
+      </svg>
+
+      <input
+        id="login-password"
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="password"
+        autocomplete="current-password"
+        placeholder="Enter your password">
+
+      <button
+        type="button"
+        class="password-toggle"
+        [attr.aria-label]="
+          showPassword()
+            ? 'Hide password'
+            : 'Show password'
+        "
+        (click)="togglePassword()">
+
+        <svg aria-hidden="true">
+
+          <use
+            [attr.href]="
+              showPassword()
+                ? '#auth-eye-off'
+                : '#auth-eye'
+            ">
+          </use>
+
+        </svg>
+
+      </button>
+
+    </div>
+
+    @if (isInvalid(loginForm.controls.password)) {
+
+      <small class="auth-error">
+
+        Password is required.
+
+      </small>
+
+    }
+
+  </div>
+
+  <!-- ==================== ERROR MESSAGE ==================== -->
+
+  @if (errorMessage()) {
+
+    <div class="auth-alert error" role="alert">
+
+      {{ errorMessage() }}
+
+    </div>
+
+  }
+
+  @if (session.initializationError()) {
+
+    <div class="auth-alert error" role="alert">
+
+      {{ session.initializationError() }}
+
+    </div>
+
+  }
+
+  <!-- ==================== SUCCESS MESSAGE ==================== -->
+
+  @if (successMessage()) {
+
+    <div class="auth-alert success" role="status">
+
+      {{ successMessage() }}
+
+    </div>
+
+  }
+
+  <!-- ==================== LOGIN BUTTON ==================== -->
+
+  <button
+    type="submit"
+    class="auth-submit"
+    [disabled]="submittingLogin()">
+
+    @if (submittingLogin()) {
+
+      Signing in...
+
+    } @else {
+
+      Sign in to AgriLink
+
+    }
+
+    <svg aria-hidden="true">
+
+      <use href="#auth-arrow"></use>
+
+    </svg>
+
+  </button>
+
+</form>
+
+<!-- ==================== AUTHENTICATION NOTE ==================== -->
+
+<p class="auth-demo-note">
+
+  <svg
+    width="14"
+    height="14"
+    aria-hidden="true">
+
+    <use href="#auth-lock"></use>
+
+  </svg>
+
+  Authentication powered by Keycloak.
+
+</p>
+
+          <!-- REGISTER LINK -->
+
+          <div class="auth-switch">
+
+            New to AgriLink?
+
+            <a routerLink="/register">
+
+              Create an account
+
+            </a>
+
+          </div>
+
+        } @else {
+
+          <!-- ==================== REGISTER ==================== -->
+
+          <div class="auth-heading">
+
+            <h1>Join AgriLink.</h1>
+
+            <p>
+
+              Create your account and become part of
+
+              our agricultural community.
+
+            </p>
+
+          </div>
+
+          @if (registerSuccess()) {
+
+            <!-- ==================== SUCCESS ==================== -->
+
+            <div class="auth-registration-success">
+
+              <div class="auth-success-icon">
+
+                <svg aria-hidden="true">
+
+                  <use href="#auth-check"></use>
+
+                </svg>
+
+              </div>
+
+              <h2>You're ready!</h2>
+
+              <p role="status">
+
+                {{ successMessage() }}
+
+              </p>
+
+              <a
+
+                class="auth-submit"
+
+                routerLink="/login">
+
+                Go to sign in
+
+                <svg aria-hidden="true">
+
+                  <use href="#auth-arrow"></use>
+
+                </svg>
+
+              </a>
+
+            </div>
+
+          } @else {
+
+            <form
+
+              [formGroup]="registerForm"
+
+              (ngSubmit)="register()"
+
+              novalidate>
+
+              <!-- ==================== ROLE SWITCH ==================== -->
+
+              <div class="auth-field">
+
+                <label>Account type</label>
+
+                <div class="auth-role-switch-card">
+
+                  <div class="auth-switch-role-icon">
+
+                    <svg aria-hidden="true">
+
+                      <use
+
+                        [attr.href]="
+
+                          isFarmerRegistration()
+
+                            ? '#auth-tractor'
+
+                            : '#auth-basket'
+
+                        ">
+
+                      </use>
+
+                    </svg>
+
+                  </div>
+
+                  <div class="auth-switch-role-info">
+
+                    <strong>
+
+                      {{ isFarmerRegistration()
+
+                        ? 'Farmer account'
+
+                        : 'Customer account' }}
+
+                    </strong>
+
+                    <small>
+
+                      {{ isFarmerRegistration()
+
+                        ? 'Sell your harvest and grow your business.'
+
+                        : 'Discover and buy fresh local products.' }}
+
+                    </small>
+
+                  </div>
+
+                  <button
+
+                    type="button"
+
+                    class="auth-role-toggle"
+
+                    role="switch"
+
+                    aria-label="Register as a farmer"
+
+                    [attr.aria-checked]="isFarmerRegistration()"
+
+                    [class.farmer-active]="isFarmerRegistration()"
+
+                    (click)="toggleRegisterRole()">
+
+                    <span class="auth-role-toggle-thumb"></span>
+
+                  </button>
+
+                </div>
+
+                <div class="auth-switch-caption">
+
+                  Switch to
+
+                  <button
+
+                    type="button"
+
+                    (click)="toggleRegisterRole()">
+
+                    {{ isFarmerRegistration()
+
+                      ? 'Customer'
+
+                      : 'Farmer' }}
+
+                  </button>
+
+                </div>
+
+              </div>
+
+              <!-- ==================== NAME ==================== -->
+
+              <div class="auth-field-grid">
+
+                <div class="auth-field">
+
+                  <label for="register-firstname">
+
+                    First name
+
+                  </label>
+
+                  <div class="auth-input">
+
+                    <svg aria-hidden="true">
+
+                      <use href="#auth-user"></use>
+
+                    </svg>
+
+                    <input
+
+                      id="register-firstname"
+
+                      type="text"
+
+                      formControlName="prenom"
+
+                      autocomplete="given-name"
+
+                      placeholder="First name">
+
+                  </div>
+
+                  @if (isInvalid(registerForm.controls.prenom)) {
+
+                    <small class="auth-error">
+
+                      First name is required.
+
+                    </small>
+
+                  }
+
+                </div>
+
+                <div class="auth-field">
+
+                  <label for="register-lastname">
+
+                    Last name
+
+                  </label>
+
+                  <div class="auth-input">
+
+                    <svg aria-hidden="true">
+
+                      <use href="#auth-user"></use>
+
+                    </svg>
+
+                    <input
+
+                      id="register-lastname"
+
+                      type="text"
+
+                      formControlName="nom"
+
+                      autocomplete="family-name"
+
+                      placeholder="Last name">
+
+                  </div>
+
+                  @if (isInvalid(registerForm.controls.nom)) {
+
+                    <small class="auth-error">
+
+                      Last name is required.
+
+                    </small>
+
+                  }
+
+                </div>
+
+              </div>
+
+              <!-- ==================== EMAIL ==================== -->
+
+              <div class="auth-field">
+
+                <label for="register-email">
+
+                  Email address
+
+                </label>
+
+                <div class="auth-input">
+
+                  <svg aria-hidden="true">
+
+                    <use href="#auth-mail"></use>
+
+                  </svg>
+
+                  <input
+
+                    id="register-email"
+
+                    type="email"
+
+                    formControlName="email"
+
+                    autocomplete="email"
+
+                    placeholder="you@example.com">
+
+                </div>
+
+                @if (isInvalid(registerForm.controls.email)) {
+
+                  <small class="auth-error">
+
+                    Please enter a valid email address.
+
+                  </small>
+
+                }
+
+              </div>
+
+              <!-- ==================== PHONE ==================== -->
+
+              <div class="auth-field">
+
+                <label for="register-phone">
+
+                  Phone number
+
+                </label>
+
+                <div class="auth-input">
+
+                  <svg aria-hidden="true">
+
+                    <use href="#auth-phone"></use>
+
+                  </svg>
+
+                  <input
+
+                    id="register-phone"
+
+                    type="tel"
+
+                    formControlName="telephone"
+
+                    autocomplete="tel"
+
+                    placeholder="+216 XX XXX XXX">
+
+                </div>
+
+                @if (isInvalid(registerForm.controls.telephone)) {
+
+                  <small class="auth-error">
+
+                    Please enter a valid phone number.
+
+                  </small>
+
+                }
+
+              </div>
+
+              <!-- ==================== ADDRESS ==================== -->
+
+              <div class="auth-field">
+
+                <label for="register-address">
+
+                  Address
+
+                </label>
+
+                <div class="auth-input">
+
+                  <svg aria-hidden="true">
+
+                    <use href="#auth-location"></use>
+
+                  </svg>
+
+                  <input
+
+                    id="register-address"
+
+                    type="text"
+
+                    formControlName="adresse"
+
+                    autocomplete="street-address"
+
+                    placeholder="Street, city, postal code">
+
+                </div>
+
+                @if (isInvalid(registerForm.controls.adresse)) {
+
+                  <small class="auth-error">
+
+                    Address is required.
+
+                  </small>
+
+                }
+
+              </div>
+
+              <!-- ==================== FARMER FIELD ==================== -->
+
+              @if (isFarmerRegistration()) {
+
+                <div class="auth-field farmer-field">
+
+                  <label for="register-company">
+
+                    Farm or company name (optional)
+
+                  </label>
+
+                  <div class="auth-input">
+
+                    <svg aria-hidden="true">
+
+                      <use href="#auth-tractor"></use>
+
+                    </svg>
+
+                    <input
+
+                      id="register-company"
+
+                      type="text"
+
+                      formControlName="entreprise"
+
+                      placeholder="Your farm or company name">
+
+                  </div>
+
+                </div>
+
+              }
+
+              <!-- ==================== PASSWORDS ==================== -->
+
+              <div class="auth-field-grid">
+
+                <!-- PASSWORD -->
+
+                <div class="auth-field">
+
+                  <label for="register-password">
+
+                    Password
+
+                  </label>
+
+                  <div class="auth-input">
+
+                    <svg aria-hidden="true">
+
+                      <use href="#auth-lock"></use>
+
+                    </svg>
+
+                    <input
+
+                      id="register-password"
+
+                      [type]="showPassword() ? 'text' : 'password'"
+
+                      formControlName="password"
+
+                      autocomplete="new-password"
+
+                     placeholder="Min. 12 characters">
+
+                    <button
+
+                      type="button"
+
+                      class="password-toggle"
+
+                      aria-label="Toggle password visibility"
+
+                      (click)="togglePassword()">
+
+                      <svg aria-hidden="true">
+
+                        <use
+
+                          [attr.href]="
+
+                            showPassword()
+
+                              ? '#auth-eye-off'
+
+                              : '#auth-eye'
+
+                          ">
+
+                        </use>
+
+                      </svg>
+
+                    </button>
+
+                  </div>
+
+               @if (isInvalid(registerForm.controls.password)) {
+
+              <small class="auth-error">
+
+                Password must contain between 12 and 128 characters.
+
+              </small>
+
+            }
+
+                </div>
+
+                <!-- CONFIRM PASSWORD -->
+
+                <div class="auth-field">
+
+                  <label for="register-confirm-password">
+
+                    Confirm password
+
+                  </label>
+
+                  <div class="auth-input">
+
+                    <input
+
+                      id="register-confirm-password"
+
+                      [type]="
+
+                        showConfirmPassword()
+
+                          ? 'text'
+
+                          : 'password'
+
+                      "
+
+                      formControlName="confirmPassword"
+
+                      autocomplete="new-password"
+
+                      placeholder="Repeat password">
+
+                    <button
+
+                      type="button"
+
+                      class="password-toggle"
+
+                      aria-label="Toggle confirmation password visibility"
+
+                      (click)="toggleConfirmPassword()">
+
+                      <svg aria-hidden="true">
+
+                        <use
+
+                          [attr.href]="
+
+                            showConfirmPassword()
+
+                              ? '#auth-eye-off'
+
+                              : '#auth-eye'
+
+                          ">
+
+                        </use>
+
+                      </svg>
+
+                    </button>
+
+                  </div>
+
+                  @if (
+
+                    registerForm.controls.confirmPassword.touched &&
+
+                    !registerForm.controls.confirmPassword.value
+
+                  ) {
+
+                    <small class="auth-error">
+
+                      Please confirm your password.
+
+                    </small>
+
+                  } @else if (
+
+                    registerForm.controls.confirmPassword.touched &&
+
+                    passwordsMismatch()
+
+                  ) {
+
+                    <small class="auth-error">
+
+                      Passwords do not match.
+
+                    </small>
+
+                  }
+
+                </div>
+
+              </div>
+
+              <!-- ==================== ERROR ==================== -->
+
+              @if (errorMessage()) {
+
+                <div class="auth-alert error" role="alert">
+
+                  {{ errorMessage() }}
+
+                </div>
+
+              }
+
+         <!-- ==================== REGISTER BUTTON ==================== -->
+
+<button
+
+  type="submit"
+
+  class="auth-submit"
+
+  [disabled]="submittingRegistration()">
+
+  @if (submittingRegistration()) {
+
+    Creating your account...
+
+  } @else {
+
+    {{ isFarmerRegistration()
+
+      ? 'Create farmer account'
+
+      : 'Create customer account' }}
+
+  }
+
+  <svg aria-hidden="true">
+
+    <use href="#auth-arrow"></use>
+
+  </svg>
+
+</button>
+
+           <p class="auth-demo-note">
+
+  <svg
+    width="14"
+    height="14"
+    aria-hidden="true">
+
+    <use href="#auth-lock"></use>
+
+  </svg>
+
+  Your account is securely managed by AgriLink.
+
+</p>
+
+            </form>
+
+            <!-- LOGIN LINK -->
+
+            <div class="auth-switch">
+
+              Already have an account?
+
+              <a routerLink="/login">
+
+                Sign in
+
+              </a>
+
+            </div>
+
+          }
+
+        }
+
+      </section>
+
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+
+    <footer class="auth-footer">
+
+      © 2026 AgriLink. Grow · Connect · Trade · Deliver.
+
+    </footer>
+
+  </main>
+
+</div>

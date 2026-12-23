@@ -1,4 +1,9 @@
 export enum TypeCarte {
+
   VISA = 'VISA',
-  MASTERCARD = 'MASTERCARD'
+
+  MASTERCARD = 'MASTERCARD',
+
+  AUTRE = 'AUTRE'
+
 }

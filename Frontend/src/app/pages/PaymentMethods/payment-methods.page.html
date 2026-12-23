@@ -1,0 +1,961 @@
+<div class="payment-methods-page">
+
+  <!-- ==================== ORIGINAL LOGO ==================== -->
+
+  <svg
+    class="sprite"
+    aria-hidden="true"
+    xmlns="http://www.w3.org/2000/svg">
+
+    <symbol id="cards-logo" viewBox="0 0 48 48">
+
+      <clipPath id="cards-logo-clip">
+
+        <circle cx="24" cy="24" r="23"></circle>
+
+      </clipPath>
+
+      <g clip-path="url(#cards-logo-clip)">
+
+        <rect
+          width="48"
+          height="48"
+          style="fill:var(--green-800)">
+        </rect>
+
+        <circle
+          cx="24"
+          cy="27"
+          r="9.5"
+          style="fill:var(--straw)">
+        </circle>
+
+        <rect
+          y="27"
+          width="48"
+          height="21"
+          style="fill:var(--soil)">
+        </rect>
+
+        <path
+          d="M24 27 1 48M24 27 12 48M24 27v21M24 27l12 21M24 27l23 21"
+          style="fill:none;stroke:var(--straw);stroke-width:1.8;opacity:.6">
+        </path>
+
+      </g>
+
+      <circle
+        cx="24"
+        cy="24"
+        r="22.2"
+        style="fill:none;stroke:var(--straw);stroke-width:1.4;opacity:.5">
+      </circle>
+
+    </symbol>
+
+    <symbol id="cards-credit-card" viewBox="0 0 24 24">
+
+      <rect x="2" y="5" width="20" height="14" rx="3"/>
+
+      <path d="M2 10h20M6 15h4"/>
+
+    </symbol>
+
+    <symbol id="cards-plus" viewBox="0 0 24 24">
+
+      <path d="M5 12h14M12 5v14"/>
+
+    </symbol>
+
+    <symbol id="cards-lock" viewBox="0 0 24 24">
+
+      <rect x="5" y="10" width="14" height="12" rx="2"/>
+
+      <path d="M8 10V6a4 4 0 0 1 8 0v4"/>
+
+    </symbol>
+
+  </svg>
+
+  <!-- ==================== TOP BAR ==================== -->
+
+  <div class="topbar">
+
+    <div class="container topbar-inner">
+
+      <p>AgriLink Marketplace</p>
+
+      <p class="topbar-note">
+
+        From local farms to your doorstep
+
+      </p>
+
+      <p>Grow together. Trade better.</p>
+
+    </div>
+
+  </div>
+
+
+ <!-- ==================== HEADER ==================== -->
+
+<header class="site-header">
+
+  <nav
+
+    aria-label="Main navigation"
+
+    class="navbar navbar-expand-lg">
+
+    <div class="container">
+
+      <!-- ==================== ORIGINAL LOGO ==================== -->
+
+      <a
+
+        aria-label="AgriLink, home"
+
+        class="brand"
+
+        routerLink="/">
+
+        <svg
+
+          aria-hidden="true"
+
+          class="brand-mark">
+
+          <use href="#cards-logo"></use>
+
+        </svg>
+
+        <span class="brand-text">
+
+          <span class="brand-name">
+
+            AgriLink
+
+          </span>
+
+          <span class="brand-sub">
+
+            Grow · Connect · Trade · Deliver
+
+          </span>
+
+        </span>
+
+      </a>
+
+      <!-- ==================== HEADER ACTIONS ==================== -->
+
+      <div class="header-actions">
+
+        <!-- CURRENT ROLE -->
+
+        <div class="cards-current-role">
+
+          <svg
+
+            class="ico"
+
+            viewBox="0 0 24 24"
+
+            aria-hidden="true">
+
+            <circle cx="12" cy="8" r="4"></circle>
+
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
+
+          </svg>
+
+          Customer
+
+        </div>
+
+        <!-- ==================== MY ORDERS ==================== -->
+
+        <a
+
+          class="cart-btn cards-header-icon"
+
+          routerLink="/my-orders"
+
+          title="My Orders"
+
+          aria-label="My Orders">
+
+          <svg
+
+            class="ico"
+
+            aria-hidden="true"
+
+            viewBox="0 0 24 24">
+
+            <rect
+
+              x="5"
+
+              y="4"
+
+              width="14"
+
+              height="18"
+
+              rx="2">
+
+            </rect>
+
+            <rect
+
+              x="9"
+
+              y="2"
+
+              width="6"
+
+              height="4"
+
+              rx="1">
+
+            </rect>
+
+            <path d="M9 10h6"></path>
+
+            <path d="M9 14h6"></path>
+
+            <path d="M9 18h4"></path>
+
+          </svg>
+
+        </a>
+
+        <!-- ==================== ACTIVE PAYMENT METHODS ==================== -->
+
+        <a
+
+          class="cart-btn cards-header-icon cards-icon-active"
+
+          routerLink="/payment-methods"
+
+          [queryParams]="returnQueryParams"
+
+          aria-current="page"
+
+          title="Payment Methods"
+
+          aria-label="Payment Methods">
+
+          <svg
+
+            class="ico"
+
+            aria-hidden="true"
+
+            viewBox="0 0 24 24">
+
+            <rect
+
+              x="2"
+
+              y="5"
+
+              width="20"
+
+              height="14"
+
+              rx="3">
+
+            </rect>
+
+            <path d="M2 10h20"></path>
+
+            <path d="M6 15h4"></path>
+
+          </svg>
+
+        </a>
+
+        <!-- ==================== BACK TO SHOP ==================== -->
+
+        <a
+
+          class="cart-btn cards-header-icon"
+
+          routerLink="/shop"
+
+          [queryParams]="returnQueryParams"
+
+          title="Back to farm shop"
+
+          aria-label="Back to farm shop">
+
+          <svg
+
+            class="ico"
+
+            aria-hidden="true"
+
+            viewBox="0 0 24 24">
+
+            <path d="m12 19-7-7 7-7"></path>
+
+            <path d="M5 12h14"></path>
+
+          </svg>
+
+        </a>
+
+        <!-- ==================== MOBILE MENU ==================== -->
+
+        <button
+
+          aria-controls="cards-main-nav"
+
+          aria-expanded="false"
+
+          aria-label="Open menu"
+
+          class="navbar-toggler"
+
+          data-bs-target="#cards-main-nav"
+
+          data-bs-toggle="collapse"
+
+          type="button">
+
+          <span class="toggler-bar"></span>
+
+          <span class="toggler-bar"></span>
+
+          <span class="toggler-bar"></span>
+
+        </button>
+
+      </div>
+
+      <!-- ==================== NAVIGATION MENU ==================== -->
+
+      <div
+
+        class="collapse navbar-collapse"
+
+        id="cards-main-nav">
+
+        <ul class="navbar-nav">
+
+          <li class="nav-item">
+
+            <a
+
+              class="nav-link"
+
+              routerLink="/">
+
+              Home
+
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+
+              class="nav-link"
+
+              routerLink="/"
+
+              fragment="boxes">
+
+              Our Farm
+
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+
+              class="nav-link"
+
+              routerLink="/"
+
+              fragment="pyo">
+
+              Crop Health
+
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+
+              class="nav-link active"
+
+              routerLink="/shop">
+
+              Farm shop
+
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+
+              class="nav-link"
+
+              routerLink="/"
+
+              fragment="events">
+
+              Deliveries
+
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+
+              class="nav-link"
+
+              routerLink="/visit">
+
+              Community
+
+            </a>
+
+          </li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+  </nav>
+
+</header>
+
+  <!-- ==================== MAIN ==================== -->
+
+  <main class="cards-container">
+
+    <div class="cards-page-heading">
+
+      <div>
+
+        <h1>Payment Methods</h1>
+
+        <p>
+
+          Add and manage your demonstration payment cards.
+
+        </p>
+
+      </div>
+
+      <button
+
+        type="button"
+
+        class="cards-primary-btn"
+
+        [disabled]="loading() || saving()"
+
+        (click)="openForm()">
+
+        <svg aria-hidden="true">
+
+          <use href="#cards-plus"></use>
+
+        </svg>
+
+        Add new card
+
+      </button>
+
+    </div>
+
+    <!-- ==================== DEMO MESSAGE ==================== -->
+
+    <div class="cards-demo-info">
+
+      <svg aria-hidden="true">
+
+        <use href="#cards-lock"></use>
+
+      </svg>
+
+      <div>
+
+        <strong>Demonstration mode</strong>
+
+        <p>
+
+          Use fictional card details only.
+
+          No real banking transaction will be performed.
+
+        </p>
+
+      </div>
+
+    </div>
+
+    @if (successMessage()) {
+
+      <div class="alert alert-success" role="status">
+
+        {{ successMessage() }}
+
+      </div>
+
+    }
+
+    @if (errorMessage() && !formOpen()) {
+
+      <div class="alert alert-danger" role="alert">
+
+        {{ errorMessage() }}
+
+      </div>
+
+    }
+
+    <!-- ==================== SAVED CARDS ==================== -->
+
+    <div class="cards-section-heading">
+
+      <h2>Your saved cards</h2>
+
+      <span>{{ cards().length }} cards</span>
+
+    </div>
+
+    @if (loading()) {
+
+      <div class="cards-empty">
+
+        <div class="spinner-border text-success"></div>
+
+        <p>Loading payment cards...</p>
+
+      </div>
+
+    } @else {
+
+      <section class="saved-cards-grid">
+
+        @for (card of cards(); track card.idCarte) {
+
+          <article
+
+            class="bank-card"
+
+            [class.mastercard-theme]="
+
+              card.type === TypeCarte.MASTERCARD
+
+            ">
+
+            <div class="bank-card-header">
+
+              <span>AgriLink</span>
+
+              <strong>{{ card.type }}</strong>
+
+            </div>
+
+            <div class="bank-card-chip"></div>
+
+            <div class="bank-card-number">
+
+              •••• •••• ••••
+
+              {{ card.derniersQuatreChiffres }}
+
+            </div>
+
+            <div class="bank-card-footer">
+
+              <div>
+
+                <small>CARD HOLDER</small>
+
+                <strong>
+
+                  {{ card.prenomClient }}
+
+                  {{ card.nomClient }}
+
+                </strong>
+
+              </div>
+
+              <div>
+
+                <small>EXPIRES</small>
+
+                <strong>
+
+                  {{ card.expirationDate | date:'MM/yy' }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        }
+
+        <button
+
+          type="button"
+
+          class="add-card-tile"
+
+          [disabled]="saving()"
+
+          (click)="openForm()">
+
+          <span class="add-card-icon">
+
+            <svg aria-hidden="true">
+
+              <use href="#cards-plus"></use>
+
+            </svg>
+
+          </span>
+
+          <strong>Add a new card</strong>
+
+          <small>
+
+            Add a payment method for your future orders.
+
+          </small>
+
+        </button>
+
+      </section>
+
+    }
+
+    <!-- ==================== ADD CARD FORM ==================== -->
+
+    @if (formOpen()) {
+
+      <div class="card-form-backdrop">
+
+        <section
+
+          class="card-form-modal"
+
+          role="dialog"
+
+          aria-modal="true"
+
+          aria-labelledby="card-form-title">
+
+          <!-- MODAL HEADER -->
+
+          <div class="card-form-header">
+
+            <div>
+
+              <h2 id="card-form-title">
+
+                Add a payment card
+
+              </h2>
+
+              <p>
+
+                Enter your fictional card information.
+
+              </p>
+
+            </div>
+
+            <button
+
+              type="button"
+
+              class="card-modal-close"
+
+              aria-label="Close card form"
+
+              [disabled]="saving()"
+
+              (click)="closeForm()">
+
+              ×
+
+            </button>
+
+          </div>
+
+          <!-- ==================== CARD PREVIEW ==================== -->
+
+          <div
+
+            class="bank-card preview-card"
+
+            [class.mastercard-theme]="
+
+              cardForm.controls.type.value === TypeCarte.MASTERCARD
+
+            ">
+
+            <div class="bank-card-header">
+
+              <span>AgriLink</span>
+
+              <strong>
+
+                {{ cardForm.controls.type.value }}
+
+              </strong>
+
+            </div>
+
+            <div class="bank-card-chip"></div>
+
+            <div class="bank-card-number">
+
+              •••• •••• ••••
+
+              {{
+
+                cardForm.controls.derniersQuatreChiffres.value
+
+                  .padEnd(4, '•')
+
+              }}
+
+            </div>
+
+            <div class="bank-card-footer">
+
+              <div>
+
+                <small>CARD HOLDER</small>
+
+                <strong>DEMO CUSTOMER</strong>
+
+              </div>
+
+              <div>
+
+                <small>EXPIRES</small>
+
+                <strong>
+
+                  {{ cardForm.controls.expiration.value || 'MM/YY' }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- ==================== FORM ==================== -->
+
+          <form
+
+            [formGroup]="cardForm"
+
+            (ngSubmit)="saveCard()"
+
+            novalidate>
+
+            <!-- TYPE -->
+
+            <div class="card-field">
+
+              <label for="card-type">
+
+                Card type
+
+              </label>
+
+              <select
+
+                id="card-type"
+
+                formControlName="type">
+
+                @for (type of cardTypes; track type) {
+
+                  <option [ngValue]="type">
+
+                    {{ type }}
+
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+            <!-- LAST FOUR DIGITS -->
+
+            <div class="card-field">
+
+              <label for="card-number">
+
+                Last four digits
+
+              </label>
+
+              <div class="card-number-input">
+
+                <svg aria-hidden="true">
+
+                  <use href="#cards-credit-card"></use>
+
+                </svg>
+
+                <span>•••• •••• ••••</span>
+
+                <input
+
+                  id="card-number"
+
+                  type="text"
+
+                  inputmode="numeric"
+
+                  maxlength="4"
+
+                  autocomplete="off"
+
+                  formControlName="derniersQuatreChiffres"
+
+                  placeholder="4242">
+
+              </div>
+
+              @if (
+
+                cardForm.controls.derniersQuatreChiffres.touched &&
+
+                cardForm.controls.derniersQuatreChiffres.invalid
+
+              ) {
+
+                <small class="card-error">
+
+                  Enter exactly four digits.
+
+                </small>
+
+              }
+
+            </div>
+
+            <!-- EXPIRATION -->
+
+            <div class="card-field">
+
+              <label for="card-expiration">
+
+                Expiration date
+
+              </label>
+
+              <input
+
+                id="card-expiration"
+
+                type="month"
+
+                [min]="minMonth"
+
+                formControlName="expiration">
+
+            </div>
+
+            @if (errorMessage()) {
+
+              <div class="alert alert-danger" role="alert">
+
+                {{ errorMessage() }}
+
+              </div>
+
+            }
+
+            <!-- ==================== ACTIONS ==================== -->
+
+            <div class="card-form-actions">
+
+              <button
+
+                type="button"
+
+                class="cards-secondary-btn"
+
+                [disabled]="saving()"
+
+                (click)="closeForm()">
+
+                Cancel
+
+              </button>
+
+              <button
+
+                type="submit"
+
+                class="cards-primary-btn"
+
+                [disabled]="saving()">
+
+                @if (saving()) {
+
+                  Saving card...
+
+                } @else {
+
+                  <svg aria-hidden="true">
+
+                    <use href="#cards-credit-card"></use>
+
+                  </svg>
+
+                  Save payment card
+
+                }
+
+              </button>
+
+            </div>
+
+          </form>
+
+        </section>
+
+      </div>
+
+    }
+
+  </main>
+
+</div>

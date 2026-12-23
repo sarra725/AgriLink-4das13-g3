@@ -9,4 +9,8 @@ public interface CarteBancaireRepository
         extends JpaRepository<CarteBancaire, Long> {
 
     List<CarteBancaire> findByClientId(Long clientId);
+    boolean existsByIdCarteAndClientId(
+            Long idCarte,
+            Long clientId
+    );
 }
