@@ -1,6 +1,7 @@
 package com.example.FarmShopService.ImplServices;
 
 import com.example.FarmShopService.Interfservices.IOffreProduitService;
+import com.example.FarmShopService.dto.LotResponse;
 import com.example.FarmShopService.dto.OffreProduitRequest;
 import com.example.FarmShopService.dto.OffreProduitResponse;
 import com.example.FarmShopService.entities.OffreProduit;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -30,16 +32,57 @@ public class OffreProduitServiceImpl
     private final OffreProduitRepository offreProduitRepository;
 
     private final UserRepository userRepository;
+    private final ExploitationIntegrationService
+            exploitationService;
 
     // 1. PUBLIER UNE OFFRE
 
     @Override
     public OffreProduitResponse publierOffre(
-            OffreProduitRequest request) {
+            OffreProduitRequest request
+    ) {
 
-        // Vérifier que l'utilisateur est un agriculteur
         User agriculteur = verifierAgriculteur(
                 request.getAgriculteurId()
+        );
+
+        if (request.getLotId() == null) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Please select an agricultural lot"
+            );
+
+        }
+
+        LotResponse lot = exploitationService.verifyStock(
+
+                request.getLotId(),
+
+                agriculteur,
+
+                request.getQuantiteDispo()
+
+        );
+
+        if (offreProduitRepository.existsByLotId(lot.id())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "An offer already exists for this lot"
+            );
+
+        }
+
+        // Les informations agricoles sont imposées
+        // par le backend et non par le frontend.
+
+        request.setNomProduit(lot.produit());
+
+        request.setUnite("kg");
+
+        request.setQualite(
+                exploitationService.mapQualite(lot.qualite())
         );
 
         OffreProduit offre = new OffreProduit();
@@ -48,6 +91,8 @@ public class OffreProduitServiceImpl
 
         offre.setAgriculteur(agriculteur);
 
+        offre.setLotId(lot.id());
+
         if (offre.getQuantiteDispo() == 0) {
 
             offre.setStatut(StatutOffre.RUPTURE_STOCK);
@@ -55,12 +100,14 @@ public class OffreProduitServiceImpl
         } else {
 
             offre.setStatut(StatutOffre.ACTIVE);
+
         }
 
         OffreProduit savedOffre =
                 offreProduitRepository.save(offre);
 
         return toResponse(savedOffre);
+
     }
 
 
@@ -99,16 +146,58 @@ public class OffreProduitServiceImpl
 
     @Override
     public OffreProduitResponse modifierOffre(
+
             Long idOffre,
-            OffreProduitRequest request) {
+
+            OffreProduitRequest request
+
+    ) {
 
         OffreProduit offre = trouverOffre(idOffre);
 
-        // Vérifier le rôle et le propriétaire
         verifierProprietaire(
                 offre,
                 request.getAgriculteurId()
         );
+
+        // Empêcher le changement du lot d'origine.
+
+        if (!Objects.equals(
+                offre.getLotId(),
+                request.getLotId()
+        )) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "The source lot cannot be changed"
+            );
+
+        }
+
+        // Vérifier le stock pour les offres liées à un lot.
+        // Les anciennes offres restent compatibles.
+
+        if (offre.getLotId() != null) {
+
+            LotResponse lot = exploitationService.verifyStock(
+
+                    offre.getLotId(),
+
+                    offre.getAgriculteur(),
+
+                    request.getQuantiteDispo()
+
+            );
+
+            request.setNomProduit(lot.produit());
+
+            request.setUnite("kg");
+
+            request.setQualite(
+                    exploitationService.mapQualite(lot.qualite())
+            );
+
+        }
 
         remplirOffre(offre, request);
 
@@ -117,6 +206,7 @@ public class OffreProduitServiceImpl
         return toResponse(
                 offreProduitRepository.save(offre)
         );
+
     }
 
 
@@ -192,6 +282,20 @@ public class OffreProduitServiceImpl
                     HttpStatus.BAD_REQUEST,
                     "Impossible d'activer une offre sans stock"
             );
+        }
+
+        if (offre.getLotId() != null) {
+
+            exploitationService.verifyStock(
+
+                    offre.getLotId(),
+
+                    offre.getAgriculteur(),
+
+                    offre.getQuantiteDispo()
+
+            );
+
         }
 
         offre.setStatut(StatutOffre.ACTIVE);
@@ -394,6 +498,20 @@ public class OffreProduitServiceImpl
             );
         }
 
+        if (offre.getLotId() != null) {
+
+            exploitationService.verifyStock(
+
+                    offre.getLotId(),
+
+                    offre.getAgriculteur(),
+
+                    quantite
+
+            );
+
+        }
+
         offre.setQuantiteDispo(quantite);
 
         actualiserStatutStock(offre);
@@ -582,6 +700,7 @@ public class OffreProduitServiceImpl
                 new OffreProduitResponse();
 
         response.setIdOffre(offre.getIdOffre());
+        response.setLotId(offre.getLotId());
         response.setNomProduit(offre.getNomProduit());
         response.setDescription(offre.getDescription());
         response.setPrixUnitaire(offre.getPrixUnitaire());
