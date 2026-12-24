@@ -1,0 +1,153 @@
+<section aria-labelledby="gestion-title" class="section" id="gestion">
+<div class="container">
+<div class="row g-4 align-items-end section-head">
+<div class="col-lg-7">
+<p class="eyebrow"><svg aria-hidden="true" class="ico"><use href="#i-truck"></use></svg>Fleet management</p>
+<h2 class="section-title" id="gestion-title">Transporters and vehicles</h2>
+</div>
+<div class="col-lg-5">
+<p class="section-lead">Create, edit and delete transporter profiles (with administrator approval) and vehicles: registration, capacity in kg, status and owner.</p>
+</div>
+</div>
+
+<div class="tp-alert" role="alert" [hidden]="!state.erreurs.flotte">{{ state.erreurs.flotte }}</div>
+
+<div class="row g-3 mb-4">
+<div class="col-6 col-lg-3"><div class="info-card tp-kpi"><strong>{{ state.transporteurs.length }}</strong>Transporters</div></div>
+<div class="col-6 col-lg-3"><div class="info-card tp-kpi"><strong>{{ state.vehicules.length }}</strong>Vehicles</div></div>
+<div class="col-6 col-lg-3"><div class="info-card tp-kpi"><strong>{{ nbDisponibles }}</strong>Available</div></div>
+<div class="col-6 col-lg-3"><div class="info-card tp-kpi"><strong>{{ capaciteTotale }} kg</strong>Total capacity</div></div>
+</div>
+
+<div class="tp-tabs" role="tablist">
+<button type="button" class="tp-tab" [class.is-active]="onglet === 'transporteurs'" (click)="onglet = 'transporteurs'">Transporters</button>
+<button type="button" class="tp-tab" [class.is-active]="onglet === 'vehicules'" (click)="onglet = 'vehicules'">Vehicles</button>
+</div>
+
+<div class="row g-4">
+<div class="col-lg-7">
+<div class="info-card">
+<h3><svg aria-hidden="true" class="ico"><use href="#i-truck"></use></svg><span>List of {{ onglet === 'transporteurs' ? 'transporters' : 'vehicles' }}</span></h3>
+<input class="form-control mb-3" type="search" placeholder="Search…" aria-label="Search" [(ngModel)]="recherche"/>
+
+@if (onglet === 'transporteurs') {
+<div class="tp-table-wrap">
+<table class="price-table">
+<thead><tr><th scope="col">Company</th><th scope="col">Phone</th><th scope="col">Approval</th><th scope="col"></th></tr></thead>
+<tbody>
+@for (t of transporteursAffiches; track t.id) {
+<tr>
+<th scope="row">{{ state.nomTransporteur(t) }}
+@if (personne(t)) { <br/><small>{{ personne(t) }}</small> }
+@if (t.zonesCouverture?.length) { <br/><small>{{ t.zonesCouverture!.join(', ') }}</small> }
+</th>
+<td>{{ t.telephone }}</td>
+<td>
+<span class="tp-badge tp-{{ t.statutValidation || 'EN_ATTENTE' }}">{{ validations[t.statutValidation || 'EN_ATTENTE'] }}</span>
+@if (t.disponible === false) { <span class="tp-badge tp-OFF">Unavailable</span> }
+</td>
+<td class="tp-actions">
+@if (t.statutValidation !== 'VALIDE') { <button type="button" class="btn btn-outline-green btn-sm" (click)="valider(t, 'VALIDE')">Approve</button> }
+@if (t.statutValidation !== 'REFUSE') { <button type="button" class="btn btn-outline-green btn-sm" (click)="valider(t, 'REFUSE')">Reject</button> }
+<button type="button" class="btn btn-outline-green btn-sm" (click)="modifierT(t)">Edit</button>
+<button type="button" class="btn btn-outline-green btn-sm" (click)="supprimerT(t)">Delete</button>
+</td>
+</tr>
+} @empty {
+<tr><td colspan="4" class="tp-empty">No transporters.</td></tr>
+}
+</tbody>
+</table>
+</div>
+} @else {
+<div class="mb-3">
+<p class="mb-2"><strong>Vehicles available on a date</strong> (approved transporter, vehicle free that day)</p>
+<div class="row g-2">
+<div class="col-sm-4"><input type="date" class="form-control" aria-label="Date" [(ngModel)]="dispoDate"/></div>
+<div class="col-sm-3"><input type="number" min="1" class="form-control" placeholder="Quantity (kg)" aria-label="Quantity in kg" [(ngModel)]="dispoKg"/></div>
+<div class="col-sm-5 d-flex gap-2 tp-wrap">
+<button type="button" class="btn btn-outline-green btn-sm" (click)="rechercherDisponibles()">Search</button>
+@if (vehiculesFiltres) { <button type="button" class="btn btn-outline-green btn-sm" (click)="vehiculesFiltres = null">Show all</button> }
+</div>
+</div>
+</div>
+<div class="tp-table-wrap">
+<table class="price-table">
+<thead><tr><th scope="col">Registration</th><th scope="col">Capacity</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+<tbody>
+@for (v of vehiculesAffiches; track v.id) {
+<tr>
+<th scope="row">{{ v.numeroImmatriculation }}</th>
+<td>{{ v.capaciteKg }} kg</td>
+<td><span class="tp-badge tp-{{ v.statut }}">{{ statuts[v.statut] }}</span></td>
+<td class="tp-actions">
+<button type="button" class="btn btn-outline-green btn-sm" (click)="modifierV(v)">Edit</button>
+<button type="button" class="btn btn-outline-green btn-sm" (click)="supprimerV(v)">Delete</button>
+</td>
+</tr>
+} @empty {
+<tr><td colspan="4" class="tp-empty">{{ vehiculesFiltres ? 'No vehicle available on this date.' : 'No vehicles.' }}</td></tr>
+}
+</tbody>
+</table>
+</div>
+}
+</div>
+</div>
+
+<div class="col-lg-5" #formulaire>
+<div class="info-card" [hidden]="onglet !== 'transporteurs'">
+<h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg><span>{{ editT ? 'Edit transporter' : 'New transporter' }}</span></h3>
+<form #ft="ngForm" (ngSubmit)="enregistrerT(ft)">
+<label class="form-label" for="t-prenom">First name</label>
+<input id="t-prenom" name="prenom" class="form-control mb-3" [(ngModel)]="formT.prenom"/>
+<label class="form-label" for="t-nompers">Last name</label>
+<input id="t-nompers" name="nom" class="form-control mb-3" [(ngModel)]="formT.nom"/>
+<label class="form-label" for="t-email">Email</label>
+<input id="t-email" name="email" class="form-control mb-3" [(ngModel)]="formT.email" type="email"/>
+<label class="form-label" for="t-nom">Company name</label>
+<input id="t-nom" name="nomEntreprise" class="form-control mb-3" [(ngModel)]="formT.nomEntreprise" required/>
+<label class="form-label" for="t-tel">Phone</label>
+<input id="t-tel" name="telephone" class="form-control mb-3" [(ngModel)]="formT.telephone" required/>
+<label class="form-label" for="t-user">User ID</label>
+<input id="t-user" name="idUtilisateur" class="form-control mb-3" [(ngModel)]="formT.idUtilisateur" type="number" required/>
+<label class="form-label" for="t-zones">Coverage areas <small>(comma-separated)</small></label>
+<input id="t-zones" name="zones" class="form-control mb-3" [(ngModel)]="formT.zones" placeholder="Béja, Tunis, Jendouba"/>
+<div class="form-check mb-3">
+<input id="t-dispo" name="disponible" type="checkbox" class="form-check-input" [(ngModel)]="formT.disponible"/>
+<label class="form-check-label" for="t-dispo">Available for new deliveries</label>
+</div>
+<div class="d-flex gap-2">
+<button class="btn btn-straw" type="submit" [disabled]="ft.invalid">{{ editT ? 'Save' : 'Create' }}</button>
+@if (editT) { <button class="btn btn-outline-green" type="button" (click)="annulerT(ft)">Cancel</button> }
+</div>
+<p class="small mt-3 mb-0">A new transporter is “Pending”: it must be approved to receive deliveries. With no areas listed, it covers the whole country.</p>
+</form>
+</div>
+
+<div class="info-card" [hidden]="onglet !== 'vehicules'">
+<h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg><span>{{ editV ? 'Edit vehicle' : 'New vehicle' }}</span></h3>
+<form #fv="ngForm" (ngSubmit)="enregistrerV(fv)">
+<label class="form-label" for="v-imm">Registration number</label>
+<input id="v-imm" name="numeroImmatriculation" class="form-control mb-3" [(ngModel)]="formV.numeroImmatriculation" required/>
+<label class="form-label" for="v-cap">Capacity (kg)</label>
+<input id="v-cap" name="capaciteKg" class="form-control mb-3" [(ngModel)]="formV.capaciteKg" type="number" min="1" required/>
+<label class="form-label" for="v-st">Status</label>
+<select id="v-st" name="statut" class="form-select mb-3" [(ngModel)]="formV.statut" [disabled]="!editV">
+@for (s of clesStatut; track s) { <option [value]="s">{{ statuts[s] }}</option> }
+</select>
+<label class="form-label" for="v-tr">Transporter</label>
+<select id="v-tr" name="transporteurId" class="form-select mb-3" [(ngModel)]="formV.transporteurId" [disabled]="!!editV">
+<option value="">— Choose a transporter —</option>
+@for (t of state.transporteurs; track t.id) { <option [value]="t.id">{{ state.nomTransporteur(t) }}</option> }
+</select>
+<div class="d-flex gap-2">
+<button class="btn btn-straw" type="submit" [disabled]="fv.invalid">{{ editV ? 'Save' : 'Add' }}</button>
+@if (editV) { <button class="btn btn-outline-green" type="button" (click)="annulerV(fv)">Cancel</button> }
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+</section>

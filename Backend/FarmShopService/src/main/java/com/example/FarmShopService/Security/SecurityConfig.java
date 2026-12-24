@@ -69,6 +69,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
 
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        // AJOUT TRANSPORT : lecture d'une commande par Transport
+                        .requestMatchers(HttpMethod.GET, "/interne/**").permitAll()
+
 
                         .requestMatchers(
                                 HttpMethod.OPTIONS,

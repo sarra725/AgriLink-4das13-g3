@@ -1,0 +1,64 @@
+<section aria-labelledby="aff-title" class="section" id="affectations">
+<div class="container">
+<div class="row g-4 align-items-end section-head">
+<div class="col-lg-7">
+<p class="eyebrow"><svg aria-hidden="true" class="ico"><use href="#i-truck"></use></svg>Vehicles and deliveries</p>
+<h2 class="section-title" id="aff-title">Assignments</h2>
+</div>
+<div class="col-lg-5">
+<p class="section-lead">Which vehicle carries which delivery, on what date and how it was chosen. An active assignment can be removed until the delivery starts.</p>
+</div>
+</div>
+
+<div class="tp-ok" role="status" [hidden]="!succes">{{ succes }}</div>
+<div class="tp-alert" role="alert" [hidden]="!erreur && !state.erreurs.affectations">{{ erreur || state.erreurs.affectations }}</div>
+
+<div class="info-card mb-4">
+<h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>Create an assignment</h3>
+<p>Choose the vehicle of a “Created” delivery yourself. To let the system choose, open the delivery with “Track” and click “Assign automatically”.</p>
+<div class="row g-2 mb-3">
+<div class="col-sm-6"><label class="form-label" for="a-new-liv">Delivery to assign</label>
+<select id="a-new-liv" class="form-select" [(ngModel)]="idLivraison">
+<option value="">{{ libres.length ? '— Choose —' : 'No “Created” delivery' }}</option>
+@for (l of libres; track l.id) { <option [value]="l.id">{{ l.itineraire?.destination || '—' }} · {{ l.quantiteKg }} kg · {{ l.datePrevue }} (…{{ l.id.slice(-4) }})</option> }
+</select></div>
+<div class="col-sm-6"><label class="form-label" for="a-new-veh">Vehicle</label>
+<select id="a-new-veh" class="form-select" [(ngModel)]="idVehicule">
+<option value="">{{ utilisables.length ? '— Choose —' : 'No usable vehicle' }}</option>
+@for (v of utilisables; track v.id) { <option [value]="v.id">{{ v.numeroImmatriculation }} — {{ v.capaciteKg }} kg ({{ statutsVehicule[v.statut] }})</option> }
+</select></div>
+</div>
+<button type="button" class="btn btn-straw" (click)="affecter()">Assign manually</button>
+</div>
+
+<div class="info-card">
+<div class="row g-2 mb-3">
+<div class="col-sm-6"><input class="form-control" placeholder="Delivery ID" aria-label="Filter by delivery" [(ngModel)]="state.filtresAffectations.idLivraison" (change)="state.chargerAffectations()"/></div>
+<div class="col-sm-6"><select class="form-select" aria-label="Filter by vehicle" [(ngModel)]="state.filtresAffectations.idVehicule" (change)="state.chargerAffectations()">
+<option value="">All vehicles</option>
+@for (v of state.vehicules; track v.id) { <option [value]="v.id">{{ v.numeroImmatriculation }}</option> }
+</select></div>
+</div>
+<div class="tp-table-wrap">
+<table class="price-table">
+<thead><tr><th scope="col">Vehicle</th><th scope="col">Delivery</th><th scope="col">Planned date</th><th scope="col">Mode</th><th scope="col">State</th><th scope="col"></th></tr></thead>
+<tbody>
+@for (a of state.affectations; track a.id) {
+<tr>
+<th scope="row">{{ state.vehicule(a.idVehicule)?.numeroImmatriculation || a.idVehicule }}</th>
+<td><small>{{ a.idLivraison }}</small></td>
+<td>{{ a.datePrevue }}</td>
+<td>{{ a.modeAffectation }}</td>
+<td><span class="tp-badge" [class.tp-VALIDE]="a.actif" [class.tp-OFF]="!a.actif">{{ a.actif ? 'Active' : 'Ended' }}</span></td>
+<td class="tp-actions">
+<button type="button" class="btn btn-outline-green btn-sm" (click)="state.ouvrirSuivi$.next(a.idLivraison)">Track</button>
+@if (a.actif) { <button type="button" class="btn btn-outline-green btn-sm" (click)="retirer(a.id)">Remove</button> }
+</td>
+</tr>
+} @empty { <tr><td colspan="6" class="tp-empty">No assignments.</td></tr> }
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>

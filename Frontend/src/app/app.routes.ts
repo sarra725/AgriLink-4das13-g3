@@ -1,12 +1,15 @@
 import { Routes } from '@angular/router';
 import { authGuard, clientGuard, farmerGuard } from './guards/auth.guard';
 import { exploitationGuard } from './exploitation/shared/exploitation.guard';
+import { transportGuard } from './transport/shared/transport.guard';
 
 export const routes: Routes = [
     { path: '', loadComponent: () => import('./pages/index.page').then(m => m.IndexPageComponent) },
 
-    { path: 'transport', loadComponent: () => import('./pages/transport/transport.page').then(m => m.TransportPageComponent) },
-
+// AJOUT TRANSPORT : page réservée au transporteur
+    { path: 'transport', canActivate: [transportGuard],
+        loadChildren: () => import('./transport/transport.routes').then(m => m.TRANSPORT_ROUTES) },
+        
     { path: 'shop', canActivate: [authGuard],
         loadComponent: () => import('./pages/FarmShop/shop.page').then(m => m.ShopPageComponent) },
     //{ path: 'visit', loadComponent: () => import('./pages/visit.page').then(m => m.VisitPageComponent) },

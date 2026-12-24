@@ -1,5 +1,6 @@
 package com.agrilink.transport_service.service;
 
+import com.agrilink.transport_service.client.CommandeGateway;
 import com.agrilink.transport_service.client.LotGateway;
 import com.agrilink.transport_service.dto.IncidentRequest;
 import com.agrilink.transport_service.dto.LivraisonRequest;
@@ -22,6 +23,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -40,7 +42,7 @@ public class LivraisonService {
     private final LotGateway lots;
     private final EventPublisher evenements;
     private final MongoTemplate mongo;
-
+    private final CommandeGateway commandes;
     private final SecureRandom aleatoire = new SecureRandom();
 
     public LivraisonService(
@@ -49,7 +51,8 @@ public class LivraisonService {
             EstimationService estimation,
             LotGateway lots,
             EventPublisher evenements,
-            MongoTemplate mongo) {
+            MongoTemplate mongo,
+            CommandeGateway commandes) {
 
         this.livraisons = livraisons;
         this.affectations = affectations;
@@ -57,6 +60,7 @@ public class LivraisonService {
         this.lots = lots;
         this.evenements = evenements;
         this.mongo = mongo;
+        this.commandes = commandes;
     }
 
     // CREATION D'UNE LIVRAISON
@@ -487,9 +491,17 @@ public class LivraisonService {
                 estimation.dureeMinutes(distance)
         );
 
-        l.setCoutEstime(
-                estimation.cout(distance, l.getQuantiteKg())
-        );
+        l.setCoutEstime(prixTotal(l.getIdCommande()));
+    }
+
+    // PRIX TOTAL = montant réel de la commande + 7 DT de livraison
+    private BigDecimal prixTotal(Long idCommande) {
+        try {
+            BigDecimal montant = commandes.trouverCommande(idCommande).montantTotal();
+            return montant == null ? null : montant.add(new BigDecimal("7"));
+        } catch (RuntimeException e) {
+            return null; // commande introuvable ou Marché arrêté
+        }
     }
 
     // ENREGISTRER UN EVENEMENT DANS L'HISTORIQUE (il est sauvegardé avec la livraison)

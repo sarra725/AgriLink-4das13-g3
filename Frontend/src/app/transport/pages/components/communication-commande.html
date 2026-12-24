@@ -1,0 +1,29 @@
+<div class="info-card" id="communication-commande">
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-basket"></use></svg>Synchronous 2: Transport → Marketplace</h3>
+  <p>Transport asks the Marketplace service for an order and waits for the answer.</p>
+
+  <form (ngSubmit)="appeler()">
+    <label class="d-block mb-2">Order number
+      <input class="form-control" name="idCommande" type="number" min="1" [(ngModel)]="idCommande" required />
+    </label>
+    <button type="submit" class="btn btn-outline-green btn-sm" [disabled]="enCours">Call the Marketplace</button>
+  </form>
+
+  @if (enCours) { <p class="mt-3 mb-0">Calling…</p> }
+  @if (erreur) { <div class="tp-alert mt-3" role="alert">Failed: {{ erreur }}</div> }
+
+  @if (commande) {
+    <div class="tp-ok mt-3" role="status">
+      Order #{{ commande.idCommande }}: {{ commande.statut }}<br />
+      Customer #{{ commande.idClient }} · Seller #{{ commande.idVendeur }}<br />
+      Lot #{{ commande.idLot }} · {{ commande.quantiteKg }} kg<br />
+      Destination: {{ commande.adresseLivraison }}
+    </div>
+    <label class="d-block mt-3 mb-2">Delivery date
+      <input class="form-control" name="datePrevue" type="date" [(ngModel)]="datePrevue" />
+    </label>
+    <button type="button" class="btn btn-straw btn-sm" (click)="creer()">Create delivery</button>
+  }
+
+  @if (succes) { <div class="tp-ok mt-3" role="status">{{ succes }}</div> }
+</div>

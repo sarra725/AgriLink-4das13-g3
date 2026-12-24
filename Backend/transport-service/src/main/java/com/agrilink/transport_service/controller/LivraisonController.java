@@ -1,5 +1,7 @@
 package com.agrilink.transport_service.controller;
 
+import com.agrilink.transport_service.client.LotDto;
+import com.agrilink.transport_service.client.LotGateway;
 import com.agrilink.transport_service.dto.*;
 import com.agrilink.transport_service.model.Itineraire;
 import com.agrilink.transport_service.model.Livraison;
@@ -16,17 +18,32 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import com.agrilink.transport_service.client.CommandeDto;
+import com.agrilink.transport_service.client.CommandeGateway;
 @RestController
 @RequestMapping("/livraisons")
 public class LivraisonController {
 
     private final LivraisonService service;
+    private final LotGateway lots;
+    private final CommandeGateway commandes;
 
-    public LivraisonController(LivraisonService service) {
+    public LivraisonController(LivraisonService service, LotGateway lots, CommandeGateway commandes) {
         this.service = service;
+        this.lots = lots;
+        this.commandes = commandes;
     }
 
+    // Communication synchrone : consulter un lot chez Exploitation
+    @GetMapping("/lots/{idLot}")
+    public LotDto lot(@PathVariable("idLot") Long idLot) {
+        return lots.trouverLot(idLot);
+    }
+    // Communication synchrone 2 : Transport -> Marché
+    @GetMapping("/commandes/{idCommande}")
+    public CommandeDto commande(@PathVariable Long idCommande) {
+        return commandes.trouverCommande(idCommande);
+    }
     @PostMapping
     public ResponseEntity<LivraisonResponse> creer(
             @Valid @RequestBody LivraisonRequest r) {

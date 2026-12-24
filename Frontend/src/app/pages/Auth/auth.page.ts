@@ -42,7 +42,7 @@ import {
 
 } from '../../services/session.service';
 import { HttpErrorResponse } from '@angular/common/http';
-
+import { estTransporteur } from '../../transport/services/profil-transporteur';
 @Component({
 
   selector: 'app-auth-page',
@@ -336,11 +336,17 @@ async login(): Promise<void> {
       'Welcome back to AgriLink!'
 
     );
-
+          // AJOUT TRANSPORT : le transporteur va sur sa page
+    if (estTransporteur(this.session.user()) && !this.route.snapshot.queryParamMap.get('returnUrl')) {
+        await this.router.navigateByUrl('/transport');
+        return;
+      }
       // Retour à la page demandée avant la connexion (ex. /exploitation), sinon la boutique
       const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
       await this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/shop');
 
+
+      
   } catch (error) {
 
     if (error instanceof HttpErrorResponse) {
