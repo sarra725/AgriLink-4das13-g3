@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 public class OffreProduitResponse {
 
     private Long idOffre;
+    private Long lotId;
 
     private String nomProduit;
 

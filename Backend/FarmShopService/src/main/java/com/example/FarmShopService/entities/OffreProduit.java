@@ -24,6 +24,9 @@ public class OffreProduit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idOffre;
 
+    @Column(name = "lot_id", unique = true)
+    private Long lotId;
+
     @Column(nullable = false)
     private String nomProduit;
 

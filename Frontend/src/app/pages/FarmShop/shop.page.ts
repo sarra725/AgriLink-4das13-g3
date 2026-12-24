@@ -74,6 +74,8 @@ import { firstValueFrom }
   ActivatedRoute,
   RouterLink
 } from '@angular/router';
+import { StockService } from '../../services/stock.service';
+import { LotResponse } from '../../models/lot';
 @Component({
   selector: 'app-shop-page',
   standalone: true,
@@ -88,6 +90,8 @@ export class ShopPageComponent implements OnInit, OnDestroy {
   // ==================== SERVICES ====================
 
   private readonly offreService = inject(OffreProduitService);
+  private readonly stockService =
+  inject(StockService);
 
   private readonly injector = inject(Injector);
 
@@ -131,15 +135,55 @@ savingProduct = signal(false);
 productError = signal('');
 
 productForm = signal<OffreProduitRequest>({
+
+  lotId: null,
+
   nomProduit: '',
+
   description: '',
+
   prixUnitaire: 0,
+
   unite: 'kg',
+
   quantiteDispo: 0,
+
   qualite: 'STANDARD',
+
   categorie: 'VEG_FRUIT',
+
   imageUrl: '',
+
   agriculteurId: 0
+
+});
+
+// ==================== EXPLOITATION STOCK ====================
+
+readonly availableLots = signal<LotResponse[]>([]);
+
+readonly loadingLots = signal(false);
+
+readonly stockError = signal('');
+
+private stockSubscription?: Subscription;
+
+readonly selectedLot = computed(() => {
+
+  const lotId = this.productForm().lotId;
+
+  return this.availableLots().find(
+    lot => lot.id === lotId
+  ) ?? null;
+
+});
+
+readonly productLotRequired = computed(() => {
+
+  return this.productMode() === 'add' ||
+
+    this.selectedProduct()?.lotId != null;
+
 });
 
 readonly productQualities = [
@@ -1182,23 +1226,39 @@ getNotificationIcon(type: string): string {
   switch (type) {
 
     case 'NOUVELLE_COMMANDE':
+
       return '🛒';
 
     case 'COMMANDE_ACCEPTEE':
+
       return '✓';
 
     case 'COMMANDE_REFUSEE':
+
       return '✕';
 
     case 'COMMANDE_ANNULEE':
+
       return '⚠';
 
     case 'PAIEMENT_EFFECTUE':
+
       return '💳';
 
+    case 'LIVRAISON_DEMARREE':
+
+      return '🚚';
+
+    case 'LIVRAISON_TERMINEE':
+
+      return '📦';
+
     default:
+
       return '🔔';
+
   }
+
 }
 
 private removeProcessedOrderNotification(
@@ -2247,6 +2307,7 @@ if (successfulOrders.length > 0) {
 
   clearTimeout(this.basketMessageTimer);
   this.releaseImagePreview();
+  this.stockSubscription?.unsubscribe();
 }
 
   // ==================== PUBLIC POSTCODE CHECK ====================
@@ -2299,13 +2360,187 @@ private canManageProduct(
 
 }
 
+// ==================== LOAD EXPLOITATION STOCK ====================
+
+loadProductLots(): void {
+
+  this.stockSubscription?.unsubscribe();
+
+  this.availableLots.set([]);
+
+  this.stockError.set('');
+
+  this.loadingLots.set(false);
+
+  if (!this.session.isAgriculteur()) {
+
+    return;
+
+  }
+
+  const isEdit = this.productMode() === 'edit';
+
+  const lotId = this.selectedProduct()?.lotId;
+
+  // Anciens produits sans lot associé.
+
+  if (isEdit && lotId == null) {
+
+    return;
+
+  }
+
+  this.loadingLots.set(true);
+
+  // Lors d'une modification, on récupère
+  // directement le lot déjà associé au produit.
+
+  const request$: Observable<LotResponse[]> =
+
+    isEdit && lotId != null
+
+      ? this.stockService.getLotById(lotId).pipe(
+
+          map(lot => [lot])
+
+        )
+
+      : this.stockService.getAvailableLots();
+
+  this.stockSubscription = request$.subscribe({
+
+    next: lots => {
+
+      this.availableLots.set(lots);
+
+      this.loadingLots.set(false);
+
+    },
+
+    error: error => {
+
+      this.loadingLots.set(false);
+
+      this.stockError.set(
+
+        error.status === 503
+
+          ? 'The farm stock service is temporarily unavailable.'
+
+          : 'Unable to retrieve your agricultural stock.'
+
+      );
+
+      console.error(
+        'Stock retrieval failed:',
+        error
+      );
+
+    }
+
+  });
+
+}
+
+
+// ==================== QUALITY MAPPING ====================
+
+mapLotQuality(
+  quality: LotResponse['qualite']
+): string {
+
+  switch (quality) {
+
+    case 'EXCELLENTE':
+      return 'PREMIUM';
+
+    case 'BONNE':
+      return 'STANDARD';
+
+    case 'MOYENNE':
+      return 'SECONDE_QUALITE';
+
+  }
+
+}
+
+
+// ==================== SELECT AGRICULTURAL LOT ====================
+
+selectProductLot(value: string): void {
+
+  if (
+    this.productMode() !== 'add' ||
+    this.savingProduct()
+  ) {
+
+    return;
+
+  }
+
+  const lot = this.availableLots().find(
+
+    item => item.id === Number(value)
+
+  );
+
+  this.productError.set('');
+
+  if (!lot || lot.expire || lot.quantiteDisponible <= 0) {
+
+    this.productForm.update(form => ({
+
+      ...form,
+
+      lotId: null,
+
+      nomProduit: '',
+
+      quantiteDispo: 0,
+
+      qualite: 'STANDARD',
+
+      unite: 'kg'
+
+    }));
+
+    return;
+
+  }
+
+  this.productForm.update(form => ({
+
+    ...form,
+
+    lotId: lot.id,
+
+    nomProduit: lot.produit,
+
+    quantiteDispo: 0,
+
+    unite: 'kg',
+
+    qualite: this.mapLotQuality(lot.qualite),
+
+    categorie: 'VEG_FRUIT'
+
+  }));
+
+}
+
+
 openAddProduct(): void {
 
   if (
+
     !this.session.isAgriculteur() ||
+
     this.savingProduct()
+
   ) {
+
     return;
+
   }
 
   this.productMode.set('add');
@@ -2315,6 +2550,8 @@ openAddProduct(): void {
   this.productError.set('');
 
   this.productForm.set({
+
+    lotId: null,
 
     nomProduit: '',
 
@@ -2336,18 +2573,27 @@ openAddProduct(): void {
 
   });
 
-this.resetProductImage();
+  this.resetProductImage();
 
   this.productModalOpen.set(true);
+
+  // Communication synchrone via FarmShopService.
+
+  this.loadProductLots();
 
 }
 openEditProduct(offre: OffreProduit): void {
 
   if (
+
     !this.canManageProduct(offre) ||
+
     this.savingProduct()
+
   ) {
+
     return;
+
   }
 
   this.productMode.set('edit');
@@ -2357,6 +2603,8 @@ openEditProduct(offre: OffreProduit): void {
   this.productError.set('');
 
   this.productForm.set({
+
+    lotId: offre.lotId ?? null,
 
     nomProduit: offre.nomProduit,
 
@@ -2377,9 +2625,12 @@ openEditProduct(offre: OffreProduit): void {
     agriculteurId: this.session.userId()
 
   });
+
   this.resetProductImage(offre.imageUrl);
 
   this.productModalOpen.set(true);
+
+  this.loadProductLots();
 
 }
 
@@ -2403,11 +2654,24 @@ updateProductField<K extends keyof OffreProduitRequest>(
 closeProductModal(): void {
 
   if (
+
     this.savingProduct() ||
+
     this.imageUploading()
+
   ) {
+
     return;
+
   }
+
+  this.stockSubscription?.unsubscribe();
+
+  this.availableLots.set([]);
+
+  this.loadingLots.set(false);
+
+  this.stockError.set('');
 
   this.productModalOpen.set(false);
 
@@ -2434,6 +2698,68 @@ async saveProduct(): Promise<void> {
   }
 
   const form = this.productForm();
+  // ==================== STOCK VALIDATION ====================
+
+if (this.productLotRequired()) {
+
+  if (this.loadingLots()) {
+
+    this.productError.set(
+      'Please wait while your stock is being loaded.'
+    );
+
+    return;
+
+  }
+
+  const lot = this.selectedLot();
+
+  if (!form.lotId || !lot) {
+
+    this.productError.set(
+      'Please select a valid agricultural lot.'
+    );
+
+    return;
+
+  }
+
+  if (lot.expire) {
+
+    this.productError.set(
+      'This agricultural lot has expired.'
+    );
+
+    return;
+
+  }
+
+  if (form.quantiteDispo > lot.quantiteDisponible) {
+
+    this.productError.set(
+
+      `Only ${lot.quantiteDisponible} kg are available in this lot.`
+
+    );
+
+    return;
+
+  }
+
+  if (
+    this.productMode() === 'add' &&
+    form.quantiteDispo <= 0
+  ) {
+
+    this.productError.set(
+      'The quantity to sell must be greater than zero.'
+    );
+
+    return;
+
+  }
+
+}
 
   // ==================== VALIDATION ====================
 
@@ -2788,6 +3114,37 @@ async updateProductStock(offre: OffreProduit): Promise<void> {
   this.savingProduct.set(true);
 
   try {
+    let maximumStock: number | null = null;
+
+if (offre.lotId != null) {
+
+  const lot = await firstValueFrom(
+
+    this.stockService.getLotById(offre.lotId)
+
+  );
+
+  if (lot.expire) {
+
+    await Swal.fire({
+
+      icon: 'warning',
+
+      title: 'Expired agricultural lot',
+
+      text: 'This lot can no longer be used for sale.',
+
+      confirmButtonColor: '#285943'
+
+    });
+
+    return;
+
+  }
+
+  maximumStock = lot.quantiteDisponible;
+
+}
 
     const result = await Swal.fire({
 
@@ -2797,7 +3154,11 @@ async updateProductStock(offre: OffreProduit): Promise<void> {
 
       input: 'number',
 
-      inputLabel: `Available quantity (${offre.unite})`,
+      inputLabel: maximumStock === null
+
+  ? `Available quantity (${offre.unite})`
+
+  : `Available quantity (maximum ${maximumStock} kg)`,
 
       inputValue: offre.quantiteDispo,
 
@@ -2824,6 +3185,18 @@ async updateProductStock(offre: OffreProduit): Promise<void> {
         ) {
 
           return 'Please enter a valid quantity.';
+
+        }
+
+        if (
+
+          maximumStock !== null &&
+
+          Number(value) > maximumStock
+
+        ) {
+
+          return `Only ${maximumStock} kg are available.`;
 
         }
 

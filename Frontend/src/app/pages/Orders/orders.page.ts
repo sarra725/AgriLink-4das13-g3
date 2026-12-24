@@ -19,7 +19,11 @@ import {
   takeUntilDestroyed
 } from '@angular/core/rxjs-interop';
 
-import { finalize } from 'rxjs';
+import {
+  finalize,
+  interval,
+  Subscription
+} from 'rxjs';
 
 import {
   CommandeResponse
@@ -38,6 +42,9 @@ import {
 } from '../../services/session.service';
 
 import Swal from 'sweetalert2';
+import { SuiviLivraisonService } from '../../services/suivi-livraison.service';
+import { StatutLivraison, SuiviCommandeResponse } from '../../models/suivi-livraison';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-orders-page',
@@ -55,12 +62,16 @@ import Swal from 'sweetalert2';
 
 export class OrdersPageComponent implements OnInit {
 
+
+  private ordersRequestInFlight = false;
   // ==================== SERVICES ====================
 
   readonly session = inject(SessionService);
 
   private readonly commandeService =
     inject(CommandeService);
+    private readonly suiviLivraisonService =
+  inject(SuiviLivraisonService);
 
   private readonly router =
     inject(Router);
@@ -93,6 +104,23 @@ export class OrdersPageComponent implements OnInit {
 
   readonly processingOrderId =
     signal<number | null>(null);
+
+    // ==================== DELIVERY TRACKING ====================
+
+readonly trackingOrderId =
+  signal<number | null>(null);
+
+readonly trackingData =
+  signal<SuiviCommandeResponse | null>(null);
+
+readonly trackingLoading =
+  signal(false);
+
+readonly trackingError =
+  signal('');
+
+private trackingSubscription:
+  Subscription | null = null;
 
   // ==================== PAGE TITLE ====================
 
@@ -242,66 +270,137 @@ export class OrdersPageComponent implements OnInit {
 
     this.loadOrders();
 
+    interval(10000)
+
+  .pipe(
+    takeUntilDestroyed(this.destroyRef)
+  )
+
+  .subscribe(() => {
+
+    if (this.session.isAuthenticated()) {
+
+      this.loadOrders(true);
+
+    }
+
+  });
+
   }
 
   // ==================== LOAD ORDERS ====================
 
-  loadOrders(): void {
+loadOrders(silent = false): void {
 
-    if (this.processingOrderId() !== null) {
-      return;
-    }
+  if (
+
+    this.processingOrderId() !== null ||
+
+    this.ordersRequestInFlight ||
+
+    !this.session.isAuthenticated()
+
+  ) {
+
+    return;
+
+  }
+
+  this.ordersRequestInFlight = true;
+
+  if (!silent) {
 
     this.loading.set(true);
 
     this.errorMessage.set('');
 
-    const userId = this.session.userId();
+  }
 
-    const isClient = this.session.isClient();
+  const userId =
+    this.session.userId();
 
-    const request$ = isClient
+  const isClient =
+    this.session.isClient();
 
-      ? this.commandeService
-          .getCommandesByClient(userId)
+  const request$ = isClient
 
-      : this.commandeService
-          .getCommandesByAgriculteur(userId);
+    ? this.commandeService
+        .getCommandesByClient(userId)
 
-    request$
+    : this.commandeService
+        .getCommandesByAgriculteur(userId);
 
-      .pipe(
+  request$
 
-        takeUntilDestroyed(this.destroyRef),
+    .pipe(
 
-        finalize(() => this.loading.set(false))
+      takeUntilDestroyed(this.destroyRef),
 
-      )
+      finalize(() => {
 
-      .subscribe({
+        this.ordersRequestInFlight = false;
 
-        next: orders => {
+        if (!silent) {
 
-          const authorizedOrders = orders.filter(
+          this.loading.set(false);
 
-            order => isClient
+        }
 
-              ? order.clientId === userId
+      })
 
-              : order.agriculteurId === userId
+    )
 
-          );
+    .subscribe({
 
-          this.orders.set(authorizedOrders);
+      next: orders => {
 
-        },
+        if (
 
-        error: error => {
+          !this.session.isAuthenticated() ||
 
-          console.error(
-            'Unable to load orders:',
-            error
-          );
+          this.session.userId() !== userId
+
+        ) {
+
+          return;
+
+        }
+
+        const authorizedOrders = orders.filter(
+
+          order => isClient
+
+            ? order.clientId === userId
+
+            : order.agriculteurId === userId
+
+        );
+
+        // Avoid overwriting a manual update in progress.
+
+        if (this.processingOrderId() !== null) {
+
+          return;
+
+        }
+
+        this.orders.set(authorizedOrders);
+
+        this.errorMessage.set('');
+
+      },
+
+      error: error => {
+
+        console.error(
+
+          'Unable to load orders:',
+
+          error
+
+        );
+
+        if (!silent) {
 
           this.errorMessage.set(
 
@@ -311,9 +410,11 @@ export class OrdersPageComponent implements OnInit {
 
         }
 
-      });
+      }
 
-  }
+    });
+
+}
 
   // ==================== FILTERS ====================
 
@@ -455,7 +556,13 @@ export class OrdersPageComponent implements OnInit {
 
       case StatutCommande.EN_PREPARATION:
 
-        return 'The products are being prepared.';
+          if (this.isCollection(order)) {
+
+            return 'The products are being prepared for collection.';
+
+          }
+
+          return 'The products are being prepared. Delivery status will be updated automatically by the transport service.';
 
       case StatutCommande.EN_LIVRAISON:
 
@@ -503,33 +610,64 @@ export class OrdersPageComponent implements OnInit {
 
   // ==================== FARMER PROGRESSION ====================
 
-  getNextStatus(
+ getNextStatus(
 
-    order: CommandeResponse
+  order: CommandeResponse
 
-  ): StatutCommande | null {
+): StatutCommande | null {
 
-    switch (order.statut) {
+  const deliveryMode = (
 
-      case StatutCommande.CONFIRMEE:
+    order.adresseLivraison ?? ''
 
-        return StatutCommande.EN_PREPARATION;
+  ).trim()
+    .toUpperCase()
+    .startsWith('DELIVER');
 
-      case StatutCommande.EN_PREPARATION:
+  switch (order.statut) {
 
-        return StatutCommande.EN_LIVRAISON;
+    case StatutCommande.CONFIRMEE:
 
-      case StatutCommande.EN_LIVRAISON:
+      return StatutCommande.EN_PREPARATION;
 
-        return StatutCommande.LIVREE;
 
-      default:
+    case StatutCommande.EN_PREPARATION:
+
+      // Deliver : waiting for TransportService.
+
+      if (deliveryMode) {
 
         return null;
 
-    }
+      }
+
+      // Collect : farmer manages the order manually.
+
+      return StatutCommande.EN_LIVRAISON;
+
+
+    case StatutCommande.EN_LIVRAISON:
+
+      // Deliver : status updated by RabbitMQ.
+
+      if (deliveryMode) {
+
+        return null;
+
+      }
+
+      // Collect : farmer confirms collection.
+
+      return StatutCommande.LIVREE;
+
+
+    default:
+
+      return null;
 
   }
+
+}
 
   getNextActionLabel(
     order: CommandeResponse
@@ -692,5 +830,228 @@ export class OrdersPageComponent implements OnInit {
       });
 
   }
+  // ==================== DELIVERY TRACKING ====================
+
+canTrackDelivery(
+  order: CommandeResponse
+): boolean {
+
+  const deliveryMode = (
+    order.adresseLivraison ?? ''
+  ).trim().toUpperCase().startsWith('DELIVER');
+
+  if (!deliveryMode) {
+
+    return false;
+
+  }
+
+  return [
+
+    StatutCommande.CONFIRMEE,
+
+    StatutCommande.EN_PREPARATION,
+
+    StatutCommande.EN_LIVRAISON,
+
+    StatutCommande.LIVREE
+
+  ].includes(order.statut);
+
+}
+
+
+// ==================== TOGGLE TRACKING ====================
+
+toggleDeliveryTracking(
+  order: CommandeResponse
+): void {
+
+  if (this.trackingOrderId() === order.id) {
+
+    this.closeDeliveryTracking();
+
+    return;
+
+  }
+
+  this.loadDeliveryTracking(order);
+
+}
+
+
+// ==================== LOAD TRACKING ====================
+
+loadDeliveryTracking(
+  order: CommandeResponse
+): void {
+
+  if (!this.canTrackDelivery(order)) {
+
+    return;
+
+  }
+
+  // Cancel the previous request.
+
+  this.trackingSubscription?.unsubscribe();
+
+  this.trackingOrderId.set(order.id);
+
+  this.trackingData.set(null);
+
+  this.trackingError.set('');
+
+  this.trackingLoading.set(true);
+
+  this.trackingSubscription =
+
+    this.suiviLivraisonService
+
+      .getSuiviCommande(order.id)
+
+      .pipe(
+
+        takeUntilDestroyed(this.destroyRef)
+
+      )
+
+      .subscribe({
+
+        next: response => {
+
+          this.trackingData.set(response);
+
+          this.trackingLoading.set(false);
+
+        },
+
+        error: (error: HttpErrorResponse) => {
+
+          this.trackingLoading.set(false);
+
+          if (error.status === 503) {
+
+            this.trackingError.set(
+
+              'The transport service is temporarily unavailable.'
+
+            );
+
+          } else if (error.status === 403) {
+
+            this.trackingError.set(
+
+              'You are not authorized to access this delivery.'
+
+            );
+
+          } else {
+
+            this.trackingError.set(
+
+              'Unable to load delivery tracking. Please try again.'
+
+            );
+
+          }
+
+        }
+
+      });
+
+}
+
+
+// ==================== CLOSE TRACKING ====================
+
+closeDeliveryTracking(): void {
+
+  this.trackingSubscription?.unsubscribe();
+
+  this.trackingSubscription = null;
+
+  this.trackingOrderId.set(null);
+
+  this.trackingData.set(null);
+
+  this.trackingLoading.set(false);
+
+  this.trackingError.set('');
+
+}
+
+
+// ==================== DELIVERY STATUS LABEL ====================
+
+getDeliveryStatusLabel(
+  status: StatutLivraison
+): string {
+
+  switch (status) {
+
+    case 'CREEE':
+
+      return 'Scheduled';
+
+    case 'AFFECTEE':
+
+      return 'Transporter assigned';
+
+    case 'EN_COURS':
+
+      return 'On the way';
+
+    case 'LIVREE':
+
+      return 'Delivered';
+
+    case 'ECHOUEE':
+
+      return 'Delivery failed';
+
+    case 'ANNULEE':
+
+      return 'Cancelled';
+
+    default:
+
+      return status;
+
+  }
+
+}
+
+
+// ==================== ESTIMATED DURATION ====================
+
+formatDeliveryDuration(
+
+  totalMinutes: number | null
+
+): string {
+
+  if (totalMinutes == null) {
+
+    return 'Not available';
+
+  }
+
+  const hours = Math.floor(
+    totalMinutes / 60
+  );
+
+  const minutes =
+    totalMinutes % 60;
+
+  if (hours === 0) {
+
+    return `${minutes} min`;
+
+  }
+
+  return `${hours}h ${minutes}min`;
+
+}
 
 }

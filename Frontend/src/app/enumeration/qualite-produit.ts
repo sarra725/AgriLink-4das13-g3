@@ -1,5 +1,9 @@
 export enum QualiteProduit {
+
   PREMIUM = 'PREMIUM',
+
   STANDARD = 'STANDARD',
-  BIO = 'BIO'
+
+  SECONDE_QUALITE = 'SECONDE_QUALITE'
+
 }

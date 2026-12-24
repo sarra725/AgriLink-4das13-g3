@@ -209,6 +209,17 @@ public class FarmShopIdentityService {
 
         // ==================== SYNCHRONIZATION ====================
 
+        if (profile.id() == null) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Missing AuthService user identifier"
+            );
+
+        }
+
+        user.setAuthUserId(profile.id());
+
         user.setNom(profile.nom());
 
         user.setPrenom(profile.prenom());

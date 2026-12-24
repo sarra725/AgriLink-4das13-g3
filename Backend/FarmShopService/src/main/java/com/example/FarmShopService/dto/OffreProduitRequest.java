@@ -15,7 +15,8 @@ public class OffreProduitRequest {
 
     @NotBlank(message = "Le nom du produit est obligatoire")
     private String nomProduit;
-
+    @Positive
+    private Long lotId;
     @NotBlank(message = "La description est obligatoire")
     @Size(max = 2000)
     private String description;

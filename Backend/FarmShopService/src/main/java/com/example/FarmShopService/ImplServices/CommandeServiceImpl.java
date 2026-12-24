@@ -390,6 +390,38 @@ public class CommandeServiceImpl implements ICommandeService {
         Commande commande =
                 trouverCommandePourModification(id);
 
+
+        // ==================== PROTECT TRANSPORT STATUS ====================
+
+        String adresse = commande.getAdresseLivraison();
+
+        boolean deliveryMode = adresse != null &&
+
+                adresse.trim()
+
+                        .toUpperCase()
+
+                        .startsWith("DELIVER");
+
+        if (deliveryMode && (
+
+                nouveauStatut == StatutCommande.EN_LIVRAISON ||
+
+                        nouveauStatut == StatutCommande.LIVREE
+
+        )) {
+
+            throw new ResponseStatusException(
+
+                    HttpStatus.CONFLICT,
+
+                    "Le statut de livraison est géré automatiquement "
+                            + "par TransportService"
+
+            );
+
+        }
+
         // Seul le service de paiement peut
         // confirmer une commande
         if (nouveauStatut == StatutCommande.CONFIRMEE) {
