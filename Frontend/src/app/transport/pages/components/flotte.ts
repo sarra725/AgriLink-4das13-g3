@@ -3,10 +3,9 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { TransportService, messageErreur } from '../../../services/transport/transport.service';
-import { TransportState } from '../../../services/transport/transport-state.service';
-import { STATUTS_VEHICULE, Transporteur, VALIDATIONS, Vehicule } from '../../../models/transport/transport.models';
-
+import { TransportService, messageErreur } from '../../services/transport.service';
+import { TransportState } from '../../services/transport-state.service';
+import { STATUTS_VEHICULE, Transporteur, VALIDATIONS, Vehicule } from '../../models/transport.models';
 const TRANSPORTEUR_VIDE = {
   prenom: '', nom: '', email: '', nomEntreprise: '', telephone: '',
   idUtilisateur: null as number | null, zones: '', disponible: true,
@@ -75,7 +74,7 @@ export class FlotteComponent {
         this.vehiculesFiltres = null;
         this.state.chargerFlotte();
       },
-      error: (e: HttpErrorResponse) => this.state.erreurs.flotte = echec + ' : ' + messageErreur(e),
+      error: (e: HttpErrorResponse) => this.state.erreurs.flotte = echec + ': ' + messageErreur(e),
     });
   }
 
@@ -116,17 +115,17 @@ export class FlotteComponent {
     const appel = this.editT
       ? this.api.modifierTransporteur(this.editT, corps)
       : this.api.creerTransporteur(corps);
-    this.executer(appel, "Échec de l'enregistrement du transporteur", () => this.annulerT(f));
+    this.executer(appel, 'Unable to save the transporter', () => this.annulerT(f));
   }
 
   valider(t: Transporteur, statut: string): void {
-    this.executer(this.api.validerTransporteur(t.id, statut), 'Échec de la validation du transporteur');
+    this.executer(this.api.validerTransporteur(t.id, statut), 'Unable to approve or reject the transporter');
   }
 
   supprimerT(t: Transporteur): void {
-    if (!confirm(`Supprimer le transporteur « ${this.state.nomTransporteur(t)} » ?`)) return;
+    if (!confirm(`Delete the transporter “${this.state.nomTransporteur(t)}”?`)) return;
     this.executer(this.api.supprimerTransporteur(t.id),
-      'Suppression impossible (le transporteur a encore des véhicules ?)');
+      'Unable to delete (does the transporter still have vehicles?)');
   }
 
   // ===== Véhicules =====
@@ -150,7 +149,7 @@ export class FlotteComponent {
     let appel: Observable<unknown>;
     if (this.editV) {
       if (s.statut === 'AFFECTE' && this.editV.statut !== 'AFFECTE') {
-        this.state.erreurs.flotte = "Le statut « Affecté » est géré automatiquement lors d'une affectation";
+        this.state.erreurs.flotte = 'The “Assigned” status is set automatically by an assignment';
         return;
       }
       appel = this.api.modifierVehicule(this.editV.id, {
@@ -161,7 +160,7 @@ export class FlotteComponent {
       });
     } else {
       if (!s.transporteurId) {
-        this.state.erreurs.flotte = 'Choisissez un transporteur pour ce véhicule';
+        this.state.erreurs.flotte = 'Choose a transporter for this vehicle';
         return;
       }
       appel = this.api.creerVehicule({
@@ -170,25 +169,25 @@ export class FlotteComponent {
         capaciteKg: s.capaciteKg,
       });
     }
-    this.executer(appel, "Échec de l'enregistrement du véhicule (immatriculation déjà utilisée ?)",
+    this.executer(appel, 'Unable to save the vehicle (registration number already used?)',
       () => this.annulerV(f));
   }
 
   supprimerV(v: Vehicule): void {
-    if (!confirm(`Supprimer le véhicule « ${v.numeroImmatriculation} » ?`)) return;
+    if (!confirm(`Delete the vehicle “${v.numeroImmatriculation}”?`)) return;
     this.executer(this.api.supprimerVehicule(v.id),
-      'Suppression impossible (véhicule affecté à une livraison ?)');
+      'Unable to delete (is the vehicle assigned to a delivery?)');
   }
 
   rechercherDisponibles(): void {
     this.state.erreurs.flotte = '';
     if (!this.dispoDate) {
-      this.state.erreurs.flotte = 'Choisissez une date';
+      this.state.erreurs.flotte = 'Choose a date';
       return;
     }
     this.api.vehiculesDisponibles(this.dispoDate, this.dispoKg).subscribe({
       next: r => this.vehiculesFiltres = r ?? [],
-      error: e => this.state.erreurs.flotte = 'Recherche impossible : ' + messageErreur(e),
+      error: e => this.state.erreurs.flotte = 'Search failed: ' + messageErreur(e),
     });
   }
 }

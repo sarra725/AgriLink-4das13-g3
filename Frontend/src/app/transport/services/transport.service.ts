@@ -2,13 +2,15 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { Affectation, Evenement, Livraison, Lot, Transporteur, Vehicule } from '../../models/transport/transport.models';
+import { Affectation, Commande, Evenement, Livraison, Lot, Transporteur, Vehicule } from '../models/transport.models';
 
 // Tous les appels passent par la Gateway (8080), jamais par le port 8085
 const API = 'http://localhost:8080/transport';
 
 /** Transforme une erreur HTTP en message lisible. */
 export function messageErreur(e: HttpErrorResponse): string {
+   if (e.status === 401) return 'Sign in to do this';
+  if (e.status === 403) return 'Your role does not allow this action';
   const corps = e.error;
   let message: string = corps?.message || corps?.error || '';
   if (corps?.details?.length) message += ' (' + corps.details.join(' ; ') + ')';
@@ -28,9 +30,14 @@ function params(filtres: object): HttpParams {
 export class TransportService {
   private readonly http = inject(HttpClient);
 
-  // ===== Communication synchrone : Transport demande le lot à Exploitation =====
+  // ===== Communication synchrone 1 : Transport demande le lot à Exploitation =====
   lot(idLot: number): Observable<Lot> {
     return this.http.get<Lot>(`${API}/livraisons/lots/${idLot}`);
+  }
+
+  // ===== Communication synchrone 2 : Transport demande la commande au Marché =====
+  commande(idCommande: number): Observable<Commande> {
+    return this.http.get<Commande>(`${API}/livraisons/commandes/${idCommande}`);
   }
 
   // ===== Transporteurs =====

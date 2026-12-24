@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { TransportService, messageErreur } from '../../../services/transport/transport.service';
-import { Lot } from '../../../models/transport/transport.models';
+import { TransportService, messageErreur } from '../../services/transport.service';
+import { Lot } from '../../models/transport.models';
 
 /** Communication synchrone : Transport -> Exploitation (OpenFeign). */
 @Component({

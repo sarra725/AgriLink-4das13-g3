@@ -1,0 +1,63 @@
+<section aria-labelledby="inc-title" class="section" id="incidents">
+<div class="container">
+<div class="row g-4 align-items-end section-head">
+<div class="col-lg-7">
+<p class="eyebrow"><svg aria-hidden="true" class="ico"><use href="#i-truck"></use></svg>Delivery tracking</p>
+<h2 class="section-title" id="inc-title">Reported incidents</h2>
+</div>
+<div class="col-lg-5">
+<p class="section-lead">Every reported delay, damaged product and delivery failure, across all deliveries. Report one with the form below.</p>
+</div>
+</div>
+
+<div class="tp-alert" role="alert" [hidden]="!state.erreurs.incidents">{{ state.erreurs.incidents }}</div>
+
+<div class="info-card mb-4">
+<h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>Report an incident</h3>
+<p>An incident is reported on <strong>a specific delivery</strong> (Assigned or In progress).</p>
+<div class="row g-2 mb-3">
+<div class="col-sm-6"><label class="form-label" for="i-liv">Delivery concerned</label>
+<select id="i-liv" class="form-select" [(ngModel)]="idLivraison">
+<option value="">{{ concernees.length ? '— Choose —' : 'No Assigned or In progress delivery' }}</option>
+@for (l of concernees; track l.id) { <option [value]="l.id">{{ l.itineraire?.destination || '—' }} · {{ statuts[l.statut] }} (…{{ l.id.slice(-4) }})</option> }
+</select></div>
+<div class="col-sm-6"><label class="form-label" for="i-type">Incident type</label>
+<select id="i-type" class="form-select" [(ngModel)]="type">
+@for (t of typesPossibles; track t) { <option [value]="t">{{ types[t] }}</option> }
+</select></div>
+<div class="col-12"><label class="form-label" for="i-com">Comment (required)</label><input id="i-com" class="form-control" placeholder="What happened?" [(ngModel)]="commentaire"/></div>
+</div>
+<button type="button" class="btn btn-straw" (click)="envoyer()" [disabled]="envoi">{{ envoi ? 'Sending…' : 'Send incident' }}</button>
+@if (succes) { <div class="tp-ok mt-3" role="status">{{ succes }}</div> }
+@if (erreur) { <div class="tp-alert mt-3" role="alert">{{ erreur }}</div> }
+</div>
+
+<div class="info-card">
+<div class="row g-2 mb-3">
+<div class="col-sm-6"><select class="form-select" aria-label="Filter by incident type" [(ngModel)]="filtre">
+<option value="">All types</option>
+@for (t of typesIncident; track t) { <option [value]="t">{{ types[t] }}</option> }
+</select></div>
+<div class="col-sm-6"><button type="button" class="btn btn-outline-green w-100" (click)="state.chargerIncidents()">Refresh</button></div>
+</div>
+<div class="tp-table-wrap">
+<table class="price-table">
+<thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Delivery</th><th scope="col">Comment</th><th scope="col">Delivery status</th><th scope="col"></th></tr></thead>
+<tbody>
+@for (x of incidentsAffiches; track $index) {
+<tr>
+<th scope="row">{{ x.e.dateHeureEvenement.replace('T', ' ').substring(0, 16) }}</th>
+<td>{{ types[x.e.type] }}</td>
+<td>{{ x.l.itineraire?.destination || '—' }}<br/><small>…{{ x.l.id.slice(-6) }}</small></td>
+<td>{{ x.e.commentaire || '—' }}</td>
+<td><span class="tp-badge tp-{{ x.l.statut }}">{{ statuts[x.l.statut] }}</span></td>
+<td class="tp-actions"><button type="button" class="btn btn-outline-green btn-sm" (click)="state.ouvrirSuivi$.next(x.l.id)">Track</button></td>
+</tr>
+} @empty { <tr><td colspan="6" class="tp-empty">No incidents recorded.</td></tr> }
+</tbody>
+</table>
+</div>
+<p class="small mt-3 mb-0">{{ state.incidents.length }} incident(s) in total.</p>
+</div>
+</div>
+</section>

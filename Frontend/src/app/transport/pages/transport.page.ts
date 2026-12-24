@@ -3,8 +3,10 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { TransportState } from '../../services/transport/transport-state.service';
+import { SessionService } from '../../services/session.service';
+import { TransportState } from '../services/transport-state.service';
 import { AffectationsComponent } from './components/affectations';
+import { CommunicationCommandeComponent } from './components/communication-commande';
 import { CommunicationLotComponent } from './components/communication-lot';
 import { FlotteComponent } from './components/flotte';
 import { IncidentsComponent } from './components/incidents';
@@ -14,7 +16,7 @@ import { LivraisonsComponent } from './components/livraisons';
   selector: 'app-transport-page',
   standalone: true,
   imports: [
-    CommunicationLotComponent, FlotteComponent, LivraisonsComponent,
+    CommunicationLotComponent, CommunicationCommandeComponent, FlotteComponent, LivraisonsComponent,
     AffectationsComponent, IncidentsComponent,
   ],
   providers: [TransportState],
@@ -25,6 +27,7 @@ import { LivraisonsComponent } from './components/livraisons';
 export class TransportPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly state = inject(TransportState);
   private readonly router = inject(Router);
+  readonly session = inject(SessionService);
   private script?: HTMLScriptElement;
 
   ngOnInit(): void {

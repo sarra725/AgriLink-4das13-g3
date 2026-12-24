@@ -5,7 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TransportService, messageErreur } from './transport.service';
 import {
   Affectation, Evenement, Livraison, Transporteur, TYPES_INCIDENT, Vehicule,
-} from '../../models/transport/transport.models';
+} from '../models/transport.models';
 
 /** Données partagées entre les sections de la page Transport. */
 @Injectable()
@@ -27,7 +27,7 @@ export class TransportState {
   readonly ouvrirSuivi$ = new Subject<string>();
 
   nomTransporteur(t: Transporteur): string {
-    return t.nomEntreprise?.trim() || 'Transporteur #' + (t.idUtilisateur ?? '?');
+    return t.nomEntreprise?.trim() || 'Transporter #' + (t.idUtilisateur ?? '?');
   }
 
   vehicule(id: string): Vehicule | undefined {
@@ -37,11 +37,11 @@ export class TransportState {
   chargerFlotte(): void {
     this.api.transporteurs().subscribe({
       next: d => this.transporteurs = d ?? [],
-      error: e => this.erreurs.flotte = 'Impossible de charger les transporteurs : ' + messageErreur(e),
+      error: e => this.erreurs.flotte = 'Unable to load transporters: ' + messageErreur(e),
     });
     this.api.vehicules().subscribe({
       next: d => this.vehicules = d ?? [],
-      error: e => this.erreurs.flotte = 'Impossible de charger les véhicules : ' + messageErreur(e),
+      error: e => this.erreurs.flotte = 'Unable to load vehicles: ' + messageErreur(e),
     });
   }
 
@@ -49,14 +49,14 @@ export class TransportState {
     this.api.livraisons(this.filtresLivraisons).subscribe({
       next: d => this.livraisons = d ?? [],
       error: (e: HttpErrorResponse) =>
-        this.erreurs.livraisons = 'Impossible de charger les livraisons : ' + messageErreur(e),
+        this.erreurs.livraisons = 'Unable to load deliveries: ' + messageErreur(e),
     });
   }
 
   chargerAffectations(): void {
     this.api.affectations(this.filtresAffectations).subscribe({
       next: d => this.affectations = d ?? [],
-      error: e => this.erreurs.affectations = 'Impossible de charger les affectations : ' + messageErreur(e),
+      error: e => this.erreurs.affectations = 'Unable to load assignments: ' + messageErreur(e),
     });
   }
 
@@ -75,7 +75,7 @@ export class TransportState {
     ).subscribe({
       next: groupes => this.incidents = groupes.flat()
         .sort((a, b) => String(b.e.dateHeureEvenement).localeCompare(String(a.e.dateHeureEvenement))),
-      error: e => this.erreurs.incidents = 'Impossible de charger les incidents : ' + messageErreur(e),
+      error: e => this.erreurs.incidents = 'Unable to load incidents: ' + messageErreur(e),
     });
   }
 

@@ -3,11 +3,11 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 
-import { TransportService, messageErreur } from '../../../services/transport/transport.service';
-import { TransportState } from '../../../services/transport/transport-state.service';
+import { TransportService, messageErreur } from '../../services/transport.service';
+import { TransportState } from '../../services/transport-state.service';
 import {
   Affectation, Evenement, Livraison, STATUTS_LIVRAISON, TYPES_EVENEMENT,
-} from '../../../models/transport/transport.models';
+} from '../../models/transport.models';
 
 const FORM_VIDE = {
   idCommande: null as number | null, idLot: null as number | null,
@@ -92,7 +92,7 @@ export class LivraisonsComponent implements OnDestroy {
           setTimeout(() => this.detail?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
         }
       },
-      error: e => this.erreur = 'Impossible de charger le suivi : ' + messageErreur(e),
+      error: e => this.erreur = 'Unable to load tracking: ' + messageErreur(e),
     });
   }
 
@@ -105,59 +105,59 @@ export class LivraisonsComponent implements OnDestroy {
         this.state.toutRecharger();
         if (this.courante) this.ouvrir(this.courante.l.id, false);
       },
-      error: (e: HttpErrorResponse) => this.erreur = echec + ' : ' + messageErreur(e),
+      error: (e: HttpErrorResponse) => this.erreur = echec + ': ' + messageErreur(e),
     });
   }
 
   affecterAuto(): void {
     this.executer(this.api.affecterAutomatiquement(this.courante!.l.id),
-      'Véhicule affecté automatiquement.', 'Affectation impossible');
+      'Vehicle assigned automatically.', 'Assignment failed');
   }
   demarrer(): void {
-    this.executer(this.api.changerStatut(this.courante!.l.id, 'EN_COURS', 'Départ du transport'),
-      'Transport démarré.', 'Démarrage impossible');
+    this.executer(this.api.changerStatut(this.courante!.l.id, 'EN_COURS', 'Transport departure'),
+      'Transport started.', 'Unable to start');
   }
   annuler(): void {
-    const motif = prompt("Motif de l'annulation (facultatif) :", '');
+    const motif = prompt('Reason for cancellation (optional):', '');
     if (motif === null) return;
     this.executer(this.api.changerStatut(this.courante!.l.id, 'ANNULEE', motif || null),
-      'Livraison annulée.', 'Annulation impossible');
+      'Delivery cancelled.', 'Unable to cancel');
   }
   supprimer(): void {
-    if (!confirm('Supprimer définitivement cette livraison ?')) return;
+    if (!confirm('Permanently delete this delivery?')) return;
     const id = this.courante!.l.id;
     this.effacer();
     this.api.supprimerLivraison(id).subscribe({
       next: () => {
         this.courante = null;
-        this.succes = 'Livraison supprimée.';
+        this.succes = 'Delivery deleted.';
         this.state.toutRecharger();
       },
-      error: e => this.erreur = 'Suppression impossible : ' + messageErreur(e),
+      error: e => this.erreur = 'Unable to delete: ' + messageErreur(e),
     });
   }
   retirer(): void {
     const a = this.courante!.affectation;
-    if (!a) { this.erreur = 'Aucune affectation active'; return; }
+    if (!a) { this.erreur = 'No active assignment'; return; }
     this.executer(this.api.retirerAffectation(a.id),
-      'Affectation retirée : la livraison redevient « Créée ».', 'Retrait impossible');
+      'Assignment removed: the delivery is “Created” again.', 'Unable to remove');
   }
   reinitialiser(): void {
     this.executer(this.api.reinitialiserTentatives(this.courante!.l.id),
-      'Compteur de tentatives remis à zéro.', 'Opération impossible');
+      'Attempt counter reset.', 'Operation failed');
   }
   voirCode(): void {
     this.effacer();
     this.api.code(this.courante!.l.id).subscribe({
       next: r => this.code = r.codeConfirmation ?? r.code ?? '',
-      error: e => this.erreur = 'Lecture du code impossible : ' + messageErreur(e),
+      error: e => this.erreur = 'Unable to read the code: ' + messageErreur(e),
     });
   }
   confirmerReception(): void {
     const code = this.codeSaisi.trim();
-    if (!/^[0-9]{6}$/.test(code)) { this.erreur = 'Le code comporte 6 chiffres'; return; }
+    if (!/^[0-9]{6}$/.test(code)) { this.erreur = 'The code has 6 digits'; return; }
     this.executer(this.api.confirmer(this.courante!.l.id, code),
-      'Réception confirmée : livraison terminée.', 'Code refusé', () => this.codeSaisi = '');
+      'Receipt confirmed: delivery completed.', 'Code rejected', () => this.codeSaisi = '');
   }
 
   commencerModification(): void {
@@ -189,11 +189,11 @@ export class LivraisonsComponent implements OnDestroy {
     appel.subscribe({
       next: l => {
         this.annulerModification(f);
-        this.succes = modification ? 'Livraison modifiée.' : 'Livraison créée.';
+        this.succes = modification ? 'Delivery updated.' : 'Delivery created.';
         this.state.toutRecharger();
         this.ouvrir(l.id);
       },
-      error: e => this.erreur = 'Enregistrement impossible : ' + messageErreur(e),
+      error: e => this.erreur = 'Unable to save: ' + messageErreur(e),
     });
   }
 }

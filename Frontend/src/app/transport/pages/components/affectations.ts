@@ -3,9 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { TransportService, messageErreur } from '../../../services/transport/transport.service';
-import { TransportState } from '../../../services/transport/transport-state.service';
-import { Livraison, STATUTS_VEHICULE, Vehicule } from '../../../models/transport/transport.models';
+import { TransportService, messageErreur } from '../../services/transport.service';
+import { TransportState } from '../../services/transport-state.service';
+import { Livraison, STATUTS_VEHICULE, Vehicule } from '../../models/transport.models';
 
 /** Liste des affectations et affectation manuelle. */
 @Component({
@@ -40,19 +40,19 @@ export class AffectationsComponent {
         this.idLivraison = '';
         this.state.toutRecharger();
       },
-      error: (e: HttpErrorResponse) => this.erreur = echec + ' : ' + messageErreur(e),
+      error: (e: HttpErrorResponse) => this.erreur = echec + ': ' + messageErreur(e),
     });
   }
 
   affecter(): void {
-    if (!this.idLivraison) { this.erreur = 'Choisissez une livraison « Créée »'; return; }
-    if (!this.idVehicule) { this.erreur = 'Choisissez un véhicule'; return; }
+    if (!this.idLivraison) { this.erreur = 'Choose a “Created” delivery'; return; }
+    if (!this.idVehicule) { this.erreur = 'Choose a vehicle'; return; }
     this.executer(this.api.affecterManuellement(this.idLivraison, this.idVehicule),
-      'Affectation manuelle créée.', 'Affectation impossible');
+      'Manual assignment created.', 'Assignment failed');
   }
 
   retirer(id: string): void {
-    if (!confirm('Retirer cette affectation ? La livraison redeviendra « Créée ».')) return;
-    this.executer(this.api.retirerAffectation(id), 'Affectation retirée.', 'Retrait impossible');
+    if (!confirm('Remove this assignment? The delivery will be “Created” again.')) return;
+    this.executer(this.api.retirerAffectation(id), 'Assignment removed.', 'Unable to remove');
   }
 }

@@ -22,7 +22,7 @@ import {
   SessionUser,
   UserRequest
 } from '../models/user';
-
+import { profilTransporteur } from '../transport/services/profil-transporteur';
 interface TokenResponse {
   access_token: string;
   refresh_token: string;
@@ -272,7 +272,12 @@ export class SessionService {
     const version = this.sessionVersion;
 
     const token = await this.getValidToken();
-
+    // Transporteur : le Marché le refuse, son profil vient du token
+    const transporteur = profilTransporteur(token);
+    if (transporteur) {
+      this.currentUser.set(transporteur);
+      return;
+    }
     const profile = await firstValueFrom(
 
       this.http.get<SessionUser>(

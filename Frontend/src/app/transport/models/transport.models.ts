@@ -64,35 +64,44 @@ export interface Affectation {
 }
 
 export const STATUTS_VEHICULE: Record<string, string> = {
-  DISPONIBLE: 'Disponible',
-  AFFECTE: 'Affecté',
-  EN_MAINTENANCE: 'En maintenance',
+  DISPONIBLE: 'Available',
+  AFFECTE: 'Assigned',
+  EN_MAINTENANCE: 'Under maintenance',
 };
 
 export const VALIDATIONS: Record<string, string> = {
-  EN_ATTENTE: 'En attente',
-  VALIDE: 'Validé',
-  REFUSE: 'Refusé',
+  EN_ATTENTE: 'Pending',
+  VALIDE: 'Approved',
+  REFUSE: 'Rejected',
 };
 
 export const STATUTS_LIVRAISON: Record<string, string> = {
-  CREEE: 'Créée',
-  AFFECTEE: 'Affectée',
-  EN_COURS: 'En cours',
-  LIVREE: 'Livrée',
-  ECHOUEE: 'Échouée',
-  ANNULEE: 'Annulée',
+  CREEE: 'Created',
+  AFFECTEE: 'Assigned',
+  EN_COURS: 'In progress',
+  LIVREE: 'Delivered',
+  ECHOUEE: 'Failed',
+  ANNULEE: 'Cancelled',
 };
 
 export const TYPES_EVENEMENT: Record<string, string> = {
-  CREATION: 'Création',
-  AFFECTATION: 'Affectation',
-  LIBERATION: 'Libération du véhicule',
-  CHANGEMENT_STATUT: 'Changement de statut',
-  CONFIRMATION: 'Réception confirmée',
-  RETARD: 'Retard',
-  PRODUIT_ENDOMMAGE: 'Produit endommagé',
-  ECHEC_LIVRAISON: 'Échec de livraison',
+  CREATION: 'Creation',
+  AFFECTATION: 'Assignment',
+  LIBERATION: 'Vehicle released',
+  CHANGEMENT_STATUT: 'Status change',
+  CONFIRMATION: 'Receipt confirmed',
+  RETARD: 'Delay',
+  PRODUIT_ENDOMMAGE: 'Damaged product',
+  ECHEC_LIVRAISON: 'Delivery failure',
 };
+export interface Commande {
+  idCommande: number;
+  statut: string;
+  idClient: number;
+  idVendeur: number;
+  idLot: number;
+  quantiteKg: number;
+  adresseLivraison: string;
+}
 
 export const TYPES_INCIDENT = ['RETARD', 'PRODUIT_ENDOMMAGE', 'ECHEC_LIVRAISON'];
