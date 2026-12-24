@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, clientGuard, farmerGuard } from './guards/auth.guard';
+import { exploitationGuard } from './exploitation/shared/exploitation.guard';
 
 export const routes: Routes = [
     { path: '', loadComponent: () => import('./pages/index.page').then(m => m.IndexPageComponent) },
@@ -28,7 +29,6 @@ export const routes: Routes = [
     { path: 'sante', loadChildren: () => import('./pages/sante/sante.routes').then(m => m.santeRoutes) },
 
     // Gestion des exploitations
-    { path: 'exploitation', loadChildren: () => import('./exploitation/exploitation.routes').then(m => m.EXPLOITATION_ROUTES) },
-
+    { path: 'exploitation', canActivate: [exploitationGuard], loadChildren: () => import('./exploitation/exploitation.routes').then(m => m.EXPLOITATION_ROUTES) },
     { path: '**', redirectTo: '' },
 ];

@@ -337,7 +337,9 @@ async login(): Promise<void> {
 
     );
 
-    await this.router.navigate(['/shop']);
+      // Retour à la page demandée avant la connexion (ex. /exploitation), sinon la boutique
+      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+      await this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/shop');
 
   } catch (error) {
 

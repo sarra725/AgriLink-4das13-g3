@@ -51,7 +51,9 @@ export const authInterceptor: HttpInterceptorFn = (
 
       url.pathname.startsWith('/marche/api/') ||
 
-      url.pathname.startsWith('/auth/api/')
+      url.pathname.startsWith('/auth/api/') ||
+
+      url.pathname.startsWith('/exploitation/api/')
 
     );
 
