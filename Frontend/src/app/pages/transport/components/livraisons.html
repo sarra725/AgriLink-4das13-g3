@@ -1,0 +1,166 @@
+<section aria-labelledby="livr-title" class="section bg-paper" id="livraisons">
+<div class="container">
+<div class="row g-4 align-items-end section-head">
+<div class="col-lg-7">
+<p class="eyebrow"><svg aria-hidden="true" class="ico"><use href="#i-truck"></use></svg>Suivi des livraisons</p>
+<h2 class="section-title" id="livr-title">Livraisons, affectation et suivi</h2>
+</div>
+<div class="col-lg-5">
+<p class="section-lead">Une livraison est créée à la confirmation d'une commande, reçoit un véhicule (automatiquement ou à la main), puis se termine par la saisie du code remis à l'acheteur.</p>
+</div>
+</div>
+
+<div class="tp-ok" role="status" [hidden]="!succes">{{ succes }}</div>
+<div class="tp-alert" role="alert" [hidden]="!erreur && !state.erreurs.livraisons">{{ erreur || state.erreurs.livraisons }}</div>
+
+<div class="row g-3 mb-4">
+<div class="col-6 col-lg-3"><div class="info-card tp-kpi"><strong>{{ nombre('CREEE') }}</strong>Créées</div></div>
+<div class="col-6 col-lg-3"><div class="info-card tp-kpi"><strong>{{ nombre('AFFECTEE') }}</strong>Affectées</div></div>
+<div class="col-6 col-lg-3"><div class="info-card tp-kpi"><strong>{{ nombre('EN_COURS') }}</strong>En cours</div></div>
+<div class="col-6 col-lg-3"><div class="info-card tp-kpi"><strong>{{ nombre('LIVREE') }}</strong>Livrées</div></div>
+</div>
+
+<div class="row g-4">
+<div class="col-lg-7">
+<div class="info-card">
+<h3><svg aria-hidden="true" class="ico"><use href="#i-truck"></use></svg>Liste des livraisons</h3>
+<div class="row g-2 mb-3">
+<div class="col-sm-4"><select class="form-select" aria-label="Filtrer par statut" [(ngModel)]="state.filtresLivraisons.statut" (change)="state.chargerLivraisons()">
+<option value="">Tous les statuts</option>
+@for (s of clesStatut; track s) { <option [value]="s">{{ statuts[s] }}</option> }
+</select></div>
+<div class="col-sm-4"><input type="date" class="form-control" aria-label="Filtrer par date prévue" [(ngModel)]="state.filtresLivraisons.date" (change)="state.chargerLivraisons()"/></div>
+<div class="col-sm-4"><input type="number" min="1" class="form-control" placeholder="ID client" aria-label="Filtrer par client" [(ngModel)]="state.filtresLivraisons.idClient" (change)="state.chargerLivraisons()"/></div>
+<div class="col-sm-6"><input type="number" min="1" class="form-control" placeholder="ID vendeur (agriculteur)" aria-label="Filtrer par vendeur" [(ngModel)]="state.filtresLivraisons.idVendeur" (change)="state.chargerLivraisons()"/></div>
+<div class="col-sm-6"><select class="form-select" aria-label="Filtrer par transporteur" [(ngModel)]="state.filtresLivraisons.idTransporteur" (change)="state.chargerLivraisons()">
+<option value="">Tous les transporteurs</option>
+@for (t of state.transporteurs; track t.id) { <option [value]="t.id">{{ state.nomTransporteur(t) }}</option> }
+</select></div>
+</div>
+<div class="d-flex gap-2 mb-3">
+<input class="form-control" placeholder="Ouvrir le suivi d'une livraison par son identifiant" aria-label="Identifiant de la livraison" [(ngModel)]="idRecherche" (keydown.enter)="ouvrir(idRecherche)"/>
+<button type="button" class="btn btn-outline-green" (click)="ouvrir(idRecherche)">Ouvrir</button>
+</div>
+<div class="tp-table-wrap">
+<table class="price-table">
+<thead><tr><th scope="col">Trajet</th><th scope="col">Date</th><th scope="col">Qté</th><th scope="col">Statut</th><th scope="col"></th></tr></thead>
+<tbody>
+@for (l of state.livraisons; track l.id) {
+<tr>
+<th scope="row">{{ l.itineraire?.origine || '—' }} → {{ l.itineraire?.destination || '—' }}</th>
+<td>{{ l.datePrevue }}</td>
+<td>{{ l.quantiteKg }} kg</td>
+<td><span class="tp-badge tp-{{ l.statut }}">{{ statuts[l.statut] }}</span></td>
+<td class="tp-actions"><button type="button" class="btn btn-outline-green btn-sm" (click)="ouvrir(l.id)">Suivi</button></td>
+</tr>
+} @empty {
+<tr><td colspan="5" class="tp-empty">Aucune livraison.</td></tr>
+}
+</tbody>
+</table>
+</div>
+</div>
+
+<div #detail>
+@if (courante; as c) {
+<div class="info-card mt-4">
+<h3><svg aria-hidden="true" class="ico"><use href="#i-check"></use></svg><span>Suivi : {{ c.l.itineraire?.origine || '—' }} → {{ c.l.itineraire?.destination || '—' }}</span></h3>
+<div class="tp-grid2 mb-3">
+<div><small>Statut</small><br/><span class="tp-badge tp-{{ c.l.statut }}">{{ statuts[c.l.statut] }}</span></div>
+<div><small>Date prévue</small><br/>{{ c.l.datePrevue }}</div>
+<div><small>Véhicule</small><br/>
+@if (c.affectation; as a) {
+{{ state.vehicule(a.idVehicule)?.numeroImmatriculation || 'Véhicule ' + a.idVehicule }} <small>({{ a.modeAffectation }})</small>
+} @else { Non affecté }
+</div>
+<div><small>Quantité</small><br/>{{ c.l.quantiteKg }} kg</div>
+<div><small>Distance / durée</small><br/>
+@if (c.l.itineraire?.distanceKm != null) { {{ c.l.itineraire!.distanceKm }} km · {{ duree(c.l.itineraire!.dureeEstimeeMinutes) }} } @else { — }
+</div>
+<div><small>Coût estimé</small><br/>{{ c.l.coutEstime != null ? c.l.coutEstime + ' DT' : '—' }}</div>
+<div><small>Commande / lot</small><br/>#{{ c.l.idCommande }} / #{{ c.l.idLot }}</div>
+<div><small>Client / vendeur</small><br/>#{{ c.l.idClient }} / {{ c.l.idVendeur != null ? '#' + c.l.idVendeur : '—' }}</div>
+</div>
+@if (code) { <div class="tp-ok mb-3">Code de confirmation à remettre à l'acheteur : <strong>{{ code }}</strong></div> }
+
+<div class="d-flex gap-2 flex-wrap mb-3 tp-wrap">
+@if (c.l.statut === 'CREEE') {
+<button type="button" class="btn btn-straw btn-sm" (click)="affecterAuto()">Affecter automatiquement</button>
+<button type="button" class="btn btn-outline-green btn-sm" (click)="commencerModification()">Modifier</button>
+}
+@if (c.l.statut === 'AFFECTEE') {
+<button type="button" class="btn btn-straw btn-sm" (click)="demarrer()">Démarrer le transport</button>
+<button type="button" class="btn btn-outline-green btn-sm" (click)="retirer()">Retirer l'affectation</button>
+}
+@if (c.l.statut === 'CREEE' || c.l.statut === 'AFFECTEE') { <button type="button" class="btn btn-outline-green btn-sm" (click)="annuler()">Annuler la livraison</button> }
+@if (c.l.statut === 'CREEE' || c.l.statut === 'ANNULEE') { <button type="button" class="btn btn-outline-green btn-sm" (click)="supprimer()">Supprimer</button> }
+@if (c.l.statut === 'EN_COURS') { <button type="button" class="btn btn-outline-green btn-sm" (click)="reinitialiser()">Réinitialiser les essais de code</button> }
+@if (c.l.statut === 'CREEE' || c.l.statut === 'AFFECTEE' || c.l.statut === 'EN_COURS') { <button type="button" class="btn btn-outline-green btn-sm" (click)="voirCode()">Voir le code (client)</button> }
+</div>
+@if (c.l.statut === 'CREEE') { <p class="mb-3">Cliquez sur « Affecter automatiquement » : le système choisit le véhicule disponible qui convient. Pour choisir vous-même le véhicule, utilisez « Créer une affectation » dans la section Liste des affectations.</p> }
+@if (c.l.statut === 'AFFECTEE') { <p class="mb-3">Cette livraison a déjà un véhicule. Pour la réaffecter, cliquez d'abord sur « Retirer l'affectation ».</p> }
+
+@if (c.l.statut === 'EN_COURS') {
+<div class="mt-3">
+<label class="form-label" for="l-code">Code de confirmation (donné par l'acheteur)</label>
+<div class="d-flex gap-2">
+<input id="l-code" class="form-control" inputmode="numeric" maxlength="6" placeholder="6 chiffres" [(ngModel)]="codeSaisi"/>
+<button type="button" class="btn btn-straw" (click)="confirmerReception()">Confirmer la réception</button>
+</div>
+</div>
+}
+<p class="mt-3 mb-0"><small>Un incident à signaler ? Utilisez la section <a href="#incidents">Incidents déclarés</a>.</small></p>
+<div class="mt-3">
+<h4 class="h6">Historique</h4>
+<ul class="tp-timeline">
+@for (e of c.evenements; track $index) {
+<li><strong>{{ types[e.type] || e.type }}</strong> @if (e.commentaire) { — {{ e.commentaire }} }
+<small>{{ dateHeure(e.dateHeureEvenement) }} {{ e.nouveauStatut ? '· ' + statuts[e.nouveauStatut] : '' }}</small></li>
+} @empty { <li>Aucun événement enregistré</li> }
+</ul>
+</div>
+</div>
+}
+</div>
+</div>
+
+<div class="col-lg-5">
+<div class="info-card" #formulaire>
+<h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg><span>{{ editId ? 'Modifier la livraison' : 'Nouvelle livraison' }}</span></h3>
+<form #fl="ngForm" (ngSubmit)="enregistrer(fl)">
+<div class="tp-grid2">
+<div><label class="form-label" for="l-cmd">N° commande</label><input id="l-cmd" name="idCommande" type="number" min="1" class="form-control mb-3" [(ngModel)]="form.idCommande" required [disabled]="!!editId"/></div>
+<div><label class="form-label" for="l-lot">N° lot</label><input id="l-lot" name="idLot" type="number" min="1" class="form-control mb-3" [(ngModel)]="form.idLot" required [disabled]="!!editId"/></div>
+<div><label class="form-label" for="l-cli">ID client</label><input id="l-cli" name="idClient" type="number" min="1" class="form-control mb-3" [(ngModel)]="form.idClient" required [disabled]="!!editId"/></div>
+<div><label class="form-label" for="l-ven">ID vendeur</label><input id="l-ven" name="idVendeur" type="number" min="1" class="form-control mb-3" [(ngModel)]="form.idVendeur" [disabled]="!!editId"/></div>
+</div>
+<label class="form-label" for="l-des">Destination</label>
+<input id="l-des" name="destination" class="form-control mb-3" placeholder="Entrepôt central, Tunis" [(ngModel)]="form.destination" required/>
+<div class="tp-grid2">
+<div><label class="form-label" for="l-qte">Quantité (kg)</label><input id="l-qte" name="quantiteKg" type="number" min="1" class="form-control mb-3" [(ngModel)]="form.quantiteKg" step="any" required/></div>
+<div><label class="form-label" for="l-dist">Distance (km) <small>facultatif</small></label><input id="l-dist" name="distanceKm" type="number" min="1" class="form-control mb-3" [(ngModel)]="form.distanceKm" step="any"/></div>
+</div>
+<label class="form-label" for="l-date">Date prévue</label>
+<input id="l-date" name="datePrevue" type="date" class="form-control mb-3" [(ngModel)]="form.datePrevue" required/>
+<div class="d-flex gap-2">
+<button class="btn btn-straw" type="submit" [disabled]="fl.invalid">{{ editId ? 'Enregistrer' : 'Créer la livraison' }}</button>
+@if (editId) { <button class="btn btn-outline-green" type="button" (click)="annulerModification(fl)">Annuler</button> }
+</div>
+</form>
+<p class="small mt-3">L'origine est celle de l'entrepôt du lot. Sans distance, elle est estimée à partir des villes citées dans l'adresse.</p>
+</div>
+
+<div class="info-card mt-4">
+<h3><svg aria-hidden="true" class="ico"><use href="#i-check"></use></svg>Actions selon le statut</h3>
+<ul class="small mb-0">
+<li><strong>Créée</strong> : affecter (automatique ou manuel), modifier, annuler, supprimer.</li>
+<li><strong>Affectée</strong> : démarrer le transport, retirer l'affectation, annuler, signaler un incident.</li>
+<li><strong>En cours</strong> : confirmer la réception avec le code, signaler un incident, réinitialiser les essais.</li>
+<li><strong>Livrée, Échouée, Annulée</strong> : consultation du suivi (Annulée peut être supprimée).</li>
+</ul>
+<p class="small mt-2 mb-0">Cliquez sur « Suivi » dans la liste (ou saisissez l'identifiant) pour afficher ces actions.</p>
+</div>
+</div>
+</div>
+</div>
+</section>

@@ -10,6 +10,7 @@ public class MockLotGateway implements LotGateway {
 
     @Override
     public LotDto trouverLot(Long idLot) {
-        return new LotDto(idLot, "Entrepôt AgriLink, Béja");
+        return new LotDto(idLot, "LOT-TEST", "TOMATE", 1000.0,
+                "Entrepôt AgriLink, Béja");
     }
 }

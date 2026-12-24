@@ -1,5 +1,7 @@
 package com.agrilink.transport_service.controller;
 
+import com.agrilink.transport_service.client.LotDto;
+import com.agrilink.transport_service.client.LotGateway;
 import com.agrilink.transport_service.dto.*;
 import com.agrilink.transport_service.model.Itineraire;
 import com.agrilink.transport_service.model.Livraison;
@@ -23,8 +25,17 @@ public class LivraisonController {
 
     private final LivraisonService service;
 
-    public LivraisonController(LivraisonService service) {
+    private final LotGateway lots;
+
+    public LivraisonController(LivraisonService service, LotGateway lots) {
         this.service = service;
+        this.lots = lots;
+    }
+
+    // Communication synchrone : consulter un lot chez Exploitation
+    @GetMapping("/lots/{idLot}")
+    public LotDto lot(@PathVariable("idLot") Long idLot) {
+        return lots.trouverLot(idLot);
     }
 
     @PostMapping

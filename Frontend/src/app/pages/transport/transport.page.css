@@ -1,0 +1,47 @@
+app-communication-lot, app-flotte, app-livraisons, app-affectations, app-incidents { display: block; }
+
+  [hidden]{display:none!important}
+  .tp-tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+  .tp-tab{border:1.5px solid var(--green-800);background:transparent;color:var(--green-800);
+    padding:.5rem 1.1rem;border-radius:999px;font-weight:600;cursor:pointer}
+  .tp-tab.is-active{background:var(--green-800);color:#fff}
+  .tp-kpi{text-align:center;padding:1rem}
+  .tp-kpi strong{display:block;font-size:1.8rem;color:var(--green-800)}
+  .tp-alert{padding:.75rem 1rem;border-radius:10px;margin-bottom:1rem;background:#f6cfc7;color:#8a2b1a}
+  .tp-actions{display:flex;gap:.4rem;justify-content:flex-end;white-space:nowrap}
+  .tp-empty{text-align:center;padding:1.5rem;opacity:.7}
+  .tp-badge{padding:.2rem .65rem;border-radius:999px;font-size:.8rem;font-weight:600}
+  .tp-DISPONIBLE{background:#d9e8c4;color:#2f5d1f}
+  .tp-AFFECTE{background:#fbe7b0;color:#7a5a05}
+  .tp-EN_MAINTENANCE{background:#f6cfc7;color:#8a2b1a}
+  .tp-table-wrap{overflow-x:auto}
+  /* évite que les sections dynamiques se chevauchent */
+  #gestion,#livraisons,#affectations{content-visibility:visible!important;contain:none!important;contain-intrinsic-size:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;position:relative!important;transform:none!important}
+  #gestion *,#livraisons *,#affectations *{position:static!important;top:auto!important;float:none!important;transform:none!important;align-self:auto!important}
+  #gestion .tp-actions,#livraisons .tp-actions{position:static!important}
+  /* les cartes gardent la hauteur de leur contenu (sinon la 1re carte d'une colonne s'étire et la suivante déborde) */
+  #gestion .info-card,#livraisons .info-card,#affectations .info-card{height:auto!important;min-height:0!important;max-height:none!important;flex:none!important}
+  #gestion [class*="col-"],#livraisons [class*="col-"],#affectations [class*="col-"]{height:auto!important}
+  #gestion .row,#livraisons .row,#affectations .row{align-items:flex-start}
+
+.tp-EN_ATTENTE{background:#fbe7b0;color:#7a5a05}
+.tp-VALIDE{background:#d9e8c4;color:#2f5d1f}
+.tp-REFUSE{background:#f6cfc7;color:#8a2b1a}
+.tp-OFF{background:#e5e5e5;color:#555}
+.tp-CREEE{background:#e6e1d3;color:#5b5440}
+.tp-AFFECTEE{background:#fbe7b0;color:#7a5a05}
+.tp-EN_COURS{background:#cfe0f3;color:#1d4a7a}
+.tp-LIVREE{background:#d9e8c4;color:#2f5d1f}
+.tp-ECHOUEE,.tp-ANNULEE{background:#f6cfc7;color:#8a2b1a}
+.tp-timeline{list-style:none!important;margin:0!important;padding:0!important}
+.tp-timeline li{display:block!important;position:static!important;float:none!important;margin:0 0 .5rem 0!important;padding:.25rem 0 .25rem .9rem!important;border-left:4px solid var(--green-800)}
+.tp-timeline li::before,.tp-timeline li::after{content:none!important}
+.tp-timeline small{display:block;opacity:.7}
+.tp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1rem}
+.tp-ok{padding:.75rem 1rem;border-radius:10px;margin-bottom:1rem;background:#d9e8c4;color:#2f5d1f}
+.tp-wrap{flex-wrap:wrap;white-space:normal}
+#gestion,#livraisons,#affectations,#incidents{content-visibility:visible!important;contain:none!important;contain-intrinsic-size:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;position:relative!important;transform:none!important}
+#gestion *,#livraisons *,#affectations *,#incidents *{position:static!important;top:auto!important;float:none!important;transform:none!important;align-self:auto!important}
+#gestion .info-card,#livraisons .info-card,#affectations .info-card,#incidents .info-card{height:auto!important;min-height:0!important;max-height:none!important;flex:none!important}
+#gestion [class*="col-"],#livraisons [class*="col-"],#affectations [class*="col-"],#incidents [class*="col-"]{height:auto!important}
+#gestion .row,#livraisons .row,#affectations .row,#incidents .row{align-items:flex-start}
