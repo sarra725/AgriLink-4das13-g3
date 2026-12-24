@@ -47,8 +47,7 @@ export interface FavorisResponse {
 @Injectable({ providedIn: 'root' })
 export class CommunityService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:8080/posts';
-
+  private readonly baseUrl = 'http://localhost:8080/publication/posts';  // modif par malek
   private getHeaders(): HttpHeaders {
     const userId = localStorage.getItem('userId') || '1';
     const userRoles = localStorage.getItem('userRoles') || 'AGRICULTEUR';
