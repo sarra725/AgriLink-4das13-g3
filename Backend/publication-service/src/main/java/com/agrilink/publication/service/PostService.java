@@ -89,6 +89,15 @@ public class PostService {
         log.info("Deleted post id={} by userId={}", id, userId);
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<CommentaireResponse> getCommentaires(Long postId) {
+        findPostOrThrow(postId);
+        return commentaireRepository.findByPostIdOrderByDateCommentaireDesc(postId)
+                .stream()
+                .map(mapper::toCommentaireResponse)
+                .toList();
+    }
+
     @Transactional
     public CommentaireResponse addCommentaire(Long postId, CommentaireRequest request, Long userId) {
         Post post = findPostOrThrow(postId);

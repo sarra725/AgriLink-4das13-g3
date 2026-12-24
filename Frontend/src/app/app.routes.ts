@@ -28,7 +28,12 @@ export const routes: Routes = [
     // Santé des cultures
     { path: 'sante', loadChildren: () => import('./pages/sante/sante.routes').then(m => m.santeRoutes) },
 
+    // Community (Publications / Blog)
+    { path: 'community', loadComponent: () => import('./pages/community/community.page').then(m => m.CommunityPageComponent) },
+
     // Gestion des exploitations
-    { path: 'exploitation', canActivate: [exploitationGuard], loadChildren: () => import('./exploitation/exploitation.routes').then(m => m.EXPLOITATION_ROUTES) },
+    { path: 'exploitation', canActivate: [exploitationGuard],
+        loadChildren: () => import('./exploitation/exploitation.routes').then(m => m.EXPLOITATION_ROUTES) },
+
     { path: '**', redirectTo: '' },
 ];
