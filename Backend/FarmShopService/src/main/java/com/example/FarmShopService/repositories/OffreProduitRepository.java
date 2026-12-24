@@ -59,4 +59,5 @@ public interface OffreProduitRepository
             Long idOffre,
             Long agriculteurId
     );
+    boolean existsByLotId(Long lotId);
 }

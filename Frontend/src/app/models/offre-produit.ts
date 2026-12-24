@@ -13,6 +13,8 @@ export interface OffreProduit {
 
   idOffre?: number;
 
+  lotId?: number | null;
+
   nomProduit: string;
 
   description: string;
@@ -42,7 +44,10 @@ export interface OffreProduit {
   prenomAgriculteur?: string;
 
 }
+
 export interface OffreProduitRequest {
+
+  lotId?: number | null;
 
   nomProduit: string;
 

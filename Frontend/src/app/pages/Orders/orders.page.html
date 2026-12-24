@@ -928,6 +928,50 @@
 
               </a>
 
+              <!-- ==================== TRACK DELIVERY ==================== -->
+
+@if (canTrackDelivery(order)) {
+
+  <button
+    type="button"
+    class="orders-outline-btn track-delivery-btn"
+    [class.tracking-active]="trackingOrderId() === order.id"
+    [attr.aria-expanded]="trackingOrderId() === order.id"
+    (click)="toggleDeliveryTracking(order)">
+
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true">
+
+      <rect x="2" y="4" width="13" height="13" rx="2"/>
+
+      <path d="M15 9h4l3 4v4h-7"/>
+
+      <circle cx="6" cy="19" r="2"/>
+
+      <circle cx="18" cy="19" r="2"/>
+
+    </svg>
+
+    @if (trackingOrderId() === order.id) {
+
+      Hide tracking
+
+    } @else {
+
+      Track delivery
+
+    }
+
+  </button>
+
+}
+
               <!-- CUSTOMER PAYMENT -->
 
               @if (
@@ -1019,6 +1063,393 @@
               }
 
             </div>
+
+            <!-- ==================== DELIVERY TRACKING PANEL ==================== -->
+
+@if (trackingOrderId() === order.id) {
+
+  <section
+    class="delivery-tracking-panel"
+    aria-label="Delivery tracking"
+    aria-live="polite">
+
+    <!-- HEADER -->
+
+    <div class="tracking-header">
+
+      <div class="tracking-heading">
+
+        <div class="tracking-title-icon">
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+
+            <rect x="2" y="4" width="13" height="13" rx="2"/>
+
+            <path d="M15 9h4l3 4v4h-7"/>
+
+            <circle cx="6" cy="19" r="2"/>
+
+            <circle cx="18" cy="19" r="2"/>
+
+          </svg>
+
+        </div>
+
+        <div>
+
+          <h4>Delivery tracking</h4>
+
+          <p>Order #{{ order.id }}</p>
+
+        </div>
+
+      </div>
+
+      <button
+        class="tracking-close-btn"
+        type="button"
+        aria-label="Close delivery tracking"
+        (click)="closeDeliveryTracking()">
+
+        &times;
+
+      </button>
+
+    </div>
+
+
+    <!-- LOADING -->
+
+    @if (trackingLoading()) {
+
+      <div class="tracking-feedback">
+
+        <div class="tracking-spinner"></div>
+
+        <p>Loading delivery information...</p>
+
+      </div>
+
+    }
+
+
+    <!-- ERROR -->
+
+    @else if (trackingError()) {
+
+      <div class="tracking-error">
+
+        <p>{{ trackingError() }}</p>
+
+        <button
+          type="button"
+          class="tracking-refresh-btn"
+          (click)="loadDeliveryTracking(order)">
+
+          Try again
+
+        </button>
+
+      </div>
+
+    }
+
+
+    <!-- TRACKING DATA -->
+
+    @else if (trackingData(); as tracking) {
+
+      <div class="tracking-status-row">
+
+        <span>Current delivery status</span>
+
+        <span
+          class="tracking-status"
+          [attr.data-delivery-status]="tracking.suivi.statutActuel">
+
+          {{ getDeliveryStatusLabel(
+               tracking.suivi.statutActuel
+             ) }}
+
+        </span>
+
+      </div>
+
+
+      <!-- DELIVERY INFORMATION -->
+
+      <div class="tracking-information-grid">
+
+        <div class="tracking-info-card">
+
+          <span>Expected delivery</span>
+
+          <strong>
+
+            {{ tracking.livraison.datePrevue
+               | date:'dd MMM yyyy' }}
+
+          </strong>
+
+        </div>
+
+
+        <div class="tracking-info-card">
+
+          <span>Shipment weight</span>
+
+          <strong>
+
+            {{ tracking.livraison.quantiteKg }} kg
+
+          </strong>
+
+        </div>
+
+
+        <div class="tracking-info-card">
+
+          <span>Estimated delivery cost</span>
+
+       <strong>
+
+  @if (tracking.livraison.coutEstime != null) {
+
+    {{ tracking.livraison.coutEstime
+       | number:'1.3-3' }} DT
+
+  } @else {
+
+    Not available
+
+  }
+
+</strong>
+
+        </div>
+
+
+        @if (tracking.livraison.itineraire; as route) {
+
+          <div class="tracking-info-card">
+
+            <span>Estimated distance</span>
+
+       <strong>
+
+  @if (route.distanceKm != null) {
+
+    {{ route.distanceKm }} km
+
+  } @else {
+
+    Not available
+
+  }
+
+</strong>
+
+          </div>
+
+
+          <div class="tracking-info-card">
+
+            <span>Estimated duration</span>
+
+            <strong>
+
+              {{ formatDeliveryDuration(
+                   route.dureeEstimeeMinutes
+                 ) }}
+
+            </strong>
+
+          </div>
+
+        }
+
+      </div>
+
+
+      <!-- DELIVERY ROUTE -->
+
+      @if (tracking.livraison.itineraire; as route) {
+
+        <div class="tracking-route-section">
+
+          <h5>Delivery route</h5>
+
+          <div class="tracking-route-point">
+
+            <span class="tracking-route-dot"></span>
+
+            <div>
+
+              <small>Departure</small>
+
+              <strong>{{ route.origine }}</strong>
+
+            </div>
+
+          </div>
+
+
+          <div class="tracking-route-line"></div>
+
+
+          <div class="tracking-route-point">
+
+            <span
+              class="tracking-route-dot destination">
+            </span>
+
+            <div>
+
+              <small>Destination</small>
+
+              <strong>{{ route.destination }}</strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+
+      <!-- TRACKING HISTORY -->
+
+      <div class="tracking-history-section">
+
+        <h5>Tracking history</h5>
+
+        <div class="tracking-timeline">
+
+          @for (
+            event of tracking.suivi.evenements;
+            track $index
+          ) {
+
+            <div class="tracking-timeline-item">
+
+              <div class="tracking-timeline-marker">
+
+                &#10003;
+
+              </div>
+
+              <div class="tracking-event-content">
+
+                <strong>
+
+                  {{ getDeliveryStatusLabel(
+                       event.nouveauStatut
+                     ) }}
+
+                </strong>
+
+                <p>{{ event.commentaire }}</p>
+
+                <small>
+
+                  {{ event.dateHeureEvenement
+                     | date:'dd MMM yyyy, HH:mm' }}
+
+                </small>
+
+              </div>
+
+            </div>
+
+          } @empty {
+
+            <p>No tracking events available yet.</p>
+
+          }
+
+        </div>
+
+      </div>
+
+
+      <!-- REFRESH -->
+
+      <div class="tracking-footer">
+
+        <button
+          type="button"
+          class="tracking-refresh-btn"
+          (click)="loadDeliveryTracking(order)">
+
+          Refresh tracking
+
+        </button>
+
+      </div>
+
+    }
+
+
+    <!-- NO DELIVERY CREATED YET -->
+
+    @else {
+
+      <div class="tracking-empty">
+
+        <div class="tracking-empty-icon">
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true">
+
+            <rect x="2" y="4" width="13" height="13" rx="2"/>
+
+            <path d="M15 9h4l3 4v4h-7"/>
+
+            <circle cx="6" cy="19" r="2"/>
+
+            <circle cx="18" cy="19" r="2"/>
+
+          </svg>
+
+        </div>
+
+        <h5>Delivery not scheduled yet</h5>
+
+        <p>
+
+          Your order is confirmed. Tracking information
+          will be available once the delivery is scheduled.
+
+        </p>
+
+        <button
+          type="button"
+          class="tracking-refresh-btn"
+          (click)="loadDeliveryTracking(order)">
+
+          Refresh tracking
+
+        </button>
+
+      </div>
+
+    }
+
+  </section>
+
+}
 
           </article>
 

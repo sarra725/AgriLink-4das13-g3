@@ -3151,7 +3151,262 @@
           class="product-management-form"
           (submit)="$event.preventDefault(); saveProduct()">
 
-  
+  <!-- ==================== EXPLOITATION STOCK ==================== -->
+
+@if (productLotRequired()) {
+
+  <div class="stock-panel">
+
+    <div class="stock-panel-heading">
+
+      <div class="stock-panel-icon">
+
+        <svg class="ico" aria-hidden="true">
+          <use href="#i-barn"></use>
+        </svg>
+
+      </div>
+
+      <div>
+
+        <h5>Farm stock</h5>
+
+        <p>
+          Select produce directly from your agricultural stock.
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- LOADING -->
+
+    @if (loadingLots()) {
+
+      <div class="stock-loading">
+
+        <span
+          class="spinner-border spinner-border-sm">
+        </span>
+
+        Loading agricultural stock...
+
+      </div>
+
+    }
+
+    <!-- ERROR -->
+
+    @else if (stockError()) {
+
+      <div class="stock-error" role="alert">
+
+        {{ stockError() }}
+
+        <button
+          type="button"
+          class="btn btn-outline-green btn-sm"
+          [disabled]="savingProduct()"
+          (click)="loadProductLots()">
+
+          Try again
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- EMPTY STOCK -->
+
+    @else if (availableLots().length === 0) {
+
+      <div class="stock-empty">
+
+        <svg class="ico" aria-hidden="true">
+          <use href="#i-info"></use>
+        </svg>
+
+        <div>
+
+          <strong>No available lots</strong>
+
+          <p>
+            There are no eligible agricultural lots
+            available for publication.
+          </p>
+
+        </div>
+
+      </div>
+
+    }
+
+    <!-- LOT SELECTION -->
+
+    @else {
+
+      @if (productMode() === 'add') {
+
+        <label
+          class="form-label"
+          for="product-lot">
+
+          Agricultural lot *
+
+        </label>
+
+        <select
+          id="product-lot"
+          class="form-select"
+          required
+          [disabled]="savingProduct()"
+          (change)="selectProductLot($any($event.target).value)">
+
+          <option
+            value=""
+            [selected]="productForm().lotId == null">
+
+            Select an available lot
+
+          </option>
+
+          @for (lot of availableLots(); track lot.id) {
+
+            <option
+              [value]="lot.id"
+              [selected]="productForm().lotId === lot.id">
+
+              {{ lot.codeLot }} —
+              {{ lot.produit }}
+              ({{ lot.quantiteDisponible }} kg)
+
+            </option>
+
+          }
+
+        </select>
+
+      } @else {
+
+        <label class="form-label">
+
+          Associated agricultural lot
+
+        </label>
+
+        <div class="stock-linked-lot">
+
+          {{ selectedLot()?.codeLot }}
+
+        </div>
+
+      }
+
+      <!-- LOT DETAILS -->
+
+      @if (selectedLot(); as lot) {
+
+        <div class="stock-details">
+
+          <div class="stock-detail">
+
+            <small>Available stock</small>
+
+            <strong class="stock-quantity">
+
+              {{ lot.quantiteDisponible | number:'1.0-2' }}
+              kg
+
+            </strong>
+
+          </div>
+
+          <div class="stock-detail">
+
+            <small>Product</small>
+
+            <strong>{{ lot.produit }}</strong>
+
+          </div>
+
+          <div class="stock-detail">
+
+            <small>Quality</small>
+
+            <strong>{{ mapLotQuality(lot.qualite) }}</strong>
+
+          </div>
+
+          <div class="stock-detail">
+
+            <small>Reserved quantity</small>
+
+            <strong>
+
+              {{ lot.quantiteReservee }} kg
+
+            </strong>
+
+          </div>
+
+          <div class="stock-detail">
+
+            <small>Storage deadline</small>
+
+            <strong>
+
+              {{ lot.dateLimiteConservation | date:'dd MMM yyyy':'UTC' }}
+
+            </strong>
+
+          </div>
+
+          <div class="stock-detail">
+
+            <small>Warehouse</small>
+
+            <strong>
+
+              {{ lot.nomEntrepot }}
+
+            </strong>
+
+          </div>
+
+        </div>
+
+        @if (lot.expire) {
+
+          <div class="stock-error" role="alert">
+
+            This agricultural lot has expired.
+
+          </div>
+
+        } @else {
+
+          <div class="stock-connected">
+
+            <svg class="ico" aria-hidden="true">
+              <use href="#i-check"></use>
+            </svg>
+
+            Stock retrieved from ExploitationService
+
+          </div>
+
+        }
+
+      }
+
+    }
+
+  </div>
+
+}
+
+
        <!-- ==================== PRODUCT IMAGE UPLOAD ==================== -->
 
 <div class="product-image-field">
@@ -3336,17 +3591,18 @@
 
             </label>
 
-            <input
-              id="product-name"
-              class="form-control"
-              type="text"
-              required
-              placeholder="e.g. Fresh Carrots"
-              [value]="productForm().nomProduit"
-              (input)="updateProductField(
-                'nomProduit',
-                $any($event.target).value
-              )">
+           <input
+  id="product-name"
+  class="form-control"
+  type="text"
+  required
+  placeholder="Product name"
+  [readonly]="productLotRequired()"
+  [value]="productForm().nomProduit"
+  (input)="updateProductField(
+    'nomProduit',
+    $any($event.target).value
+  )">
 
           </div>
 
@@ -3402,6 +3658,7 @@
 
               <select
                 id="product-quality"
+                [disabled]="productLotRequired() || savingProduct()"
                 class="form-select"
                 [value]="productForm().qualite"
                 (change)="updateProductField(
@@ -3469,17 +3726,39 @@
               </label>
 
               <input
-                id="product-quantity"
-                class="form-control"
-                type="number"
-                required
-                min="0"
-                step="any"
-                [value]="productForm().quantiteDispo"
-                (input)="updateProductField(
-                  'quantiteDispo',
-                  $any($event.target).valueAsNumber
-                )">
+  id="product-quantity"
+  class="form-control"
+  type="number"
+  required
+  [min]="productMode() === 'add' ? 0.001 : 0"
+  [attr.max]="selectedLot()?.quantiteDisponible ?? null"
+  step="any"
+  [value]="productForm().quantiteDispo"
+  (input)="updateProductField(
+    'quantiteDispo',
+    $any($event.target).valueAsNumber
+  )">
+
+@if (selectedLot(); as lot) {
+
+  <small class="stock-limit">
+
+    Maximum available:
+    {{ lot.quantiteDisponible }} kg
+
+  </small>
+
+  @if (productForm().quantiteDispo > lot.quantiteDisponible) {
+
+    <small class="stock-quantity-error">
+
+      The quantity exceeds the available stock.
+
+    </small>
+
+  }
+
+}
 
             </div>
 
@@ -3499,6 +3778,7 @@
 
             <select
               id="product-unit"
+              [disabled]="productLotRequired() || savingProduct()"
               class="form-select"
               [value]="productForm().unite"
               (change)="updateProductField(
@@ -3600,7 +3880,10 @@
             <button
               class="btn btn-green"
               type="submit"
-              [disabled]="savingProduct()">
+              [disabled]="
+              savingProduct() ||
+              loadingLots() ||
+              (productLotRequired() && !selectedLot())">
 
              @if (savingProduct()) {
 

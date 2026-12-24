@@ -22,6 +22,8 @@ public class User {
 
     @Column(unique = true)
     private String keycloakId;
+    @Column(name = "auth_user_id", unique = true)
+    private Long authUserId;
 
     @Column(nullable = false)
     private String nom;

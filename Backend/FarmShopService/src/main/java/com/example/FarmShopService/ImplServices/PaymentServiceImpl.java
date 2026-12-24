@@ -5,6 +5,7 @@ import com.example.FarmShopService.Interfservices.IPaymentService;
 import com.example.FarmShopService.dto.*;
 import com.example.FarmShopService.entities.*;
 import com.example.FarmShopService.enumeration.*;
+import com.example.FarmShopService.messaging.OrderConfirmationEvents;
 import com.example.FarmShopService.repositories.*;
 
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,8 @@ public class PaymentServiceImpl implements IPaymentService {
     private final CarteBancaireRepository carteBancaireRepository;
     private final UserRepository userRepository;
     private final INotificationService notificationService;
+    private final OrderConfirmationEvents
+            orderConfirmationEvents;
 
     // ==========================================
     // 1. EFFECTUER UN PAIEMENT
@@ -317,7 +320,10 @@ public class PaymentServiceImpl implements IPaymentService {
 
         commande.setStatut(StatutCommande.CONFIRMEE);
 
+
         commandeRepository.save(commande);
+        orderConfirmationEvents
+                .publierCommandeConfirmee(commande);
 
         return toResponse(
                 paymentRepository.save(payment)
@@ -357,16 +363,25 @@ public class PaymentServiceImpl implements IPaymentService {
     // ==========================================
 
     private void appliquerMethode(
+
             Payment payment,
+
             Commande commande,
-            PaymentRequest request) {
+
+            PaymentRequest request
+
+    ) {
 
         if (request.getMethode() == null) {
 
             throw new ResponseStatusException(
+
                     HttpStatus.BAD_REQUEST,
+
                     "Méthode de paiement obligatoire"
+
             );
+
         }
 
         payment.setMethode(request.getMethode());
@@ -375,23 +390,40 @@ public class PaymentServiceImpl implements IPaymentService {
                 == MethodePayment.CARTE_BANCAIRE) {
 
             verifierCarte(
+
                     request.getCarteId(),
+
                     request.getClientId()
+
             );
 
-            // SIMULATION UNIQUEMENT
-            payment.setStatut(StatutPayment.REUSSI);
+            // Paiement simulé uniquement.
 
-            commande.setStatut(StatutCommande.CONFIRMEE);
+            payment.setStatut(
+                    StatutPayment.REUSSI
+            );
+
+            commande.setStatut(
+                    StatutCommande.CONFIRMEE
+            );
 
             commandeRepository.save(commande);
 
+            // ==================== ASYNCHRONOUS EVENT ====================
+
+            orderConfirmationEvents
+                    .publierCommandeConfirmee(commande);
+
         } else {
 
-            // Espèces ou virement :
-            // validation manuelle dans le simulateur
-            payment.setStatut(StatutPayment.EN_ATTENTE);
+            // Validation manuelle pour les autres méthodes.
+
+            payment.setStatut(
+                    StatutPayment.EN_ATTENTE
+            );
+
         }
+
     }
 
     // ==========================================

@@ -2,6 +2,7 @@ package com.example.FarmShopService.Security;
 
 import com.example.FarmShopService.ImplServices.FarmShopIdentityService;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -66,6 +67,8 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
+
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
                         .requestMatchers(
                                 HttpMethod.OPTIONS,
