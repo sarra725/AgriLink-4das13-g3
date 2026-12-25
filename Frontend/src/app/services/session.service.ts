@@ -336,6 +336,23 @@ export class SessionService {
     return user.id;
 
   }
+  // ==================== AUTH USER ID ====================
+
+authUserId(): number {
+
+  const user = this.user();
+
+  if (!user || !user.authUserId) {
+
+    throw new Error(
+      'No authenticated AuthService user ID'
+    );
+
+  }
+
+  return user.authUserId;
+
+}
 
   // ==================== REGISTER ====================
 

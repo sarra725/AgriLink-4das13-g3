@@ -34,6 +34,8 @@ export interface SessionUser extends User {
 
   id: number;
 
+  authUserId?: number;
+
   keycloakId: string;
 
   role: Role.CLIENT | Role.AGRICULTEUR;
