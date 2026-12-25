@@ -1,9 +1,11 @@
 package tn.esprit.gestion_sante_des_cultures_service.client;
 
 import feign.FeignException;
+import feign.codec.DecodeException;
 import org.springframework.stereotype.Component;
 import tn.esprit.gestion_sante_des_cultures_service.common.exception.AccesRefuseException;
 import tn.esprit.gestion_sante_des_cultures_service.common.exception.ConflictException;
+import tn.esprit.gestion_sante_des_cultures_service.common.exception.ReponseIllisibleException;
 import tn.esprit.gestion_sante_des_cultures_service.common.exception.ResourceNotFoundException;
 import tn.esprit.gestion_sante_des_cultures_service.common.exception.ServiceIndisponibleException;
 import tn.esprit.gestion_sante_des_cultures_service.dto.CultureResume;
@@ -34,6 +36,9 @@ public class CultureClient {
             culture = exploitationApi.culture(cultureId);
         } catch (FeignException.NotFound e) {
             throw ResourceNotFoundException.of("Culture", cultureId);
+        } catch (DecodeException e) {
+            // DecodeException est une FeignException : elle doit être attrapée avant
+            throw new ReponseIllisibleException("Réponse illisible de exploitation-service");
         } catch (FeignException e) {
             throw new ServiceIndisponibleException("exploitation-service ne répond pas : impossible de vérifier la culture");
         }
@@ -49,6 +54,9 @@ public class CultureClient {
     public List<CultureResume> culturesDeLaFerme(Long idFerme) {
         try {
             return exploitationApi.culturesDeLaFerme(idFerme);
+        } catch (DecodeException e) {
+            // DecodeException est une FeignException : elle doit être attrapée avant
+            throw new ReponseIllisibleException("Réponse illisible de exploitation-service");
         } catch (FeignException e) {
             throw new ServiceIndisponibleException("exploitation-service ne répond pas : impossible de lire les cultures");
         }

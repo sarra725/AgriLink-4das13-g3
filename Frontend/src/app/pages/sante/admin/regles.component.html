@@ -1,15 +1,15 @@
-<h1 class="sa-titre">Règles et points</h1>
-<p class="sa-intro">Une règle dit comment reconnaître une maladie. Score = points des symptômes cochés ÷ total des points × 100. La maladie est retenue si le score atteint le seuil.</p>
+<h1 class="sa-titre">Rules and points</h1>
+<p class="sa-intro">A rule says how to recognise a disease. Score = points of ticked symptoms ÷ total points × 100. The disease is kept if the score reaches the threshold.</p>
 @if (message()) { <div class="sa-ok" role="status">{{ message() }}</div> }
 @if (erreur()) { <div class="sa-alerte" role="alert">{{ erreur() }}</div> }
 
 <div class="info-card sa-carte">
-  <h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>Nouvelle règle</h3>
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>New rule</h3>
   @if (maladies().length > 0) {
     <form #f (submit)="ajouterRegle($event, f)">
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label" for="maladieId">Maladie <span class="text-soil">*</span></label>
+          <label class="form-label" for="maladieId">Disease <span class="text-soil">*</span></label>
           <select id="maladieId" name="maladieId" class="form-select" required>
             @for (m of maladies(); track m.id) {
               <option [value]="m.id">{{ m.name }}</option>
@@ -17,53 +17,53 @@
           </select>
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="name">Nom de la règle <span class="text-soil">*</span></label>
-          <input id="name" name="name" class="form-control" maxlength="150" placeholder="Mildiou de la tomate" required />
+          <label class="form-label" for="name">Rule name <span class="text-soil">*</span></label>
+          <input id="name" name="name" class="form-control" maxlength="150" placeholder="Tomato late blight" required />
         </div>
         <fieldset class="col-12">
-          <legend class="form-label">Symptômes demandés <span class="text-soil">*</span></legend>
+          <legend class="form-label">Required symptoms <span class="text-soil">*</span></legend>
           <label class="sa-choix">
             <input type="radio" name="matchType" value="ANY" checked />
-            <span><strong>ANY</strong><small>Un ou quelques symptômes peuvent suffire, si le score atteint le seuil.</small></span>
+            <span><strong>ANY</strong><small>One or a few symptoms can be enough, if the score reaches the threshold.</small></span>
           </label>
           <label class="sa-choix">
             <input type="radio" name="matchType" value="ALL" />
-            <span><strong>ALL</strong><small>Il faut que tous les symptômes soient cochés.</small></span>
+            <span><strong>ALL</strong><small>All symptoms must be ticked.</small></span>
           </label>
         </fieldset>
         <div class="col-md-6">
-          <label class="form-label" for="minMatchPercentage">Seuil minimal en % <span class="text-soil">*</span></label>
+          <label class="form-label" for="minMatchPercentage">Minimum threshold in % <span class="text-soil">*</span></label>
           <input id="minMatchPercentage" name="minMatchPercentage" type="number" min="0" max="100" class="form-control" placeholder="50" required />
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="priority">Priorité <span class="text-soil">*</span></label>
+          <label class="form-label" for="priority">Priority <span class="text-soil">*</span></label>
           <input id="priority" name="priority" type="number" min="0" class="form-control" placeholder="1" required />
-          <small>À score égal, le plus petit nombre passe en premier.</small>
+          <small>With equal scores, the smallest number comes first.</small>
         </div>
         <div class="col-12">
           <label class="form-label" for="description">Description</label>
-          <input id="description" name="description" class="form-control" placeholder="Au moins un symptôme, score de 50 % ou plus" />
+          <input id="description" name="description" class="form-control" placeholder="At least one symptom, score of 50 % or more" />
         </div>
       </div>
-      <button class="btn btn-straw mt-4" type="submit">Créer la règle</button>
+      <button class="btn btn-straw mt-4" type="submit">Create the rule</button>
     </form>
   } @else {
-    <p class="mb-0">Ajoutez d'abord une maladie dans « Maladies ».</p>
+    <p class="mb-0">First add a disease in "Diseases".</p>
   }
 </div>
 
 <div class="info-card sa-carte">
-  <h3><svg aria-hidden="true" class="ico"><use href="#i-ticket"></use></svg>Règles enregistrées</h3>
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-ticket"></use></svg>Saved rules</h3>
   <div class="sa-tableau">
     <table class="price-table">
-      <thead><tr><th scope="col">Maladie</th><th scope="col">Règle</th><th scope="col">Type</th><th scope="col">Seuil</th><th scope="col">Priorité</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <thead><tr><th scope="col">Disease</th><th scope="col">Rule</th><th scope="col">Type</th><th scope="col">Threshold</th><th scope="col">Priority</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
       <tbody>
         @for (r of regles(); track r.id) {
           <tr>
             <th scope="row">{{ r.diseaseName }}</th>
             <td>
               {{ r.name }}
-              @if (r.conditions.length === 0) { <span class="sa-badge jaune">sans points</span> }
+              @if (r.conditions.length === 0) { <span class="sa-badge jaune">no points</span> }
             </td>
             <td>{{ r.matchType }}</td>
             <td>{{ r.minMatchPercentage }} %</td>
@@ -71,12 +71,12 @@
             <td>
               <div class="sa-actions">
                 <button class="btn btn-outline-green btn-sm" type="button" (click)="ouvrir(r)">Points</button>
-                <button class="btn btn-outline-green btn-sm" type="button" (click)="supprimer(r)">Supprimer</button>
+                <button class="btn btn-outline-green btn-sm" type="button" (click)="supprimer(r)">Delete</button>
               </div>
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="6" class="sa-vide">Aucune règle : le diagnostic ne peut trouver aucune maladie.</td></tr>
+          <tr><td colspan="6" class="sa-vide">No rules: the diagnosis cannot find any disease.</td></tr>
         }
       </tbody>
     </table>
@@ -85,20 +85,20 @@
 
 @if (regle(); as r) {
   <div class="info-card" id="points-regle">
-    <h3><svg aria-hidden="true" class="ico"><use href="#i-leaf"></use></svg>Points des symptômes : {{ r.name }}</h3>
+    <h3><svg aria-hidden="true" class="ico"><use href="#i-leaf"></use></svg>Symptom points: {{ r.name }}</h3>
 
     <div class="sa-tableau mb-4">
       <table class="price-table">
-        <thead><tr><th scope="col">Symptôme</th><th scope="col">Points</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <thead><tr><th scope="col">Symptom</th><th scope="col">Points</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>
           @for (c of r.conditions; track c.id) {
             <tr>
               <th scope="row">{{ c.symptomName }}</th>
               <td>{{ c.weight }}</td>
-              <td><div class="sa-actions"><button class="btn btn-outline-green btn-sm" type="button" (click)="retirerPoints(c)">Retirer</button></div></td>
+              <td><div class="sa-actions"><button class="btn btn-outline-green btn-sm" type="button" (click)="retirerPoints(c)">Remove</button></div></td>
             </tr>
           } @empty {
-            <tr><td colspan="3" class="sa-vide">Aucun symptôme dans cette règle.</td></tr>
+            <tr><td colspan="3" class="sa-vide">No symptoms in this rule.</td></tr>
           }
           @if (r.conditions.length > 0) {
             <tr><th scope="row">Total</th><td><strong>{{ totalPoints() }}</strong></td><td></td></tr>
@@ -110,7 +110,7 @@
     <form #p (submit)="ajouterPoints($event, p)">
       <div class="row g-3 align-items-end">
         <div class="col-md-4">
-          <label class="form-label" for="plante">Plante</label>
+          <label class="form-label" for="plante">Plant</label>
           @if (r.plantId) {
             <input id="plante" class="form-control" [value]="r.plantName" disabled />
           } @else {
@@ -120,12 +120,12 @@
           }
         </div>
         <div class="col-md-5">
-          <label class="form-label" for="plantSymptomId">Symptôme</label>
+          <label class="form-label" for="plantSymptomId">Symptom</label>
           <select id="plantSymptomId" name="plantSymptomId" class="form-select" required>
             @for (q of symptomesDisponibles(); track q.id) {
               <option [value]="q.id">{{ q.symptomName }}</option>
             } @empty {
-              <option value="">Plus aucun symptôme à ajouter</option>
+              <option value="">No more symptoms to add</option>
             }
           </select>
         </div>
@@ -134,8 +134,8 @@
           <input id="points" name="points" type="number" min="1" value="1" class="form-control" required />
         </div>
       </div>
-      <button class="btn btn-straw mt-4" type="submit" [disabled]="symptomesDisponibles().length === 0">Ajouter le symptôme</button>
-      <p class="card-note">3 = très typique de la maladie, 2 = assez typique, 1 = peu typique.</p>
+      <button class="btn btn-straw mt-4" type="submit" [disabled]="symptomesDisponibles().length === 0">Add the symptom</button>
+      <p class="card-note">3 = very typical of the disease, 2 = fairly typical, 1 = not very typical.</p>
     </form>
   </div>
 }

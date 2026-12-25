@@ -38,7 +38,7 @@ export interface SessionUser extends User {
 
   keycloakId: string;
 
-  role: Role.CLIENT | Role.AGRICULTEUR;
+  role: Role.CLIENT | Role.AGRICULTEUR | Role.TRANSPORTEUR;
 
 }
 
@@ -62,6 +62,6 @@ export interface UserRequest {
 
   entreprise?: string;
 
-  role: Role.CLIENT | Role.AGRICULTEUR;
+  role: Role.CLIENT | Role.AGRICULTEUR | Role.TRANSPORTEUR;
 
 }

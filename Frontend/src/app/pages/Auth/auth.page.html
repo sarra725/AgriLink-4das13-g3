@@ -657,8 +657,7 @@
 
               <!-- ==================== ROLE SWITCH ==================== -->
 
-              <div class="auth-field">
-
+              <div class="auth-field" [style.display]="isTransporterRegistration() ? 'none' : null">
                 <label>Account type</label>
 
                 <div class="auth-role-switch-card">
@@ -752,7 +751,37 @@
                 </div>
 
               </div>
+              <!-- ==================== TRANSPORTER (AJOUT TRANSPORT) ==================== -->
 
+              <div class="auth-field">
+
+                <div class="auth-role-switch-card">
+
+                  <div class="auth-switch-role-icon">
+                    <svg aria-hidden="true">
+                      <use href="#auth-location"></use>
+                    </svg>
+                  </div>
+
+                  <div class="auth-switch-role-info">
+                    <strong>Transporter account</strong>
+                    <small>Deliver orders and manage your vehicles.</small>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="auth-role-toggle"
+                    role="switch"
+                    aria-label="Register as a transporter"
+                    [attr.aria-checked]="isTransporterRegistration()"
+                    [class.farmer-active]="isTransporterRegistration()"
+                    (click)="toggleTransporterRole()">
+                    <span class="auth-role-toggle-thumb"></span>
+                  </button>
+
+                </div>
+
+              </div>
               <!-- ==================== NAME ==================== -->
 
               <div class="auth-field-grid">
@@ -1209,18 +1238,14 @@
 
   [disabled]="submittingRegistration()">
 
-  @if (submittingRegistration()) {
-
+   @if (submittingRegistration()) {
     Creating your account...
-
   } @else {
-
-    {{ isFarmerRegistration()
-
-      ? 'Create farmer account'
-
-      : 'Create customer account' }}
-
+    {{ isTransporterRegistration()
+      ? 'Create transporter account'
+      : isFarmerRegistration()
+        ? 'Create farmer account'
+        : 'Create customer account' }}
   }
 
   <svg aria-hidden="true">

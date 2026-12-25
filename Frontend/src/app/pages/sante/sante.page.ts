@@ -1,6 +1,7 @@
-import { Component, HostListener, ViewEncapsulation, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { SanteService } from '../../shared/sante/sante.service';
+import { Component, HostListener, ViewEncapsulation, computed, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { SessionService } from '../../services/session.service';
+import { estAdmin } from './sante.guards';
 
 /** Cadre de la partie Santé des cultures : en-tête, menu, pied de page. Les écrans s'affichent dans <router-outlet>. */
 @Component({
@@ -12,22 +13,15 @@ import { SanteService } from '../../shared/sante/sante.service';
   encapsulation: ViewEncapsulation.None, // les classes sa-... servent aussi dans les écrans enfants
 })
 export class SantePageComponent {
-  private sante = inject(SanteService);
-  private router = inject(Router);
+  readonly session = inject(SessionService);
 
-  agriculteurId = this.sante.agriculteurId;
+  readonly admin = computed(() => estAdmin(this.session));
+  readonly agriculteur = this.session.isAgriculteur;
   defile = signal(false);
 
-  /** On change le numéro de l'agriculteur, puis on recharge l'écran ouvert. */
-  changerAgriculteur(champ: HTMLInputElement): void {
-    const numero = Number(champ.value);
-    if (!numero || numero < 1) {
-      champ.value = String(this.agriculteurId());
-      return;
-    }
-    this.agriculteurId.set(numero);
-    const ecran = this.router.url;
-    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => this.router.navigateByUrl(ecran));
+  /** Vide la session, ferme la session Keycloak, puis va sur /login (comme les autres pages). */
+  deconnexion(): void {
+    void this.session.logout();
   }
 
   /** Ombre sous l'en-tête quand on descend, comme sur les autres pages. */

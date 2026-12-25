@@ -72,6 +72,18 @@
             <artifactId>spring-cloud-starter-openfeign</artifactId>
         </dependency>
 
+        <!-- Actuator : état du micro (/actuator/health) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- Sécurité : vérifier le token Keycloak (comme exploitation-service) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+
         <!-- RabbitMQ : envoyer l'événement MaladieDetectee (communication asynchrone) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -93,6 +105,13 @@
         </dependency>
 
         <!-- Base H2 en mémoire pour les tests (pas besoin de PostgreSQL) -->
+        <!-- Faux token JWT pendant les tests -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>

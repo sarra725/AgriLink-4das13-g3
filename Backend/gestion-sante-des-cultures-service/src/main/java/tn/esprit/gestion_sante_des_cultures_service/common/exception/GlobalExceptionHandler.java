@@ -33,6 +33,11 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.SERVICE_UNAVAILABLE, "Service indisponible", ex.getMessage());
     }
 
+    @ExceptionHandler(ReponseIllisibleException.class)
+    public ProblemDetail handleReponseIllisible(ReponseIllisibleException ex) {
+        return problem(HttpStatus.BAD_GATEWAY, "Réponse illisible", ex.getMessage());
+    }
+
     @ExceptionHandler(ConflictException.class)
     public ProblemDetail handleConflict(ConflictException ex) {
         return problem(HttpStatus.CONFLICT, "Conflit", ex.getMessage());

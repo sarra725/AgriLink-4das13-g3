@@ -13,8 +13,6 @@
 .sa-menu a { display: block; padding: .55rem .9rem; border-radius: 999px; font-weight: 600; }
 .sa-menu a:hover { background: var(--green-100); color: var(--green-900); }
 .sa-menu a.is-active { background: var(--green-800); color: var(--cream); }
-.sa-numero { padding: 0 .8rem .8rem; }
-.sa-numero .form-label { font-size: .85rem; margin-bottom: .2rem; }
 @media (min-width: 992px) { .sa-espace .sa-menu { position: sticky; top: 100px; } }
 
 /* messages */

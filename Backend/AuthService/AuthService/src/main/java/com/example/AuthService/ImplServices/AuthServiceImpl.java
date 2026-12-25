@@ -28,8 +28,8 @@ public class AuthServiceImpl implements IAuthService {
     public User register(UserRequest request) {
 
         if (request.role() != Role.CLIENT &&
-                request.role() != Role.AGRICULTEUR) {
-
+                request.role() != Role.AGRICULTEUR&&
+                request.role() != Role.TRANSPORTEUR) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Inscription réservée aux clients et agriculteurs"

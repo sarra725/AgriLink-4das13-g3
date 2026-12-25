@@ -42,6 +42,11 @@ services:
       EUREKA_INSTANCE_HOSTNAME: localhost
       # RabbitMQ tourne sur le PC (docker-compose.yml de la racine, port 5672)
       RABBITMQ_HOST: host.docker.internal
+      # Keycloak tourne sur le PC (port 9090)
+      # L'adresse écrite dans le token (Postman et Angular demandent le token à localhost:9090)
+      KEYCLOAK_ISSUER: http://localhost:9090/realms/agrilink
+      # Depuis Docker, les clés de Keycloak se téléchargent par host.docker.internal
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://host.docker.internal:9090/realms/agrilink/protocol/openid-connect/certs
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

@@ -62,7 +62,7 @@ export class QuestionnairesComponent implements OnInit {
     evenement.preventDefault();
     this.sante.ajouterAuQuestionnaire(this.plante()!.id, lireFormulaire(formulaire)).subscribe({
       next: (question) => {
-        this.message.set('« ' + question.symptomName + ' » est ajouté au questionnaire.');
+        this.message.set('"' + question.symptomName + '" is added to the questionnaire.');
         this.erreur.set('');
         formulaire.reset();
         this.chargerQuestions();
@@ -74,7 +74,7 @@ export class QuestionnairesComponent implements OnInit {
   retirer(question: SymptomePlante): void {
     this.sante.retirerDuQuestionnaire(question.plantId, question.symptomId).subscribe({
       next: () => {
-        this.message.set('« ' + question.symptomName + ' » est retiré du questionnaire.');
+        this.message.set('"' + question.symptomName + '" is removed from the questionnaire.');
         this.erreur.set('');
         this.chargerQuestions();
       },

@@ -40,7 +40,7 @@ export class SymptomesComponent implements OnInit {
 
     requete.subscribe({
       next: (resultat) => {
-        this.succes('Le symptôme « ' + resultat.name + ' » est enregistré.');
+        this.succes('The symptom "' + resultat.name + '" is saved.');
         this.annuler(formulaire);
         this.charger();
       },
@@ -61,7 +61,7 @@ export class SymptomesComponent implements OnInit {
   desactiver(symptome: Symptome): void {
     this.sante.desactiverSymptome(symptome.id).subscribe({
       next: () => {
-        this.succes('Le symptôme « ' + symptome.name + ' » est désactivé.');
+        this.succes('The symptom "' + symptome.name + '" is deactivated.');
         this.charger();
       },
       error: (e) => this.echec(e),
@@ -71,7 +71,7 @@ export class SymptomesComponent implements OnInit {
   reactiver(symptome: Symptome): void {
     this.sante.modifierSymptome(symptome.id, { ...symptome, active: true }).subscribe({
       next: () => {
-        this.succes('Le symptôme « ' + symptome.name + ' » est de nouveau actif.');
+        this.succes('The symptom "' + symptome.name + '" is active again.');
         this.charger();
       },
       error: (e) => this.echec(e),

@@ -40,7 +40,7 @@ export class PlantesComponent implements OnInit {
 
     requete.subscribe({
       next: (resultat) => {
-        this.succes('La plante « ' + resultat.name + ' » est enregistrée.');
+        this.succes('The plant "' + resultat.name + '" is saved.');
         this.annuler(formulaire);
         this.charger();
       },
@@ -61,7 +61,7 @@ export class PlantesComponent implements OnInit {
   desactiver(plante: Plante): void {
     this.sante.desactiverPlante(plante.id).subscribe({
       next: () => {
-        this.succes('La plante « ' + plante.name + ' » est désactivée.');
+        this.succes('The plant "' + plante.name + '" is deactivated.');
         this.charger();
       },
       error: (e) => this.echec(e),
@@ -71,7 +71,7 @@ export class PlantesComponent implements OnInit {
   reactiver(plante: Plante): void {
     this.sante.modifierPlante(plante.id, { ...plante, active: true }).subscribe({
       next: () => {
-        this.succes('La plante « ' + plante.name + ' » est de nouveau active.');
+        this.succes('The plant "' + plante.name + '" is active again.');
         this.charger();
       },
       error: (e) => this.echec(e),

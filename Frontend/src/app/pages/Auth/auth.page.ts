@@ -213,7 +213,7 @@ readonly loginForm = this.fb.group({
 
     role: this.fb.control<
 
-      Role.CLIENT | Role.AGRICULTEUR
+      Role.CLIENT | Role.AGRICULTEUR | Role.TRANSPORTEUR
 
     >(Role.CLIENT)
 
@@ -250,7 +250,21 @@ readonly loginForm = this.fb.group({
     this.successMessage.set('');
 
   }
+  // AJOUT TRANSPORT : inscription du transporteur
+  isTransporterRegistration(): boolean {
+    return this.registerForm.controls.role.value === Role.TRANSPORTEUR;
+  }
 
+  toggleTransporterRole(): void {
+    const nextRole = this.isTransporterRegistration()
+      ? Role.CLIENT
+      : Role.TRANSPORTEUR;
+
+    this.registerForm.controls.role.setValue(nextRole);
+    this.registerForm.controls.entreprise.setValue('');
+    this.errorMessage.set('');
+    this.successMessage.set('');
+  }
   // ==================== PASSWORD ====================
 
   togglePassword(): void {

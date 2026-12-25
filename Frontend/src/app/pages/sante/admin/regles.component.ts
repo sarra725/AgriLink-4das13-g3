@@ -50,7 +50,7 @@ export class ReglesComponent implements OnInit {
     const donnees = lireFormulaire(formulaire);
     this.sante.ajouterRegle(Number(donnees['maladieId']), donnees).subscribe({
       next: (regle) => {
-        this.succes('La règle « ' + regle.name + ' » est créée. Donnez maintenant les points des symptômes.');
+        this.succes('The rule "' + regle.name + '" is created. Now give the symptom points.');
         formulaire.reset();
         this.charger();
         this.ouvrir(regle);
@@ -60,12 +60,12 @@ export class ReglesComponent implements OnInit {
   }
 
   supprimer(regle: Regle): void {
-    if (!confirm('Supprimer la règle « ' + regle.name + ' » et ses points ?')) {
+    if (!confirm('Delete the rule "' + regle.name + '" and its points?')) {
       return;
     }
     this.sante.supprimerRegle(regle).subscribe({
       next: () => {
-        this.succes('La règle « ' + regle.name + ' » est supprimée.');
+        this.succes('The rule "' + regle.name + '" is deleted.');
         if (this.regle()?.id === regle.id) {
           this.regle.set(null);
         }
@@ -128,7 +128,7 @@ export class ReglesComponent implements OnInit {
 
   private pointsChanges(regle: Regle): void {
     this.regle.set(regle);
-    this.succes('Les points de la règle « ' + regle.name + ' » sont à jour.');
+    this.succes('The points of the rule "' + regle.name + '" are updated.');
     this.charger();
   }
 

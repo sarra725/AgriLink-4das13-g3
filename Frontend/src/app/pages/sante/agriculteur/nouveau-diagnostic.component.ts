@@ -27,7 +27,6 @@ export class NouveauDiagnosticComponent implements OnInit {
   diagnostic = signal<Diagnostic | null>(null);
   enCours = signal(false); // true pendant une requête : les boutons sont bloqués
   erreur = signal('');
-  agriculteurId = this.sante.agriculteurId;
 
   ngOnInit(): void {
     this.sante.plantesActives().subscribe({
@@ -82,7 +81,7 @@ export class NouveauDiagnosticComponent implements OnInit {
     evenement.preventDefault();
     this.debut();
     const demande: Record<string, unknown> = lireFormulaire(formulaire);
-    demande['userId'] = this.sante.agriculteurId(); // le numéro choisi dans le menu
+    demande['userId'] = this.sante.agriculteurId(); // l'agriculteur connecté
     this.sante.demarrerDiagnostic(demande).subscribe({
       next: (diagnostic) => this.ouvrirQuestionnaire(diagnostic),
       error: (e) => this.echec(e),

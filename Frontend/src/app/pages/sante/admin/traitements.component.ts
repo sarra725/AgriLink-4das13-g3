@@ -43,7 +43,7 @@ export class TraitementsComponent implements OnInit {
 
     requete.subscribe({
       next: (resultat) => {
-        this.succes('Le traitement « ' + resultat.name + ' » est enregistré.');
+        this.succes('The treatment "' + resultat.name + '" is saved.');
         this.annuler(formulaire);
         this.charger();
       },
@@ -64,7 +64,7 @@ export class TraitementsComponent implements OnInit {
   desactiver(traitement: Traitement): void {
     this.sante.desactiverTraitement(traitement.id).subscribe({
       next: () => {
-        this.succes('Le traitement « ' + traitement.name + ' » est désactivé.');
+        this.succes('The treatment "' + traitement.name + '" is deactivated.');
         this.charger();
       },
       error: (e) => this.echec(e),
@@ -74,7 +74,7 @@ export class TraitementsComponent implements OnInit {
   reactiver(traitement: Traitement): void {
     this.sante.modifierTraitement(traitement.id, { ...traitement, active: true }).subscribe({
       next: () => {
-        this.succes('Le traitement « ' + traitement.name + ' » est de nouveau actif.');
+        this.succes('The treatment "' + traitement.name + '" is active again.');
         this.charger();
       },
       error: (e) => this.echec(e),

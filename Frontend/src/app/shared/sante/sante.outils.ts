@@ -28,7 +28,7 @@ export function remplirFormulaire(formulaire: HTMLFormElement, objet: object): v
 /** Transforme une erreur en phrase claire pour l'utilisateur. */
 export function messageErreur(erreur: unknown): string {
   if (!(erreur instanceof HttpErrorResponse)) {
-    return erreur instanceof Error ? erreur.message : 'Une erreur est survenue.';
+    return erreur instanceof Error ? erreur.message : 'An error occurred.';
   }
   const corps = erreur.error;
 
@@ -40,27 +40,39 @@ export function messageErreur(erreur: unknown): string {
   if (corps?.detail) {
     return corps.detail;
   }
-  // status 0 : le navigateur n'a pas pu joindre le microservice.
-  if (erreur.status === 0) {
-    return 'health-service ne répond pas sur http://localhost:8081. Vérifiez qu\'il est démarré.';
+  // 401 : pas de token, ou token expiré.
+  if (erreur.status === 401) {
+    return 'Your session has expired. Please sign in again.';
   }
-  return 'Un service ne répond pas (erreur ' + erreur.status + '). Vérifiez que Eureka, exploitation-service '
-    + 'et health-service sont démarrés.';
+  // 403 : connecté, mais le rôle ne permet pas cette action.
+  if (erreur.status === 403) {
+    return 'Your role does not allow this action.';
+  }
+  // Pas de réponse : la Gateway (port 8080) n'est pas démarrée.
+  if (erreur.status === 0) {
+    return 'The Gateway is not responding on http://localhost:8080. Check that it is running.';
+  }
+  // 503 sans détail : la Gateway ne trouve pas health-service dans Eureka.
+  if (erreur.status === 503) {
+    return 'health-service is not registered in Eureka. Start it and wait 30 seconds.';
+  }
+  return 'A service is not responding (error ' + erreur.status + '). Check that Eureka, the Gateway, '
+    + 'exploitation-service and health-service are running.';
 }
 
-/** 83.33 -> « 83,33 % » */
+/** 83.33 -> « 83.33 % » */
 export function pourcentage(valeur: number): string {
-  return valeur.toLocaleString('fr-FR') + ' %';
+  return valeur.toLocaleString('en-US') + ' %';
 }
 
 /** Nom français du type de traitement. */
 export function nomType(type: string): string {
   switch (type) {
-    case 'BIOLOGICAL': return 'Biologique';
-    case 'CHEMICAL': return 'Chimique';
+    case 'BIOLOGICAL': return 'Biological';
+    case 'CHEMICAL': return 'Chemical';
     case 'CULTURAL': return 'Cultural';
-    case 'MECHANICAL': return 'Mécanique';
-    case 'PREVENTIVE': return 'Préventif';
+    case 'MECHANICAL': return 'Mechanical';
+    case 'PREVENTIVE': return 'Preventive';
     default: return type;
   }
 }
