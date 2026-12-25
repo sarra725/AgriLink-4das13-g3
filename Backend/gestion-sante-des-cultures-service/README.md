@@ -18,12 +18,22 @@ Tout dans Docker (base + microservice), à la place des étapes 2 et 3 : `docker
 
 Page Angular, dans `Frontend` : `npx ng serve`, puis http://localhost:4200/sante
 
-## Accès
+## Accès et sécurité
 
-Pas de token : la page Angular appelle directement http://localhost:8081 (CORS autorisé pour http://localhost:4200, classe `CorsConfig`).
-L'agriculteur est donné par son numéro : `userId` dans `POST /api/diagnoses`, et `?userId=` pour l'historique.
+La page Angular passe par la **Gateway** (`http://localhost:8080/health/api/...`) et envoie le **token Keycloak**
+(ajouté par `Frontend/src/app/interceptors/auth.interceptor.ts`). Le micro vérifie le token (`security/SecurityConfig`,
+comme exploitation-service) :
 
-`403` : la ferme n'appartient pas à l'agriculteur. `404` : introuvable. `409` : déjà fait. `503` : exploitation-service ne répond pas (ou n'est pas dans Eureka).
+| Chemin | Accès |
+|---|---|
+| Swagger, `GET /api/plants/**` | public |
+| `/api/admin/**` (catalogue) | rôle `ADMIN` |
+| `/api/diagnoses/**`, `/api/exploitation/**` | rôle `AGRICULTEUR` ou `ADMIN` |
+
+Sans token : `401`. Mauvais rôle : `403`. Dans Swagger, bouton **Authorize** pour coller le token.
+L'agriculteur est l'utilisateur connecté : Angular envoie son id (`userId`) dans `POST /api/diagnoses` et `?userId=` pour l'historique.
+
+`403` aussi si la ferme n'appartient pas à l'agriculteur. `404` : introuvable. `409` : déjà fait. `503` : exploitation-service ne répond pas.
 
 ## Liens avec les autres microservices
 
@@ -36,7 +46,8 @@ L'agriculteur est donné par son numéro : `userId` dans `POST /api/diagnoses`, 
 Ces appels sont **synchrones** et utilisent **OpenFeign** (package `client`) :
 
 - `ExploitationApi` : l'interface `@FeignClient(name = "exploitation-service")`. OpenFeign trouve l'adresse dans **Eureka**.
-- `FermeClient`, `CultureClient` : les vérifications et les erreurs (404, 403, 409, 503).
+- `FermeClient`, `CultureClient` : les vérifications et les erreurs (404, 403, 409, 503, et 502 si la réponse JSON est illisible).
+- Chaque appel Feign s'affiche dans la console : `---> GET http://exploitation-service/api/fermes/1` (`logger-level=basic`).
 
 ### Asynchrone : RabbitMQ
 
@@ -47,7 +58,8 @@ le microservice envoie l'événement **MaladieDetectee** (package `messaging`) :
 |---|---|
 | Exchange | `agrilink.events` (topic, le même que transport-service et publication-service) |
 | Routing key | `maladie.detectee` |
-| Qui le lit | exploitation-service : il crée sa file, la relie à cette clé, marque la culture `MALADE` et planifie une tâche `TRAITEMENT` |
+| File | `sante.maladie.detectee` (durable, déclarée par ce micro dans `config/RabbitConfig`) : le message attend (« Ready ») tant que personne ne le lit |
+| Qui le lit | exploitation-service (à faire) : `@RabbitListener(queues = "sante.maladie.detectee")`, marque la culture `MALADE` et planifie une tâche `TRAITEMENT` |
 
 ```json
 {
@@ -64,8 +76,12 @@ Si RabbitMQ est éteint, le diagnostic est quand même enregistré : l'erreur es
 
 Toutes ont une valeur par défaut pour IntelliJ. Docker les remplace (voir `docker-compose.yml`).
 
-`HEALTH_DB_URL`, `HEALTH_DB_USER`, `HEALTH_DB_PASSWORD`, `EUREKA_URL`, `CORS_ORIGINES`,
+`HEALTH_DB_URL`, `HEALTH_DB_USER`, `HEALTH_DB_PASSWORD`, `EUREKA_URL`, `KEYCLOAK_ISSUER`, `CORS_ORIGINES`,
 `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, `RABBITMQ_ENABLED`
+
+## Actuator
+
+`http://localhost:8081/actuator/health` : état du micro (base, RabbitMQ...). Public, sans token.
 
 ## Tests
 

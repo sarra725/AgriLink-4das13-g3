@@ -17,11 +17,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Tests d'intégration des contrôleurs avec MockMvc, sur une base H2 en mémoire (pas besoin de PostgreSQL ni d'Eureka).
- * exploitation-service est remplacé par FauxServicesConfig. Pas de token : l'agriculteur est donné par userId.
+ * exploitation-service est remplacé par FauxServicesConfig. Chaque requête a un faux token ADMIN + AGRICULTEUR (TokenDeTestConfig).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(FauxServicesConfig.class)
+@Import({FauxServicesConfig.class, TokenDeTestConfig.class})
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class CropHealthApiIntegrationTest {
 

@@ -47,7 +47,7 @@ export class MaladiesComponent implements OnInit {
 
     requete.subscribe({
       next: (resultat) => {
-        this.succes('La maladie « ' + resultat.name + ' » est enregistrée.');
+        this.succes('The disease "' + resultat.name + '" is saved.');
         this.annuler(formulaire);
         this.charger();
       },
@@ -83,7 +83,7 @@ export class MaladiesComponent implements OnInit {
   desactiver(maladie: Maladie): void {
     this.sante.desactiverMaladie(maladie.id).subscribe({
       next: () => {
-        this.succes('La maladie « ' + maladie.name + ' » est désactivée.');
+        this.succes('The disease "' + maladie.name + '" is deactivated.');
         this.charger();
       },
       error: (e) => this.echec(e),
@@ -93,7 +93,7 @@ export class MaladiesComponent implements OnInit {
   reactiver(maladie: Maladie): void {
     this.sante.modifierMaladie(maladie.id, { ...maladie, active: true }).subscribe({
       next: () => {
-        this.succes('La maladie « ' + maladie.name + ' » est de nouveau active.');
+        this.succes('The disease "' + maladie.name + '" is active again.');
         this.charger();
       },
       error: (e) => this.echec(e),
