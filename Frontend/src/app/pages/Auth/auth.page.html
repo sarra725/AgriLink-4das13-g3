@@ -139,6 +139,14 @@
 
     </symbol>
 
+    <!-- TRUCK -->
+    <symbol id="auth-truck" viewBox="0 0 24 24">
+      <rect x="2" y="4" width="13" height="13" rx="2"/>
+      <path d="M15 9h4l3 4v4h-3M15 17h1M7 17h9"/>
+      <circle cx="6" cy="18" r="2"/>
+      <circle cx="18" cy="18" r="2"/>
+    </symbol>
+
     <!-- LEAF -->
 
     <symbol id="auth-leaf" viewBox="0 0 24 24">
@@ -655,133 +663,63 @@
 
               novalidate>
 
-              <!-- ==================== ROLE SWITCH ==================== -->
+              <!-- ==================== ACCOUNT TYPE ==================== -->
+              <div class="auth-field auth-role-field">
+                <label id="account-type-label">Account type</label>
 
-              <div class="auth-field" [style.display]="isTransporterRegistration() ? 'none' : null">
-                <label>Account type</label>
+                <div class="auth-role-grid" role="group"
+                     aria-labelledby="account-type-label">
 
-                <div class="auth-role-switch-card">
-
-                  <div class="auth-switch-role-icon">
-
-                    <svg aria-hidden="true">
-
-                      <use
-
-                        [attr.href]="
-
-                          isFarmerRegistration()
-
-                            ? '#auth-tractor'
-
-                            : '#auth-basket'
-
-                        ">
-
-                      </use>
-
-                    </svg>
-
-                  </div>
-
-                  <div class="auth-switch-role-info">
-
-                    <strong>
-
-                      {{ isFarmerRegistration()
-
-                        ? 'Farmer account'
-
-                        : 'Customer account' }}
-
-                    </strong>
-
-                    <small>
-
-                      {{ isFarmerRegistration()
-
-                        ? 'Sell your harvest and grow your business.'
-
-                        : 'Discover and buy fresh local products.' }}
-
-                    </small>
-
-                  </div>
-
-                  <button
-
-                    type="button"
-
-                    class="auth-role-toggle"
-
-                    role="switch"
-
-                    aria-label="Register as a farmer"
-
-                    [attr.aria-checked]="isFarmerRegistration()"
-
-                    [class.farmer-active]="isFarmerRegistration()"
-
-                    (click)="toggleRegisterRole()">
-
-                    <span class="auth-role-toggle-thumb"></span>
-
+                  <button type="button" class="auth-role-option"
+                          [class.is-selected]="registerForm.controls.role.value === Role.CLIENT"
+                          [attr.aria-pressed]="registerForm.controls.role.value === Role.CLIENT"
+                          (click)="isTransporterRegistration() ? toggleTransporterRole() : (isFarmerRegistration() ? toggleRegisterRole() : null)">
+                    <span class="auth-role-option-head">
+                      <span class="auth-role-option-icon">
+                        <svg aria-hidden="true"><use href="#auth-basket"></use></svg>
+                      </span>
+                      <span class="auth-role-option-indicator" aria-hidden="true">
+                        <svg><use href="#auth-check"></use></svg>
+                      </span>
+                    </span>
+                    <strong>Customer</strong>
+                    <small>Buy fresh local produce.</small>
                   </button>
 
-                </div>
-
-                <div class="auth-switch-caption">
-
-                  Switch to
-
-                  <button
-
-                    type="button"
-
-                    (click)="toggleRegisterRole()">
-
-                    {{ isFarmerRegistration()
-
-                      ? 'Customer'
-
-                      : 'Farmer' }}
-
+                  <button type="button" class="auth-role-option"
+                          [class.is-selected]="registerForm.controls.role.value === Role.AGRICULTEUR"
+                          [attr.aria-pressed]="registerForm.controls.role.value === Role.AGRICULTEUR"
+                          (click)="!isFarmerRegistration() && toggleRegisterRole()">
+                    <span class="auth-role-option-head">
+                      <span class="auth-role-option-icon">
+                        <svg aria-hidden="true"><use href="#auth-tractor"></use></svg>
+                      </span>
+                      <span class="auth-role-option-indicator" aria-hidden="true">
+                        <svg><use href="#auth-check"></use></svg>
+                      </span>
+                    </span>
+                    <strong>Farmer</strong>
+                    <small>Sell your harvest.</small>
                   </button>
 
+                  <button type="button" class="auth-role-option"
+                          [class.is-selected]="registerForm.controls.role.value === Role.TRANSPORTEUR"
+                          [attr.aria-pressed]="registerForm.controls.role.value === Role.TRANSPORTEUR"
+                          (click)="!isTransporterRegistration() && toggleTransporterRole()">
+                    <span class="auth-role-option-head">
+                      <span class="auth-role-option-icon">
+                        <svg aria-hidden="true"><use href="#auth-truck"></use></svg>
+                      </span>
+                      <span class="auth-role-option-indicator" aria-hidden="true">
+                        <svg><use href="#auth-check"></use></svg>
+                      </span>
+                    </span>
+                    <strong>Transporter</strong>
+                    <small>Manage deliveries and vehicles.</small>
+                  </button>
                 </div>
-
               </div>
-              <!-- ==================== TRANSPORTER (AJOUT TRANSPORT) ==================== -->
 
-              <div class="auth-field">
-
-                <div class="auth-role-switch-card">
-
-                  <div class="auth-switch-role-icon">
-                    <svg aria-hidden="true">
-                      <use href="#auth-location"></use>
-                    </svg>
-                  </div>
-
-                  <div class="auth-switch-role-info">
-                    <strong>Transporter account</strong>
-                    <small>Deliver orders and manage your vehicles.</small>
-                  </div>
-
-                  <button
-                    type="button"
-                    class="auth-role-toggle"
-                    role="switch"
-                    aria-label="Register as a transporter"
-                    [attr.aria-checked]="isTransporterRegistration()"
-                    [class.farmer-active]="isTransporterRegistration()"
-                    (click)="toggleTransporterRole()">
-                    <span class="auth-role-toggle-thumb"></span>
-                  </button>
-
-                </div>
-
-              </div>
               <!-- ==================== NAME ==================== -->
 
               <div class="auth-field-grid">

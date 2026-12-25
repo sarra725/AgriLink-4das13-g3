@@ -506,7 +506,13 @@ async login(): Promise<void> {
 
     this.submittingRegistration.set(true);
 
+    console.log('Registration request:', {
+  ...request,
+  password: '[HIDDEN]'
+});
+
     this.session.register(request).subscribe({
+      
 
       next: () => {
 
