@@ -42,6 +42,8 @@ services:
       EUREKA_INSTANCE_HOSTNAME: localhost
       # RabbitMQ tourne sur le PC (docker-compose.yml de la racine, port 5672)
       RABBITMQ_HOST: host.docker.internal
+      # Keycloak tourne sur le PC (port 9090)
+      KEYCLOAK_ISSUER: http://host.docker.internal:9090/realms/agrilink
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

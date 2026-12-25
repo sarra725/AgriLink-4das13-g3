@@ -1,16 +1,18 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, forkJoin, map, of } from 'rxjs';
 import { URL_SANTE } from './sante-api.config';
+import { SessionService } from '../../services/session.service';
 import { Culture, Diagnostic, Ferme, Maladie, Plante, Regle, Symptome, SymptomePlante, Traitement } from './sante.models';
 
-/** Tous les appels au microservice Santé des cultures (http://localhost:8081). Pas de token. */
+/** Tous les appels au microservice Santé des cultures, à travers la Gateway. Le token est ajouté par l'interceptor. */
 @Injectable({ providedIn: 'root' })
 export class SanteService {
   private http = inject(HttpClient);
+  private session = inject(SessionService);
 
-  /** Numéro de l'agriculteur (choisi dans le menu de la page). */
-  readonly agriculteurId = signal(1);
+  /** Id de l'agriculteur connecté (le même que dans AuthService et exploitation-service). */
+  readonly agriculteurId = computed(() => this.session.user()?.id ?? 0);
 
   /** Diagnostic commencé que l'agriculteur veut continuer (bouton « Continuer » de l'historique). */
   readonly diagnosticAContinuer = signal<Diagnostic | null>(null);

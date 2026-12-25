@@ -1,8 +1,10 @@
 package tn.esprit.gestion_sante_des_cultures_service.client;
 
 import feign.FeignException;
+import feign.codec.DecodeException;
 import org.springframework.stereotype.Component;
 import tn.esprit.gestion_sante_des_cultures_service.common.exception.AccesRefuseException;
+import tn.esprit.gestion_sante_des_cultures_service.common.exception.ReponseIllisibleException;
 import tn.esprit.gestion_sante_des_cultures_service.common.exception.ResourceNotFoundException;
 import tn.esprit.gestion_sante_des_cultures_service.common.exception.ServiceIndisponibleException;
 import tn.esprit.gestion_sante_des_cultures_service.dto.FermeResume;
@@ -32,6 +34,9 @@ public class FermeClient {
             ferme = exploitationApi.ferme(farmId);
         } catch (FeignException.NotFound e) {
             throw ResourceNotFoundException.of("Ferme", farmId);
+        } catch (DecodeException e) {
+            // DecodeException est une FeignException : elle doit être attrapée avant
+            throw new ReponseIllisibleException("Réponse illisible de exploitation-service");
         } catch (FeignException e) {
             throw new ServiceIndisponibleException("exploitation-service ne répond pas : impossible de vérifier la ferme");
         }
@@ -44,6 +49,9 @@ public class FermeClient {
     public List<FermeResume> fermesDeLAgriculteur(Long idAgriculteur) {
         try {
             return exploitationApi.fermesDeLAgriculteur(idAgriculteur);
+        } catch (DecodeException e) {
+            // DecodeException est une FeignException : elle doit être attrapée avant
+            throw new ReponseIllisibleException("Réponse illisible de exploitation-service");
         } catch (FeignException e) {
             throw new ServiceIndisponibleException("exploitation-service ne répond pas : impossible de lire les fermes");
         }

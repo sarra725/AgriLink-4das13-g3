@@ -1,71 +1,71 @@
-<h1 class="sa-titre">Plantes</h1>
-<p class="sa-intro">Les plantes que l'agriculteur peut choisir pour un diagnostic. Une plante désactivée n'apparaît plus, mais l'historique est conservé.</p>
+<h1 class="sa-titre">Plants</h1>
+<p class="sa-intro">The plants a farmer can choose for a diagnosis. A deactivated plant no longer appears, but the history is kept.</p>
 @if (message()) { <div class="sa-ok" role="status">{{ message() }}</div> }
 @if (erreur()) { <div class="sa-alerte" role="alert">{{ erreur() }}</div> }
 
 <div class="info-card sa-carte">
-  <h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>{{ enEdition() ? 'Modifier : ' + enEdition()!.name : 'Nouvelle plante' }}</h3>
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg>{{ enEdition() ? 'Edit: ' + enEdition()!.name : 'New plant' }}</h3>
   <form #f (submit)="enregistrer($event, f)">
     <div class="row g-3">
       <div class="col-md-6">
-        <label class="form-label" for="name">Nom <span class="text-soil">*</span></label>
-        <input id="name" name="name" type="text" class="form-control" placeholder="Tomate" maxlength="150" required />
+        <label class="form-label" for="name">Name <span class="text-soil">*</span></label>
+        <input id="name" name="name" type="text" class="form-control" placeholder="Tomato" maxlength="150" required />
       </div>
       <div class="col-md-6">
-        <label class="form-label" for="scientificName">Nom scientifique</label>
+        <label class="form-label" for="scientificName">Scientific name</label>
         <input id="scientificName" name="scientificName" type="text" class="form-control" placeholder="Solanum lycopersicum" maxlength="150" />
       </div>
       <div class="col-md-6">
-        <label class="form-label" for="family">Famille</label>
+        <label class="form-label" for="family">Family</label>
         <input id="family" name="family" type="text" class="form-control" placeholder="Solanaceae" maxlength="100" />
       </div>
       <div class="col-md-6">
-        <label class="form-label" for="variety">Variété</label>
+        <label class="form-label" for="variety">Variety</label>
         <input id="variety" name="variety" type="text" class="form-control" placeholder="Roma" maxlength="100" />
       </div>
       <div class="col-md-6">
         <label class="form-label" for="description">Description</label>
-        <input id="description" name="description" type="text" class="form-control" placeholder="Culture maraîchère sous serre" />
+        <input id="description" name="description" type="text" class="form-control" placeholder="Greenhouse vegetable crop" />
       </div>
       <div class="col-md-6">
-        <label class="form-label" for="imageUrl">Adresse de l'image</label>
-        <input id="imageUrl" name="imageUrl" type="text" class="form-control" placeholder="https://exemple.com/tomate.jpg" maxlength="500" />
+        <label class="form-label" for="imageUrl">Image URL</label>
+        <input id="imageUrl" name="imageUrl" type="text" class="form-control" placeholder="https://example.com/tomato.jpg" maxlength="500" />
       </div>
     </div>
     <div class="d-flex gap-2 mt-4">
-      <button class="btn btn-straw" type="submit">{{ enEdition() ? 'Enregistrer les modifications' : 'Ajouter la plante' }}</button>
+      <button class="btn btn-straw" type="submit">{{ enEdition() ? 'Save changes' : 'Add the plant' }}</button>
       @if (enEdition()) {
-        <button class="btn btn-outline-green" type="button" (click)="annuler(f)">Annuler</button>
+        <button class="btn btn-outline-green" type="button" (click)="annuler(f)">Cancel</button>
       }
     </div>
   </form>
 </div>
 
 <div class="info-card">
-  <h3><svg aria-hidden="true" class="ico"><use href="#i-sprout"></use></svg>Plantes enregistrées</h3>
+  <h3><svg aria-hidden="true" class="ico"><use href="#i-sprout"></use></svg>Saved plants</h3>
   <div class="sa-tableau">
     <table class="price-table">
-      <thead><tr><th scope="col">Nom</th><th scope="col">Famille</th><th scope="col">Variété</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <thead><tr><th scope="col">Name</th><th scope="col">Family</th><th scope="col">Variety</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
       <tbody>
         @for (plante of plantes(); track plante.id) {
           <tr>
             <th scope="row">{{ plante.name }}<small>{{ plante.scientificName }}</small></th>
             <td>{{ plante.family }}</td>
             <td>{{ plante.variety }}</td>
-            <td><span class="sa-badge" [class.vert]="plante.active" [class.rouge]="!plante.active">{{ plante.active ? 'active' : 'désactivée' }}</span></td>
+            <td><span class="sa-badge" [class.vert]="plante.active" [class.rouge]="!plante.active">{{ plante.active ? 'active' : 'deactivated' }}</span></td>
             <td>
               <div class="sa-actions">
-                <button class="btn btn-outline-green btn-sm" type="button" (click)="modifier(plante, f)">Modifier</button>
+                <button class="btn btn-outline-green btn-sm" type="button" (click)="modifier(plante, f)">Edit</button>
                 @if (plante.active) {
-                  <button class="btn btn-outline-green btn-sm" type="button" (click)="desactiver(plante)">Désactiver</button>
+                  <button class="btn btn-outline-green btn-sm" type="button" (click)="desactiver(plante)">Deactivate</button>
                 } @else {
-                  <button class="btn btn-outline-green btn-sm" type="button" (click)="reactiver(plante)">Réactiver</button>
+                  <button class="btn btn-outline-green btn-sm" type="button" (click)="reactiver(plante)">Reactivate</button>
                 }
               </div>
             </td>
           </tr>
         } @empty {
-          <tr><td [attr.colspan]="5" class="sa-vide">Aucune plante. Ajoutez la première avec le formulaire.</td></tr>
+          <tr><td [attr.colspan]="5" class="sa-vide">No plants yet. Add the first one with the form.</td></tr>
         }
       </tbody>
     </table>

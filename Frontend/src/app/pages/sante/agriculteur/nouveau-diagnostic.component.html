@@ -2,78 +2,78 @@
 
   @if (d.status === 'IN_PROGRESS') {
     <!-- ==================== ÉTAPE 2 : COCHER LES SYMPTÔMES ==================== -->
-    <h1 class="sa-titre">Que voyez-vous sur la plante ?</h1>
-    <p class="sa-intro">Plante : <strong>{{ d.plantName }}</strong>. Cochez tout ce que vous observez, puis lancez le diagnostic.</p>
+    <h1 class="sa-titre">What do you see on the plant?</h1>
+    <p class="sa-intro">Plant: <strong>{{ d.plantName }}</strong>. Tick everything you see, then run the diagnosis.</p>
     @if (erreur()) { <div class="sa-alerte" role="alert">{{ erreur() }}</div> }
 
     <div class="info-card">
-      <h3><svg aria-hidden="true" class="ico"><use href="#i-leaf"></use></svg>Symptômes observés</h3>
+      <h3><svg aria-hidden="true" class="ico"><use href="#i-leaf"></use></svg>Observed symptoms</h3>
       @for (q of questions(); track q.id) {
         <label class="sa-choix">
           <input #c type="checkbox" [checked]="estCoche(q)" [disabled]="enCours()" (change)="basculer(q, c)" />
           <span><strong>{{ q.symptomName }}</strong><small>{{ q.helpText ?? '' }}</small></span>
         </label>
       } @empty {
-        <p>Le questionnaire de cette plante est vide. L'administrateur doit y ajouter des symptômes.</p>
+        <p>This plant's questionnaire is empty. The administrator must add symptoms to it.</p>
       }
       <div class="d-flex gap-2 flex-wrap mt-4">
-        <button class="btn btn-straw" type="button" (click)="lancer()" [disabled]="enCours() || d.observedSymptomIds.length === 0">Lancer le diagnostic</button>
-        <button class="btn btn-outline-green" type="button" (click)="recommencer()">Choisir une autre plante</button>
+        <button class="btn btn-straw" type="button" (click)="lancer()" [disabled]="enCours() || d.observedSymptomIds.length === 0">Run the diagnosis</button>
+        <button class="btn btn-outline-green" type="button" (click)="recommencer()">Choose another plant</button>
       </div>
     </div>
   } @else {
     <!-- ==================== ÉTAPE 3 : RÉSULTAT ==================== -->
-    <h1 class="sa-titre">Résultat du diagnostic</h1>
-    <p class="sa-intro">Plante : <strong>{{ d.plantName }}</strong>. Ce résultat est enregistré dans « Mes diagnostics ».</p>
+    <h1 class="sa-titre">Diagnosis result</h1>
+    <p class="sa-intro">Plant: <strong>{{ d.plantName }}</strong>. This result is saved in "My diagnoses".</p>
 
     <div class="info-card sa-carte">
-      <h3><svg aria-hidden="true" class="ico"><use href="#i-info"></use></svg>{{ d.results.length > 1 ? 'Maladies probables' : 'Maladie probable' }}</h3>
+      <h3><svg aria-hidden="true" class="ico"><use href="#i-info"></use></svg>{{ d.results.length > 1 ? 'Likely diseases' : 'Likely disease' }}</h3>
       <app-sante-resultat [diagnostic]="d" />
     </div>
-    <button class="btn btn-straw" type="button" (click)="recommencer()">Faire un autre diagnostic</button>
+    <button class="btn btn-straw" type="button" (click)="recommencer()">Make another diagnosis</button>
   }
 
 } @else {
   <!-- ==================== ÉTAPE 1 : CHOISIR LA PLANTE ==================== -->
-  <h1 class="sa-titre">Nouveau diagnostic</h1>
-  <p class="sa-intro">Choisissez la plante malade et la ferme où elle se trouve.</p>
+  <h1 class="sa-titre">New diagnosis</h1>
+  <p class="sa-intro">Choose the sick plant and the farm where it is.</p>
   @if (erreur()) { <div class="sa-alerte" role="alert">{{ erreur() }}</div> }
 
   <div class="info-card">
-    <h3><svg aria-hidden="true" class="ico"><use href="#i-tomato"></use></svg>Quelle plante est malade ?</h3>
+    <h3><svg aria-hidden="true" class="ico"><use href="#i-tomato"></use></svg>Which plant is sick?</h3>
     @if (charge() && fermes().length === 0) {
-      <div class="sa-alerte" role="alert">Aucune ferme n'est enregistrée pour l'agriculteur n° {{ agriculteurId() }}. Changez le numéro dans le menu, ou créez la ferme dans la gestion des exploitations.</div>
+      <div class="sa-alerte" role="alert">No farm is registered in your name. First create your farm in "Our Farm".</div>
     }
     <form #f (submit)="demarrer($event, f)">
       <div class="row g-3">
         <div class="col-md-6">
-          <label class="form-label" for="plantId">Plante <span class="text-soil">*</span></label>
+          <label class="form-label" for="plantId">Plant <span class="text-soil">*</span></label>
           <select id="plantId" name="plantId" class="form-select" required>
             @for (p of plantes(); track p.id) { <option [value]="p.id">{{ p.name }}</option> }
           </select>
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="farmId">Ma ferme <span class="text-soil">*</span></label>
+          <label class="form-label" for="farmId">My farm <span class="text-soil">*</span></label>
           <select #ferme id="farmId" name="farmId" class="form-select" required (change)="changerFerme(ferme)">
             @for (ferme of fermes(); track ferme.id) { <option [value]="ferme.id">{{ ferme.nom }}</option> }
           </select>
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="cultureId">Culture touchée (facultatif)</label>
+          <label class="form-label" for="cultureId">Affected crop (optional)</label>
           <select id="cultureId" name="cultureId" class="form-select">
-            <option value="">Aucune culture précise</option>
+            <option value="">No specific crop</option>
             @for (c of cultures(); track c.id) {
               <option [value]="c.id">{{ c.typeCulture }}{{ c.variete ? ' ' + c.variete : '' }}{{ c.nomParcelle ? ' - ' + c.nomParcelle : '' }}</option>
             }
           </select>
-          <small class="text-muted">Si vous choisissez une culture, la ferme est prévenue de la maladie trouvée.</small>
+          <small class="text-muted">If you choose a crop, the farm is notified of the disease found.</small>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="notes">Notes</label>
-          <input id="notes" name="notes" class="form-control" maxlength="2000" placeholder="Plants du fond de la serre" />
+          <input id="notes" name="notes" class="form-control" maxlength="2000" placeholder="Plants at the back of the greenhouse" />
         </div>
       </div>
-      <button class="btn btn-straw mt-4" type="submit" [disabled]="enCours() || fermes().length === 0 || plantes().length === 0">Démarrer le diagnostic</button>
+      <button class="btn btn-straw mt-4" type="submit" [disabled]="enCours() || fermes().length === 0 || plantes().length === 0">Start the diagnosis</button>
     </form>
   </div>
 }

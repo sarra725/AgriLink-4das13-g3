@@ -34,7 +34,7 @@ export class MesDiagnosticsComponent implements OnInit {
       return '';
     }
     if (diagnostic.results.length === 0) {
-      return 'Aucune maladie identifiée';
+      return 'No disease identified';
     }
     return diagnostic.results
       .map(r => r.diseaseName + ' ' + pourcentage(r.matchPercentage))
