@@ -37,6 +37,15 @@ export const routes: Routes = [
     // Gestion des exploitations
     { path: 'exploitation', canActivate: [exploitationGuard],
         loadChildren: () => import('./exploitation/exploitation.routes').then(m => m.EXPLOITATION_ROUTES) },
+        // ==================== ADMIN DASHBOARD ====================
+
+{
+  path: 'admin',
+
+  loadComponent: () =>
+    import('./pages/Admin/admin.page')
+      .then(m => m.AdminPageComponent)
+},
 
     { path: '**', redirectTo: '' },
 ];

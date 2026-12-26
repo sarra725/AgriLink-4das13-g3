@@ -1,0 +1,198 @@
+<div class="ag-admin">
+  @if (mobileOpen) { <button class="ag-mobile-mask" aria-label="Close navigation" (click)="mobileOpen = false"></button> }
+  <aside class="ag-sidebar" [class.ag-open]="mobileOpen">
+    <a class="ag-brand" routerLink="/" aria-label="AgriLink home">
+      <span class="ag-logo" aria-hidden="true"><i></i></span>
+      <span><strong>AgriLink</strong><small>Administration</small></span>
+    </a>
+    <div class="ag-sidebar-body">
+      <div class="ag-nav-label">WORKSPACE</div>
+      <nav aria-label="Admin navigation">
+        @for (item of nav; track item.id) {
+          <button class="ag-nav-item" [class.ag-selected]="view === item.id" [attr.aria-current]="view === item.id ? 'page' : null" (click)="navigate(item.id)">
+            <span class="ag-nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.label }}</span>
+            @if (item.id === 'users' && pendingCount) { <span class="ag-nav-count">{{ pendingCount }}</span> }
+          </button>
+        }
+      </nav>
+    </div>
+    <div class="ag-side-bottom">
+      <div class="ag-demo-note"><span class="ag-demo-dot"></span><div><strong>Demo workspace</strong><small>Local, fictional data only</small></div></div>
+      <a class="ag-home-link" routerLink="/">← Back to AgriLink</a>
+    </div>
+  </aside>
+
+  <div class="ag-workspace">
+    <header class="ag-topbar">
+      <div class="ag-top-left">
+        <button class="ag-mobile-toggle" aria-label="Open navigation" (click)="mobileOpen = true">☰</button>
+        <span class="ag-crumb">Administration <span>/</span> <strong>{{ pageTitle }}</strong></span>
+      </div>
+      <div class="ag-top-right">
+        <span class="ag-demo-badge"><i></i> Static demo</span>
+        <div class="ag-admin-profile"><span class="ag-admin-avatar">AD</span><div><strong>Demo Admin</strong><small>Administrator</small></div></div>
+      </div>
+    </header>
+
+    <main class="ag-main">
+      @if (view === 'overview') {
+        <section class="ag-hero">
+          <div class="ag-hero-content">
+            <p>AGRI LINK / ADMINISTRATION</p>
+            <h1>Platform overview</h1>
+            <span>Monitor your community, accounts and the activity of every AgriLink service.</span>
+            <button class="ag-hero-button" (click)="navigate('users')">Manage users <span>→</span></button>
+          </div>
+          <div class="ag-hero-image" aria-hidden="true"></div>
+        </section>
+
+        <section class="ag-kpi-grid" aria-label="User statistics">
+          <article class="ag-kpi"><div class="ag-kpi-top"><span>Total users</span><span class="ag-kpi-icon ag-green">♙</span></div><strong>{{ users.length }}</strong><div class="ag-kpi-foot"><span class="ag-dot ag-dot-green"></span> Across {{ roles.length }} roles</div></article>
+          <article class="ag-kpi"><div class="ag-kpi-top"><span>Active accounts</span><span class="ag-kpi-icon ag-lime">✓</span></div><strong>{{ activeCount }}</strong><div class="ag-kpi-foot"><span class="ag-dot ag-dot-green"></span> {{ activePercent }}% of users</div></article>
+          <article class="ag-kpi"><div class="ag-kpi-top"><span>Pending review</span><span class="ag-kpi-icon ag-gold">◷</span></div><strong>{{ pendingCount }}</strong><button class="ag-text-link" (click)="reviewPending()">Review accounts →</button></article>
+          <article class="ag-kpi"><div class="ag-kpi-top"><span>Inactive accounts</span><span class="ag-kpi-icon ag-soil">−</span></div><strong>{{ inactiveCount }}</strong><div class="ag-kpi-foot">Currently disabled</div></article>
+        </section>
+
+        <div class="ag-charts">
+          <section class="ag-panel ag-trend">
+            <div class="ag-panel-heading"><div><h2>Orders & deliveries</h2><p>Illustrative service activity</p></div>
+              <div class="ag-segment" aria-label="Chart period"><button [class.ag-current]="period === 'week'" [attr.aria-pressed]="period === 'week'" (click)="period = 'week'">7 days</button><button [class.ag-current]="period === 'month'" [attr.aria-pressed]="period === 'month'" (click)="period = 'month'">30 days</button></div>
+            </div>
+            <div class="ag-chart-totals"><div><span><i class="ag-chart-dot ag-orders"></i> Orders</span><strong>{{ chartOrders }}</strong></div><div><span><i class="ag-chart-dot ag-deliveries"></i> Deliveries</span><strong>{{ chartDeliveries }}</strong></div></div>
+            <div class="ag-chart-area" aria-label="Bar chart of orders and deliveries">
+              @for (point of trend; track point.label) {
+                <div class="ag-bar-group">
+                  <div class="ag-bars">
+                    <div class="ag-bar ag-orders" [style.height]="barHeight(point.orders)" [title]="point.label + ': ' + point.orders + ' orders'"><span>{{ point.orders }}</span></div>
+                    <div class="ag-bar ag-deliveries" [style.height]="barHeight(point.deliveries)" [title]="point.label + ': ' + point.deliveries + ' deliveries'"><span>{{ point.deliveries }}</span></div>
+                  </div>
+                  <span class="ag-bar-label">{{ point.label }}</span>
+                </div>
+              }
+            </div>
+          </section>
+          <section class="ag-panel ag-role-panel">
+            <div class="ag-panel-heading"><div><h2>User distribution</h2><p>Accounts by role</p></div><button class="ag-text-link" (click)="navigate('roles')">All roles →</button></div>
+            <div class="ag-donut" [style.background]="roleGradient"><div><strong>{{ users.length }}</strong><small>Total users</small></div></div>
+            <div class="ag-role-list">
+              @for (role of roles; track role.value) {
+                <button class="ag-role-row" (click)="filterByRole(role.value)"><i [style.background]="roleColors[role.value]"></i><span>{{ role.label }}</span><strong>{{ roleCount(role.value) }}</strong></button>
+              }
+            </div>
+          </section>
+        </div>
+
+        <div class="ag-bottom-grid">
+          <section class="ag-panel">
+            <div class="ag-panel-heading"><div><h2>Recent users</h2><p>Latest registered accounts</p></div><button class="ag-text-link" (click)="navigate('users')">View all →</button></div>
+            <div class="ag-recent-list">
+              @for (user of recentUsers; track user.id) {
+                <button class="ag-recent-row" (click)="openDetail(user)"><span class="ag-user-avatar" [style.background]="roleColors[user.role]">{{ initials(user) }}</span><span class="ag-person"><strong>{{ fullName(user) }}</strong><small>{{ roleLabel(user.role) }}</small></span><span class="ag-status" [class]="'ag-status ag-status-' + user.status.toLowerCase()">{{ statusLabel(user.status) }}</span><span class="ag-chevron">›</span></button>
+              } @empty { <p class="ag-empty">No users yet.</p> }
+            </div>
+          </section>
+          <section class="ag-panel">
+            <div class="ag-panel-heading"><div><h2>Service overview</h2><p>Simulated operational totals</p></div><button class="ag-text-link" (click)="navigate('modules')">See statistics →</button></div>
+            @for (module of modules; track module.name) {
+              <div class="ag-service-row"><span class="ag-service-dot" [style.background]="module.color"></span><span>{{ module.name }}</span><strong>{{ module.primary }} <small>{{ module.unit }}</small></strong></div>
+            }
+          </section>
+        </div>
+      }
+
+      @if (view === 'users') {
+        <section class="ag-page-heading"><div><h1>User management</h1><p>Review profiles, account status and access roles.</p></div><button class="ag-primary" (click)="openAdd()">+ Add user</button></section>
+        <div class="ag-user-mini-grid">
+          <div><small>Total users</small><strong>{{ users.length }}</strong></div><div><small>Active</small><strong>{{ activeCount }}</strong></div><div><small>Pending</small><strong>{{ pendingCount }}</strong></div><div><small>Inactive</small><strong>{{ inactiveCount }}</strong></div>
+        </div>
+        <section class="ag-panel ag-user-panel">
+          <div class="ag-panel-heading"><div><h2>All accounts</h2><p>{{ filteredUsers.length }} matching users</p></div><button class="ag-secondary" (click)="exportUsers()">↓ Export CSV</button></div>
+          <div class="ag-filters">
+            <label class="ag-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search users" placeholder="Search name, email, city..." [(ngModel)]="query" (ngModelChange)="resetPage()"></label>
+            <select aria-label="Filter by role" [(ngModel)]="roleFilter" (ngModelChange)="resetPage()"><option value="ALL">All roles</option>@for (role of roles; track role.value) { <option [ngValue]="role.value">{{ role.label }}</option> }</select>
+            <select aria-label="Filter by status" [(ngModel)]="statusFilter" (ngModelChange)="resetPage()"><option value="ALL">All statuses</option>@for (status of statuses; track status) { <option [ngValue]="status">{{ statusLabel(status) }}</option> }</select>
+            <select aria-label="Sort users" [(ngModel)]="sort" (ngModelChange)="resetPage()"><option value="recent">Newest first</option><option value="name">Name A–Z</option><option value="role">By role</option></select>
+            <button class="ag-text-link" (click)="clearFilters()">Reset</button>
+          </div>
+          <div class="ag-table-scroll">
+            <table class="ag-table"><thead><tr><th>User</th><th>Role</th><th>Location</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody>
+              @for (user of visibleUsers; track user.id) {
+                <tr><td><button class="ag-table-person" (click)="openDetail(user)"><span class="ag-user-avatar" [style.background]="roleColors[user.role]">{{ initials(user) }}</span><span class="ag-person"><strong>{{ fullName(user) }}</strong><small>{{ user.email }}</small></span></button></td><td><span class="ag-role-chip" [style.border-left-color]="roleColors[user.role]">{{ roleLabel(user.role) }}</span></td><td>{{ user.location || '—' }}</td><td><span class="ag-status" [class]="'ag-status ag-status-' + user.status.toLowerCase()">{{ statusLabel(user.status) }}</span></td><td class="ag-nowrap">{{ formatDate(user.joined) }}</td><td><div class="ag-row-actions"><button class="ag-text-link" (click)="openDetail(user)">View</button><button class="ag-text-link" (click)="openEdit(user)">Edit</button></div></td></tr>
+              } @empty { <tr><td colspan="6"><div class="ag-empty">No matching users.<br><button class="ag-text-link" (click)="clearFilters()">Clear filters</button></div></td></tr> }
+            </tbody></table>
+          </div>
+          <div class="ag-pagination"><span>{{ filteredUsers.length ? (page - 1) * pageSize + 1 : 0 }}–{{ page * pageSize > filteredUsers.length ? filteredUsers.length : page * pageSize }} of {{ filteredUsers.length }} users</span><div><button class="ag-secondary" [disabled]="page === 1" (click)="changePage(-1)">← Previous</button><span>{{ page }} / {{ totalPages }}</span><button class="ag-secondary" [disabled]="page === totalPages" (click)="changePage(1)">Next →</button></div></div>
+        </section>
+      }
+
+      @if (view === 'roles') {
+        <section class="ag-page-heading"><div><h1>Roles & access</h1><p>Explore the four platform roles and manage their assigned accounts.</p></div></section>
+        <div class="ag-role-cards">
+          @for (role of roles; track role.value) {
+            <article class="ag-panel ag-role-card"><div class="ag-role-card-top"><span class="ag-role-symbol" [style.background]="roleColors[role.value]">{{ role.label.charAt(0) }}</span><span class="ag-count">{{ roleCount(role.value) }} accounts</span></div><h2>{{ role.label }}</h2><p>{{ role.description }}</p><h3>Typical capabilities</h3><ul>@for (permission of role.permissions; track permission) { <li><span>✓</span>{{ permission }}</li> }</ul><button class="ag-secondary ag-full" (click)="filterByRole(role.value)">View {{ role.label.toLowerCase() }} accounts →</button></article>
+          }
+        </div>
+        <p class="ag-help-note">Role descriptions are illustrative. Real authorization must be enforced by the backend and identity provider.</p>
+      }
+
+      @if (view === 'modules') {
+        <section class="ag-page-heading"><div><h1>Platform statistics</h1><p>Overview of AgriLink’s five modules. Figures are fictional.</p></div></section>
+        <div class="ag-module-grid">
+          @for (module of modules; track module.name) {
+            <article class="ag-panel ag-module-card" [style.border-top-color]="module.color"><div class="ag-module-icon" [style.background]="module.color">{{ module.name.charAt(0) }}</div><h2>{{ module.name }}</h2><p>{{ module.description }}</p><strong>{{ module.primary }} <span>{{ module.unit }}</span></strong><div class="ag-module-foot">{{ module.secondary }}</div></article>
+          }
+        </div>
+        <section class="ag-panel ag-performance"><div class="ag-panel-heading"><div><h2>Delivery completion</h2><p>Illustrative totals across simulated orders and deliveries</p></div><b>71 / 89</b></div><div class="ag-progress"><div style="width:79.775%"></div></div><p>79.8% of deliveries completed in the demonstration dataset.</p></section>
+      }
+
+      @if (view === 'activity') {
+        <section class="ag-page-heading"><div><h1>Activity log</h1><p>Review administrative actions performed in this demo workspace.</p></div></section>
+        <section class="ag-panel">
+          <div class="ag-panel-heading"><div><h2>Recent events</h2><p>{{ visibleActivity.length }} events</p></div><select aria-label="Filter activity" [(ngModel)]="activityFilter"><option value="ALL">All events</option><option value="USER">User changes</option><option value="ROLE">Role changes</option><option value="SYSTEM">System actions</option></select></div>
+          @for (event of visibleActivity; track event.id) {
+            <div class="ag-activity-row"><span class="ag-activity-icon">{{ event.category === 'ROLE' ? '◇' : event.category === 'SYSTEM' ? '▦' : '♙' }}</span><div><strong>{{ event.title }}</strong><small>{{ event.detail }}</small></div><span class="ag-activity-date">{{ event.date | date:'d MMM y, HH:mm' }}</span></div>
+          } @empty { <p class="ag-empty">No matching activity.</p> }
+        </section>
+      }
+
+      <footer class="ag-footer"><span>AgriLink Administration</span><span>Static demonstration · Changes reset on reload</span></footer>
+    </main>
+  </div>
+
+  @if (dialog) {
+    <div class="ag-overlay" (click)="closeDialog()">
+      <section class="ag-dialog" role="dialog" aria-modal="true" aria-labelledby="ag-dialog-title" (click)="$event.stopPropagation()">
+        <header class="ag-dialog-header"><h2 id="ag-dialog-title">{{ dialog === 'add' ? 'Add user' : dialog === 'edit' ? 'Edit user' : dialog === 'delete' ? 'Delete user?' : 'User profile' }}</h2><button class="ag-close" aria-label="Close dialog" (click)="closeDialog()">×</button></header>
+        @if (dialog === 'detail' && selected) {
+          @if (selected; as user) {
+            <div class="ag-dialog-body">
+              <div class="ag-profile-hero"><span class="ag-user-avatar ag-large-avatar" [style.background]="roleColors[user.role]">{{ initials(user) }}</span><div><h3>{{ fullName(user) }}</h3><p>{{ roleLabel(user.role) }} · #{{ user.id }}</p></div><span [class]="'ag-status ag-status-' + user.status.toLowerCase()">{{ statusLabel(user.status) }}</span></div>
+              <dl class="ag-details"><div><dt>Email</dt><dd>{{ user.email }}</dd></div><div><dt>Phone</dt><dd>{{ user.phone || '—' }}</dd></div><div><dt>Location</dt><dd>{{ user.location || '—' }}</dd></div><div><dt>Organization</dt><dd>{{ user.organization || '—' }}</dd></div><div><dt>Role</dt><dd>{{ roleLabel(user.role) }}</dd></div><div><dt>Member since</dt><dd>{{ formatDate(user.joined) }}</dd></div></dl>
+              <div class="ag-dialog-actions"><button class="ag-danger-outline" (click)="askDelete(user)">Delete</button><button class="ag-secondary" (click)="toggleStatus(user)">{{ user.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}</button><button class="ag-primary" (click)="openEdit(user)">Edit profile</button></div>
+            </div>
+          }
+        }
+        @if ((dialog === 'edit' || dialog === 'add') && draft) {
+          <form class="ag-dialog-body" (ngSubmit)="saveUser()">
+            <div class="ag-form-grid">
+              <label>First name *<input name="firstName" [(ngModel)]="draft.firstName" required></label>
+              <label>Last name *<input name="lastName" [(ngModel)]="draft.lastName" required></label>
+              <label class="ag-span">Email address *<input type="email" name="email" [(ngModel)]="draft.email" required></label>
+              <label>Phone<input name="phone" [(ngModel)]="draft.phone" placeholder="+216 ..."></label>
+              <label>Location<input name="location" [(ngModel)]="draft.location"></label>
+              <label class="ag-span">Organization<input name="organization" [(ngModel)]="draft.organization"></label>
+              <label>Role<select name="role" [(ngModel)]="draft.role">@for (role of roles; track role.value) { <option [ngValue]="role.value">{{ role.label }}</option> }</select></label>
+              <label>Status<select name="status" [(ngModel)]="draft.status">@for (status of statuses; track status) { <option [ngValue]="status">{{ statusLabel(status) }}</option> }</select></label>
+            </div>
+            @if (formError) { <p class="ag-form-error" role="alert">{{ formError }}</p> }
+            <div class="ag-dialog-actions"><button type="button" class="ag-secondary" (click)="closeDialog()">Cancel</button><button type="submit" class="ag-primary">{{ dialog === 'add' ? 'Create user' : 'Save changes' }}</button></div>
+          </form>
+        }
+        @if (dialog === 'delete' && selected) {
+          <div class="ag-dialog-body"><p>Remove <strong>{{ fullName(selected) }}</strong> from the demonstration user list? This will affect only the local mock data.</p><div class="ag-dialog-actions"><button class="ag-secondary" (click)="closeDialog()">Cancel</button><button class="ag-danger" (click)="deleteUser()">Delete user</button></div></div>
+        }
+      </section>
+    </div>
+  }
+  @if (notice) { <div class="ag-toast" role="status"><span>✓</span>{{ notice }}<button aria-label="Dismiss notification" (click)="notice = ''">×</button></div> }
+</div>
