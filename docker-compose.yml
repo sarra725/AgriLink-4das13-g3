@@ -1,23 +1,92 @@
+# =====================================================================
+#  AgriLink — application complète (docker compose up -d --build)
+#  Ordre (tableau du prof) : ① Eureka  ② bases + RabbitMQ + Keycloak
+#                            ③ microservices  ④ Gateway  ⑤ Front
+# =====================================================================
 services:
+
+  # ---------------------------------------------------------------- ②
+  # MySQL : exploitation-service + FarmShopService (root sans mot de passe, comme en local)
+  mysqldb:
+    image: mysql:8.0
+    container_name: agrilink-mysql
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3307:3306"          # 3307 côté PC pour ne pas gêner un MySQL/XAMPP local
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # PostgreSQL : Keycloak (keycloak_db) + AuthService (auth_db) — script Backend/Keycloak/init.sql
+  postgres:
+    image: postgres:16
+    container_name: agrilink-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./Backend/Keycloak/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # PostgreSQL : publication-service
   publication-postgres:
     image: postgres:16-alpine
     container_name: agrilink-publication-postgres
     environment:
-      POSTGRES_DB: ${DB_NAME:agrilink_publication}
-      POSTGRES_USER: ${DB_USER:postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:postgres}
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: agrilink_publication
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     volumes:
-      - publication_postgres_data:/var/lib/postgresql/data
+      - publication_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:postgres} -d ${DB_NAME:agrilink_publication}"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agrilink_publication"]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 20
+    restart: unless-stopped
 
+  # PostgreSQL : health-service (santé des cultures)
+  health-postgres:
+    image: postgres:16
+    container_name: agrilink-health-postgres
+    environment:
+      POSTGRES_DB: crop_health_db
+      POSTGRES_USER: health_user
+      POSTGRES_PASSWORD: health_pwd
+    volumes:
+      - health_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U health_user -d crop_health_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # MongoDB : transport-service
+  mongodb:
+    image: mongo:7
+    container_name: agrilink-mongo
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  # RabbitMQ : communications asynchrones (AMQP) — console sur http://localhost:15672 (guest/guest)
   rabbitmq:
-    image: rabbitmq:3-management-alpine
+    image: rabbitmq:3-management
     container_name: agrilink-rabbitmq
     ports:
       - "5672:5672"
@@ -26,29 +95,215 @@ services:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+    restart: unless-stopped
+
+  # Keycloak : realm agrilink importé depuis Backend/Keycloak/realm.json
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.0
+    container_name: agrilink-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
+      KC_DB_USERNAME: keycloak_user
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KC_HOSTNAME: http://localhost:9090      # les tokens restent émis par "localhost:9090", comme en local
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true" # les conteneurs peuvent l'appeler via http://keycloak:8080
+    ports:
+      - "9090:8080"
+    volumes:
+      - ./Backend/Keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- ①
+  eureka-server:
+    build: ./Backend/EurekaServer/eureka
+    image: malek426/agrilink-eureka:1.0
+    container_name: agrilink-eureka
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- ③
+  auth-service:
+    build: ./Backend/AuthService/AuthService
+    image: malek426/agrilink-auth:1.0
+    container_name: agrilink-auth
+    ports:
+      - "8086:8086"
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      AUTH_DB_URL: jdbc:postgresql://postgres:5432/auth_db
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+      KEYCLOAK_ISSUER: http://localhost:9090/realms/agrilink
+      KEYCLOAK_JWKS: http://keycloak:8080/realms/agrilink/protocol/openid-connect/certs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    restart: on-failure
+
+  exploitation-service:
+    build: ./Backend/exploitation-service
+    image: malek426/agrilink-exploitation:1.0
+    container_name: agrilink-exploitation
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/agrilink_exploitation?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      EUREKA_INSTANCE_PREFERIPADDRESS: "false"       # remplace eureka.instance.ip-address=127.0.0.1 (inchangé en local)
+      EUREKA_INSTANCE_HOSTNAME: exploitation-service
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:9090/realms/agrilink
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/agrilink/protocol/openid-connect/certs
+    depends_on:
+      mysqldb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  farmshop-service:
+    build: ./Backend/FarmShopService
+    image: malek426/agrilink-farmshop:1.0
+    container_name: agrilink-farmshop
+    ports:
+      - "8084:8084"          # le front charge les images des produits directement sur ce port
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/farmshop_db?createDatabaseIfNotExist=true&serverTimezone=UTC
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      AGRILINK_AUTH_BASEURL: http://auth-service:8086
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:9090/realms/agrilink
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/agrilink/protocol/openid-connect/certs
+    depends_on:
+      mysqldb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  transport-service:
+    build: ./Backend/transport-service
+    image: malek426/agrilink-transport:1.0
+    container_name: agrilink-transport
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_MONGODB_URI: mongodb://mongodb:27017/transport_db
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/transport_db
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:9090/realms/agrilink
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/agrilink/protocol/openid-connect/certs
+    depends_on:
+      mongodb:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  health-service:
+    build: ./Backend/gestion-sante-des-cultures-service
+    image: malek426/agrilink-health:1.0
+    container_name: agrilink-health
+    ports:
+      - "8081:8081"
+    environment:
+      TZ: Africa/Tunis
+      HEALTH_DB_URL: jdbc:postgresql://health-postgres:5432/crop_health_db
+      HEALTH_DB_USER: health_user
+      HEALTH_DB_PASSWORD: health_pwd
+      EUREKA_URL: http://eureka-server:8761/eureka
+      RABBITMQ_HOST: rabbitmq
+      KEYCLOAK_ISSUER: http://localhost:9090/realms/agrilink
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/agrilink/protocol/openid-connect/certs
+    depends_on:
+      health-postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: on-failure
 
   publication-service:
-    build:
-      context: ./Backend/publication-service
-    container_name: agrilink-publication-service
+    build: ./Backend/publication-service
+    image: malek426/agrilink-publication:1.0
+    container_name: agrilink-publication
     ports:
       - "8087:8087"
     environment:
       SERVER_PORT: 8087
       DB_HOST: publication-postgres
       DB_PORT: 5432
-      DB_NAME: ${DB_NAME:agrilink_publication}
-      DB_USER: ${DB_USER:postgres}
-      DB_PASSWORD: ${DB_PASSWORD:postgres}
+      DB_NAME: agrilink_publication
+      DB_USER: postgres
+      DB_PASSWORD: postgres
       RABBITMQ_HOST: rabbitmq
-      RABBITMQ_PORT: 5672
-      EUREKA_URL: http://host.docker.internal:8761/eureka
+      EUREKA_URL: http://eureka-server:8761/eureka
+      KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/agrilink
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/agrilink/protocol/openid-connect/certs
     depends_on:
       publication-postgres:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  # ---------------------------------------------------------------- ④
+  api-gateway:
+    build: ./Backend/Gateway
+    image: malek426/agrilink-gateway:1.0
+    container_name: agrilink-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"serviceUrl":{"defaultZone":"http://eureka-server:8761/eureka/"}}}}'
+    depends_on:
+      - eureka-server
+      - auth-service
+      - exploitation-service
+      - farmshop-service
+      - transport-service
+      - health-service
+      - publication-service
+    restart: on-failure
+
+  # ---------------------------------------------------------------- ⑤
+  frontend:
+    build: ./Frontend
+    image: malek426/agrilink-frontend:1.0
+    container_name: agrilink-frontend
+    ports:
+      - "4200:80"            # http://localhost:4200 ; le navigateur appelle la Gateway sur localhost:8080
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
 
 volumes:
-  publication_postgres_data:
+  mysql_data:
+  postgres_data:
+  publication_data:
+  health_data:
+  mongo_data:
