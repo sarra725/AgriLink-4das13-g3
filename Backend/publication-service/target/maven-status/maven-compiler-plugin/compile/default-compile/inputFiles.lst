@@ -4,6 +4,7 @@ C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\m
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\common\exception\ResourceNotFoundException.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\config\DataInitializer.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\config\RabbitConfig.java
+C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\config\WebSocketConfig.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\controller\PostController.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\dto\CommentaireRequest.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\dto\CommentaireResponse.java
@@ -14,8 +15,11 @@ C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\m
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\entity\Commentaire.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\entity\Favoris.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\entity\Like.java
+C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\entity\ModerationReport.java
+C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\entity\Notification.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\entity\Post.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\entity\User.java
+C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\entity\UserReputation.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\mapper\PublicationMapper.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\messaging\PublicationCreatedEvent.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\messaging\PublicationEventPublisher.java
@@ -23,8 +27,13 @@ C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\m
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\repository\CommentaireRepository.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\repository\FavorisRepository.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\repository\LikeRepository.java
+C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\repository\ModerationReportRepository.java
+C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\repository\NotificationRepository.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\repository\PostRepository.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\repository\UserRepository.java
+C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\repository\UserReputationRepository.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\security\GatewayHeaderAuthFilter.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\security\SecurityConfig.java
+C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\service\IntelligenceService.java
+C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\service\NotificationService.java
 C:\Users\Youssef Boumallala\AgriLink-4das13-g3\Backend\publication-service\src\main\java\com\agrilink\publication\service\PostService.java

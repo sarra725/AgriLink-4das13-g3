@@ -7,11 +7,24 @@ export interface PostResponse {
   titre: string;
   contenu: string;
   datePublication: string;
+  dateModification?: string;
+  modifie?: boolean;
+  brouillon?: boolean;
   populaire: number;
+  vues?: number;
   userId: number;
+  authorSubject?: string;
+  authorName?: string;
+  authorRole?: string;
+  categorie?: string;
+  hashtags?: string;
+  images?: string[];
+  meilleureReponseId?: number;
+  moderationStatus?: string;
   commentairesCount: number;
   likesCount: number;
   favorisCount: number;
+  popularityScore?: number;
 }
 
 export interface PageResponse<T> {
@@ -27,7 +40,12 @@ export interface CommentaireResponse {
   contenu: string;
   dateCommentaire: string;
   userId: number;
+  authorSubject?: string;
+  authorName?: string;
   postId: number;
+  parentId?: number;
+  likesCount?: number;
+  modifie?: boolean;
 }
 
 export interface LikeResponse {
@@ -66,12 +84,35 @@ export class CommunityService {
     return this.http.get<PostResponse>(`${this.baseUrl}/${id}`);
   }
 
-  createPost(titre: string, contenu: string): Observable<PostResponse> {
+  createPost(
+    titre: string,
+    contenu: string,
+    categorie?: string,
+    hashtags?: string,
+    images?: string[],
+    brouillon = false
+  ): Observable<PostResponse> {
     return this.http.post<PostResponse>(
       this.baseUrl,
-      { titre, contenu },
+      { titre, contenu, categorie, hashtags, images, brouillon },
       { headers: this.getHeaders() }
     );
+  }
+
+  getTrendingPosts(): Observable<PostResponse[]> {
+    return this.http.get<PostResponse[]>(`${this.baseUrl}/trending`);
+  }
+
+  getSimilarPosts(postId: number): Observable<PostResponse[]> {
+    return this.http.get<PostResponse[]>(`${this.baseUrl}/${postId}/similar`);
+  }
+
+  getStats(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/stats`);
+  }
+
+  suggestHashtags(text: string): Observable<string[]> {
+    return this.http.post<string[]>(`${this.baseUrl}/ai/suggest-hashtags`, { text });
   }
 
   updatePost(id: number, titre: string, contenu: string): Observable<PostResponse> {

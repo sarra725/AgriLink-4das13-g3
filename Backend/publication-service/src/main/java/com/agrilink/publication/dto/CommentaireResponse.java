@@ -7,6 +7,11 @@ public record CommentaireResponse(
         String contenu,
         LocalDateTime dateCommentaire,
         Long userId,
-        Long postId
+        String authorSubject,
+        String authorName,
+        Long postId,
+        Long parentId,
+        int likesCount,
+        boolean modifie
 ) {
 }

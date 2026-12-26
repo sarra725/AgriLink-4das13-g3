@@ -14,7 +14,9 @@ import com.agrilink.publication.messaging.PublicationEventPublisher;
 import com.agrilink.publication.repository.CommentaireRepository;
 import com.agrilink.publication.repository.FavorisRepository;
 import com.agrilink.publication.repository.LikeRepository;
+import com.agrilink.publication.repository.ModerationReportRepository;
 import com.agrilink.publication.repository.PostRepository;
+import com.agrilink.publication.repository.UserReputationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -33,28 +35,48 @@ public class PostService {
     private final CommentaireRepository commentaireRepository;
     private final LikeRepository likeRepository;
     private final FavorisRepository favorisRepository;
+    private final UserReputationRepository reputationRepository;
+    private final ModerationReportRepository reportRepository;
     private final PublicationMapper mapper;
     private final PublicationEventPublisher eventPublisher;
+    private final NotificationService notificationService;
+    private final IntelligenceService intelligenceService;
 
     @Transactional
     public PostResponse createPost(PostRequest request, Long userId) {
+        String categorie = (request.categorie() != null && !request.categorie().isBlank())
+                ? request.categorie()
+                : intelligenceService.classifyCategory(request.titre() + " " + request.contenu());
+        String status = intelligenceService.isToxicOrSpam(request.titre() + " " + request.contenu())
+                ? "PENDING"
+                : "APPROVED";
+
         Post post = Post.builder()
                 .titre(request.titre())
                 .contenu(request.contenu())
+                .categorie(categorie)
+                .hashtags(request.hashtags())
+                .images(request.images() != null ? new java.util.ArrayList<>(request.images()) : new java.util.ArrayList<>())
+                .brouillon(Boolean.TRUE.equals(request.brouillon()))
+                .moderationStatus(status)
                 .datePublication(LocalDateTime.now())
                 .populaire(0)
                 .userId(userId)
+                .authorSubject(String.valueOf(userId))
                 .build();
 
         Post saved = postRepository.save(post);
         log.info("Created post id={} by userId={}", saved.getId(), userId);
 
-        eventPublisher.publishPublicationCreated(new PublicationCreatedEvent(
-                saved.getId(),
-                saved.getUserId(),
-                saved.getTitre(),
-                saved.getDatePublication()
-        ));
+        if (!saved.isBrouillon()) {
+            awardReputation(String.valueOf(userId), "Membre #" + userId, 5);
+            eventPublisher.publishPublicationCreated(new PublicationCreatedEvent(
+                    saved.getId(),
+                    saved.getUserId(),
+                    saved.getTitre(),
+                    saved.getDatePublication()
+            ));
+        }
 
         return mapper.toPostResponse(saved, 0L, 0L, 0L);
     }
@@ -180,6 +202,60 @@ public class PostService {
         Favoris favoris = favorisRepository.findByUserIdAndPostId(userId, postId)
                 .orElseThrow(() -> new ResourceNotFoundException("Favoris not found for post " + postId));
         favorisRepository.delete(favoris);
+    }
+
+    private void awardReputation(String subject, String displayName, int points) {
+        com.agrilink.publication.entity.UserReputation rep = reputationRepository.findByUserSubject(subject)
+                .orElseGet(() -> com.agrilink.publication.entity.UserReputation.builder()
+                        .userSubject(subject)
+                        .displayName(displayName)
+                        .points(0)
+                        .badge("Nouveau membre")
+                        .build());
+        rep.addPoints(points);
+        reputationRepository.save(rep);
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.List<PostResponse> getTrendingPosts() {
+        return postRepository.findAll().stream()
+                .filter(p -> !p.isBrouillon())
+                .map(this::toResponseWithCounts)
+                .sorted((a, b) -> Double.compare(b.popularityScore(), a.popularityScore()))
+                .limit(10)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.List<PostResponse> getSimilarPosts(Long postId) {
+        Post target = findPostOrThrow(postId);
+        return intelligenceService.findSimilarPosts(target, postRepository.findAll(), 5)
+                .stream()
+                .map(this::toResponseWithCounts)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<String, Object> getDashboardStats() {
+        var allPosts = postRepository.findAll();
+        long totalPosts = allPosts.size();
+        long totalComments = commentaireRepository.count();
+        long totalLikes = likeRepository.count();
+        long totalFavoris = favorisRepository.count();
+        var byCategory = allPosts.stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                        p -> p.getCategorie() != null ? p.getCategorie() : "Autres",
+                        java.util.stream.Collectors.counting()
+                ));
+        var topContributors = reputationRepository.findTop5ByOrderByPointsDesc();
+        return java.util.Map.of(
+                "totalPosts", totalPosts,
+                "totalComments", totalComments,
+                "totalLikes", totalLikes,
+                "totalFavoris", totalFavoris,
+                "byCategory", byCategory,
+                "topContributors", topContributors
+        );
     }
 
     private Post findPostOrThrow(Long id) {

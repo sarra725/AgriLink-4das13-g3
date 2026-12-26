@@ -41,7 +41,15 @@ class PostServiceTest {
     @Mock
     private FavorisRepository favorisRepository;
     @Mock
+    private com.agrilink.publication.repository.UserReputationRepository reputationRepository;
+    @Mock
+    private com.agrilink.publication.repository.ModerationReportRepository reportRepository;
+    @Mock
     private PublicationEventPublisher eventPublisher;
+    @Mock
+    private NotificationService notificationService;
+    @Spy
+    private IntelligenceService intelligenceService = new IntelligenceService();
     @Spy
     private PublicationMapper mapper = new PublicationMapper();
 
@@ -50,7 +58,7 @@ class PostServiceTest {
 
     @Test
     void createPost_savesAndPublishesEvent() {
-        PostRequest request = new PostRequest("Irrigation tips", "Use drip irrigation.");
+        PostRequest request = new PostRequest("Irrigation tips", "Use drip irrigation.", "Irrigation", "#Irrigation", null, false);
         Post saved = Post.builder()
                 .id(1L)
                 .titre("Irrigation tips")
@@ -102,7 +110,7 @@ class PostServiceTest {
     void addCommentaire_whenPostMissing_throwsNotFound() {
         when(postRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> postService.addCommentaire(1L, new CommentaireRequest("Nice!"), 42L))
+        assertThatThrownBy(() -> postService.addCommentaire(1L, new CommentaireRequest("Nice!", null), 42L))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 }

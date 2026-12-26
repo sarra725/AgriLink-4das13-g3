@@ -23,8 +23,15 @@ public class Like {
     @Builder.Default
     private Boolean statut = Boolean.TRUE;
 
+    @Column(name = "reaction_type", length = 20)
+    @Builder.Default
+    private String reactionType = "LIKE";
+
     @Column(name = "user_id", nullable = false)
     private Long userId;
+
+    @Column(name = "user_subject", length = 128)
+    private String userSubject;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "post_id", nullable = false)
