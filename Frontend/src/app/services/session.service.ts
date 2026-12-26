@@ -23,6 +23,7 @@ import {
   UserRequest
 } from '../models/user';
 import { profilTransporteur } from '../transport/services/profil-transporteur';
+import { profilAdmin } from '../pages/Admin/profil-admin';
 interface TokenResponse {
   access_token: string;
   refresh_token: string;
@@ -89,10 +90,13 @@ export class SessionService {
   readonly isClient = computed(
     () => this.role() === Role.CLIENT
   );
-
+    readonly isAdmin = computed(
+        () => this.role() === Role.ADMIN
+    );
   readonly isAgriculteur = computed(
     () => this.role() === Role.AGRICULTEUR
   );
+
 
   readonly fullName = computed(() => {
 
@@ -278,6 +282,12 @@ export class SessionService {
       this.currentUser.set(transporteur);
       return;
     }
+      // Administrateur : le Marché ne le connaît pas, son profil vient aussi du token
+      const admin = profilAdmin(token);
+      if (admin) {
+          this.currentUser.set(admin);
+          return;
+      }
     const profile = await firstValueFrom(
 
       this.http.get<SessionUser>(

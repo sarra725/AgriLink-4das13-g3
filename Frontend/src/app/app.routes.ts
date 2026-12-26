@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, clientGuard, farmerGuard } from './guards/auth.guard';
 import { exploitationGuard } from './exploitation/shared/exploitation.guard';
+import { adminGuard } from './pages/Admin/admin.guard';
 import { transportGuard } from './transport/shared/transport.guard';
 
 export const routes: Routes = [
@@ -39,13 +40,13 @@ export const routes: Routes = [
         loadChildren: () => import('./exploitation/exploitation.routes').then(m => m.EXPLOITATION_ROUTES) },
         // ==================== ADMIN DASHBOARD ====================
 
-{
-  path: 'admin',
-
-  loadComponent: () =>
-    import('./pages/Admin/admin.page')
-      .then(m => m.AdminPageComponent)
-},
+    {
+        path: 'admin',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+            import('./pages/Admin/admin.page')
+                .then(m => m.AdminPageComponent)
+    },
 
     { path: '**', redirectTo: '' },
 ];

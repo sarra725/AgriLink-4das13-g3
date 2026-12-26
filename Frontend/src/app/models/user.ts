@@ -38,8 +38,7 @@ export interface SessionUser extends User {
 
   keycloakId: string;
 
-  role: Role.CLIENT | Role.AGRICULTEUR | Role.TRANSPORTEUR;
-
+    role: Role.CLIENT | Role.AGRICULTEUR | Role.TRANSPORTEUR | Role.ADMIN;
 }
 
 // Registration request

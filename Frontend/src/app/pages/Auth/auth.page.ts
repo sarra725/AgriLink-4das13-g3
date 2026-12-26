@@ -350,6 +350,11 @@ async login(): Promise<void> {
       'Welcome back to AgriLink!'
 
     );
+      // Administrateur : espace d'administration (sauf retour vers une page demandée)
+      if (this.session.isAdmin() && !this.route.snapshot.queryParamMap.get('returnUrl')) {
+          await this.router.navigateByUrl('/admin');
+          return;
+      }
           // AJOUT TRANSPORT : le transporteur va sur sa page
     if (estTransporteur(this.session.user()) && !this.route.snapshot.queryParamMap.get('returnUrl')) {
         await this.router.navigateByUrl('/transport');
