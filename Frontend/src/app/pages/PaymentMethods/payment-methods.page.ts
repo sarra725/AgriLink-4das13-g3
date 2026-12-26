@@ -67,6 +67,7 @@ import {
   SessionService
 
 } from '../../services/session.service';
+import {SiteHeaderComponent} from "../../shared/site-header/site-header.component";
 
 @Component({
 
@@ -74,15 +75,16 @@ import {
 
   standalone: true,
 
-  imports: [
+    imports: [
 
-    CommonModule,
+        CommonModule,
 
-    ReactiveFormsModule,
+        ReactiveFormsModule,
 
-    RouterLink
+        RouterLink,
+        SiteHeaderComponent
 
-  ],
+    ],
 
   templateUrl: './payment-methods.page.html',
 

@@ -11,14 +11,15 @@ import { CommunicationLotComponent } from './components/communication-lot';
 import { FlotteComponent } from './components/flotte';
 import { IncidentsComponent } from './components/incidents';
 import { LivraisonsComponent } from './components/livraisons';
+import {SiteHeaderComponent} from "../../shared/site-header/site-header.component";
 
 @Component({
   selector: 'app-transport-page',
   standalone: true,
-  imports: [
-    CommunicationLotComponent, CommunicationCommandeComponent, FlotteComponent, LivraisonsComponent,
-    AffectationsComponent, IncidentsComponent,
-  ],
+    imports: [
+        CommunicationLotComponent, CommunicationCommandeComponent, FlotteComponent, LivraisonsComponent,
+        AffectationsComponent, IncidentsComponent, SiteHeaderComponent,
+    ],
   providers: [TransportState],
   templateUrl: './transport.page.html',
   styleUrl: './transport.page.css',

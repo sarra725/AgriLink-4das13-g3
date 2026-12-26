@@ -76,13 +76,15 @@ import { firstValueFrom }
 } from '@angular/router';
 import { StockService } from '../../services/stock.service';
 import { LotResponse } from '../../models/lot';
+import {SiteHeaderComponent} from "../../shared/site-header/site-header.component";
 @Component({
   selector: 'app-shop-page',
   standalone: true,
- imports: [
-  CommonModule,
-  RouterLink
-],
+    imports: [
+        CommonModule,
+        RouterLink,
+        SiteHeaderComponent
+    ],
   templateUrl: './shop.page.html'
 })
 export class ShopPageComponent implements OnInit, OnDestroy {
@@ -908,6 +910,21 @@ ngOnInit(): void {
     this.viewOrder(orderId);
 
   }
+    // ==================== OPEN BASKET FROM HEADER ====================
+
+    if (this.route.snapshot.queryParamMap.get('basket') === 'open') {
+
+        setTimeout(() => {
+
+            const drawer = document.getElementById('basket');
+
+            (window as any).bootstrap?.Offcanvas
+                .getOrCreateInstance(drawer)
+                ?.show();
+
+        });
+
+    }
 
 }
 

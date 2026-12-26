@@ -2,12 +2,13 @@ import { Component, HostListener, ViewEncapsulation, computed, inject, signal } 
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { SessionService } from '../../services/session.service';
 import { estAdmin } from './sante.guards';
+import {SiteHeaderComponent} from "../../shared/site-header/site-header.component";
 
 /** Cadre de la partie Santé des cultures : en-tête, menu, pied de page. Les écrans s'affichent dans <router-outlet>. */
 @Component({
   selector: 'app-sante-page',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+    imports: [RouterOutlet, RouterLink, RouterLinkActive, SiteHeaderComponent],
   templateUrl: './sante.page.html',
   styleUrl: './sante.page.css',
   encapsulation: ViewEncapsulation.None, // les classes sa-... servent aussi dans les écrans enfants

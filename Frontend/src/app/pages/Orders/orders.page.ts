@@ -45,15 +45,17 @@ import Swal from 'sweetalert2';
 import { SuiviLivraisonService } from '../../services/suivi-livraison.service';
 import { StatutLivraison, SuiviCommandeResponse } from '../../models/suivi-livraison';
 import { HttpErrorResponse } from '@angular/common/http';
+import {SiteHeaderComponent} from "../../shared/site-header/site-header.component";
 
 @Component({
   selector: 'app-orders-page',
   standalone: true,
 
-  imports: [
-    CommonModule,
-    RouterLink
-  ],
+    imports: [
+        CommonModule,
+        RouterLink,
+        SiteHeaderComponent
+    ],
 
   templateUrl: './orders.page.html',
 

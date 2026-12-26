@@ -7,11 +7,12 @@ import {
   CommunityService,
   PostResponse,
 } from '../../services/community.service';
+import {SiteHeaderComponent} from "../../shared/site-header/site-header.component";
 
 @Component({
   selector: 'app-community-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+    imports: [CommonModule, FormsModule, RouterModule, SiteHeaderComponent],
   templateUrl: './community.page.html',
   styleUrls: ['./community.page.css'],
 })
