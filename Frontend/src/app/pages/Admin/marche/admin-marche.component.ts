@@ -57,11 +57,11 @@ type Statut = CommandeMarche['statut'];
   </div>
   <div class="mk-scroll">
     <table class="mk-table">
-      <thead><tr><th>Order</th><th>Client</th><th>Farmer</th><th>Product / lot</th><th class="mk-num">Quantity</th><th class="mk-num">Amount</th><th>Delivery address</th><th>Status</th><th>Delivery</th></tr></thead>
+      <thead><tr><th>Client</th><th>Farmer</th><th>Product / lot</th><th class="mk-num">Quantity</th><th class="mk-num">Amount</th><th>Delivery address</th><th>Status</th><th>Delivery</th></tr></thead>
       <tbody>
         @for (c of filtrees; track c.idCommande) {
           <tr>
-            <td><strong>#{{ c.idCommande }}</strong></td>
+            
             <td>{{ nom(c.idClient) }}</td>
             <td>{{ nom(c.idVendeur) }}</td>
             <td>{{ produit(c.idLot) }}</td>
@@ -189,7 +189,7 @@ export class AdminMarcheComponent implements OnInit {
         const terme = this.recherche.trim().toLowerCase();
         return this.commandes.filter(c =>
             (!this.filtreStatut || c.statut === this.filtreStatut) &&
-            (!terme || ['#' + c.idCommande, this.nom(c.idClient), this.nom(c.idVendeur), this.produit(c.idLot), c.adresseLivraison ?? '']
+            (!terme || [ this.nom(c.idClient), this.nom(c.idVendeur), this.produit(c.idLot), c.adresseLivraison ?? '']
                 .join(' ').toLowerCase().includes(terme)));
     }
 
@@ -197,7 +197,7 @@ export class AdminMarcheComponent implements OnInit {
     nom(id: number | null): string {
         if (id == null) return '—';
         const u = this.users.get(id);
-        return u ? `${u.prenom} ${u.nom}`.trim() || u.email : `User #${id}`;
+        return u ? `${u.prenom} ${u.nom}`.trim() || u.email : 'Unknown user';
     }
 
     produit(idLot: number | null): string {

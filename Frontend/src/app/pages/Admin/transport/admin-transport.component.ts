@@ -41,31 +41,30 @@ type Onglet = 'assign' | 'deliveries' | 'carriers' | 'fleet';
 
 <!-- ===== Livraisons à affecter ===== -->
 @if (onglet === 'assign') {
-  <section class="tr-card tr-panel">
-    <h2>Deliveries waiting for a vehicle</h2>
-    <p>Automatic: the service picks a validated, available carrier covering the destination. Manual: you choose the vehicle.</p>
-    <div class="tr-scroll"><table class="tr-table">
-      <thead><tr><th>Order</th><th>Route</th><th class="tr-num">Quantity</th><th>Planned</th><th>Client / farmer</th><th></th></tr></thead>
-      <tbody>
-        @for (l of aAffecter; track l.id) {
-          <tr>
-            <td><strong>#{{ l.idCommande }}</strong><div class="tr-muted">Lot {{ l.idLot }}</div></td>
-            <td class="tr-route">{{ l.itineraire?.origine || '—' }} → {{ l.itineraire?.destination || '—' }}
-              @if (l.itineraire?.distanceKm) { <div class="tr-muted">{{ l.itineraire?.distanceKm | number: '1.0-0' }} km · {{ l.coutEstime | number: '1.0-3' }} DT</div> }</td>
-            <td class="tr-num">{{ l.quantiteKg | number: '1.0-1' }} kg</td>
-            <td class="tr-nowrap">{{ l.datePrevue | date: 'dd/MM/yyyy' }}</td>
-            <td>{{ nom(l.idClient) }}<div class="tr-muted">{{ nom(l.idVendeur) }}</div></td>
-            <td class="tr-actions">
-              <button type="button" class="tr-btn tr-primary" [disabled]="enCours" (click)="affecterAuto(l)">Auto-assign</button>
-              <button type="button" class="tr-btn" [disabled]="enCours" (click)="ouvrirAffectation(l)">Choose vehicle</button>
-            </td>
-          </tr>
-        } @empty { <tr><td colspan="6" class="tr-empty">{{ chargement ? 'Loading…' : 'Every delivery has a vehicle.' }}</td></tr> }
-      </tbody>
-    </table></div>
-  </section>
+    <section class="tr-card tr-panel">
+        <h2>Deliveries waiting for a vehicle</h2>
+        <p>Automatic: the service picks a validated, available carrier covering the destination. Manual: you choose the vehicle.</p>
+        <div class="tr-scroll"><table class="tr-table">
+            <thead><tr><th>Client</th><th>Route</th><th class="tr-num">Quantity</th><th>Planned</th><th>Farmer</th><th></th></tr></thead>
+            <tbody>
+                @for (l of aAffecter; track l.id) {
+                    <tr>
+                        <td><strong>{{ nom(l.idClient) }}</strong></td>
+                        <td class="tr-route">{{ l.itineraire?.origine || '—' }} → {{ l.itineraire?.destination || '—' }}
+                            @if (l.itineraire?.distanceKm) { <div class="tr-muted">{{ l.itineraire?.distanceKm | number: '1.0-0' }} km · {{ l.coutEstime | number: '1.0-3' }} DT</div> }</td>
+                        <td class="tr-num">{{ l.quantiteKg | number: '1.0-1' }} kg</td>
+                        <td class="tr-nowrap">{{ l.datePrevue | date: 'dd/MM/yyyy' }}</td>
+                        <td>{{ nom(l.idVendeur) }}</td>
+                        <td class="tr-actions">
+                            <button type="button" class="tr-btn tr-primary" [disabled]="enCours" (click)="affecterAuto(l)">Auto-assign</button>
+                            <button type="button" class="tr-btn" [disabled]="enCours" (click)="ouvrirAffectation(l)">Choose vehicle</button>
+                        </td>
+                    </tr>
+                } @empty { <tr><td colspan="6" class="tr-empty">{{ chargement ? 'Loading…' : 'Every delivery has a vehicle.' }}</td></tr> }
+            </tbody>
+        </table></div>
+    </section>
 }
-
 <!-- ===== Toutes les livraisons ===== -->
 @if (onglet === 'deliveries') {
   <section class="tr-card tr-panel">
@@ -74,12 +73,12 @@ type Onglet = 'assign' | 'deliveries' | 'carriers' | 'fleet';
       <select [(ngModel)]="filtreStatut" aria-label="Filter by status"><option value="">All statuses</option>@for (s of statutsLivraison; track s) { <option [value]="s">{{ libelleLivraison(s) }}</option> }</select>
     </div>
     <div class="tr-scroll"><table class="tr-table">
-      <thead><tr><th>Order</th><th>Destination</th><th class="tr-num">Quantity</th><th>Planned</th><th>Vehicle / carrier</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Client</th><th>Destination</th><th class="tr-num">Quantity</th><th>Planned</th><th>Vehicle / carrier</th><th>Status</th><th></th></tr></thead>
       <tbody>
         @for (l of livraisonsFiltrees; track l.id) {
           <tr>
-            <td><strong>#{{ l.idCommande }}</strong><div class="tr-muted">{{ nom(l.idClient) }}</div></td>
-            <td class="tr-route">{{ l.itineraire?.destination || '—' }}</td>
+              <td><strong>{{ nom(l.idClient) }}</strong></td>
+              <td class="tr-route">{{ l.itineraire?.destination || '—' }}</td>
             <td class="tr-num">{{ l.quantiteKg | number: '1.0-1' }} kg</td>
             <td class="tr-nowrap">{{ l.datePrevue | date: 'dd/MM/yyyy' }}</td>
             <td>@if (vehiculeDe(l); as v) { {{ v.numeroImmatriculation }}<div class="tr-muted">{{ entreprise(v.transporteurId) }}</div> } @else { — }</td>
@@ -154,7 +153,7 @@ type Onglet = 'assign' | 'deliveries' | 'carriers' | 'fleet';
 @if (aAffecterManuellement; as l) {
   <div class="tr-overlay" (click)="fermer()">
     <section class="tr-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-      <header><h2>Assign order #{{ l.idCommande }}</h2><button type="button" class="tr-close" (click)="fermer()" aria-label="Close">×</button></header>
+        <header><h2>Assign delivery · {{ nom(l.idClient) }}</h2><button type="button" class="tr-close" (click)="fermer()" aria-label="Close">×</button></header>
       <p class="tr-muted">{{ l.quantiteKg | number: '1.0-1' }} kg · {{ l.datePrevue | date: 'dd/MM/yyyy' }} · to {{ l.itineraire?.destination }}</p>
       @if (chargementVehicules) { <p>Loading available vehicles…</p> }
       @else if (vehiculesLibres.length === 0) { <p class="tr-empty">No vehicle free on this date with enough capacity.</p> }
@@ -337,7 +336,7 @@ export class AdminTransportComponent implements OnInit {
     nom(idAuth: number | null): string {
         if (idAuth == null) return '—';
         const u = this.users.get(idAuth);
-        return u ? (`${u.prenom} ${u.nom}`.trim() || u.email) : `User #${idAuth}`;
+        return u ? (`${u.prenom} ${u.nom}`.trim() || u.email) : 'Unknown user';
     }
 
     // ---------- actions ----------

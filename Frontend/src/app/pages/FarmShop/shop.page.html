@@ -104,7 +104,6 @@
                                         <p>{{ notification.message }}</p>
                                         <small>{{ notification.dateCreation | date:'dd MMM yyyy, HH:mm' }}</small>
                                         @if (notification.commandeId) {
-                                            <div class="notification-order">Order #{{ notification.commandeId }}</div>
                                             <button type="button" class="notification-view-order" (click)="viewOrder(notification.commandeId!)">
                                                 <svg aria-hidden="true" class="ico"><use href="#i-basket"></use></svg>
                                                 View order
@@ -976,7 +975,7 @@
         <div class="submitted-order-header">
 
           <strong>
-            Order #{{ order.id }}
+              Order of {{ order.dateCommande | date:'dd MMM yyyy' }}
           </strong>
 
           <span class="order-pending-badge">
@@ -1795,7 +1794,7 @@
             Order details
 
             @if (selectedOrder(); as order) {
-              #{{ order.id }}
+                {{ order.dateCommande | date:'dd MMM yyyy' }}
             }
 
           </h2>
@@ -1871,9 +1870,7 @@
                 {{ order.nomClient }}
               </strong>
 
-              <span>
-                Customer #{{ order.clientId }}
-              </span>
+
 
             </div>
 
@@ -1886,9 +1883,7 @@
                 {{ order.nomAgriculteur }}
               </strong>
 
-              <span>
-                Farmer #{{ order.agriculteurId }}
-              </span>
+
 
             </div>
 
@@ -2430,9 +2425,9 @@
 
             <div class="payment-summary-row">
 
-              <span>Order reference</span>
+              <span>Order date</span>
 
-              <strong>#{{ order.id }}</strong>
+                <strong>{{ order.dateCommande | date:'dd MMM yyyy, HH:mm' }}</strong>
 
             </div>
 

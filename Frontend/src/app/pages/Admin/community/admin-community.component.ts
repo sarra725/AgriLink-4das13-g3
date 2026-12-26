@@ -54,7 +54,7 @@ import { AdminCommunityService } from './admin-community.service';
         <div class="cm-post-head">
           <div>
             <h3>{{ p.titre }}</h3>
-            <div class="cm-muted">User #{{ p.userId }} · {{ p.datePublication | date: 'dd/MM/yyyy HH:mm' }}</div>
+            <div class="cm-muted">{{ p.authorName || 'Member' }} · {{ p.datePublication | date: 'dd/MM/yyyy HH:mm' }}</div>
           </div>
           <div class="cm-actions">
             <button type="button" class="cm-btn" (click)="basculerCommentaires(p)">{{ ouvert === p.id ? 'Hide' : 'Comments' }} ({{ p.commentairesCount }})</button>
@@ -71,7 +71,7 @@ import { AdminCommunityService } from './admin-community.service';
           @if (chargementCommentaires) { <p class="cm-muted">Loading comments…</p> }
           @for (c of commentaires; track c.id) {
             <div class="cm-comment">
-              <div><strong>User #{{ c.userId }}</strong> <span class="cm-muted">{{ c.dateCommentaire | date: 'dd/MM HH:mm' }}</span><p>{{ c.contenu }}</p></div>
+              <div><strong>{{ c.authorName || 'Member' }}</strong> <span class="cm-muted">{{ c.dateCommentaire | date: 'dd/MM HH:mm' }}</span><p>{{ c.contenu }}</p></div>
               <button type="button" class="cm-btn cm-danger" [disabled]="enCours" (click)="supprimerCommentaire(p, c)">Delete</button>
             </div>
           } @empty { @if (!chargementCommentaires) { <p class="cm-muted">No comment.</p> } }
@@ -178,7 +178,7 @@ export class AdminCommunityComponent implements OnInit {
     get filtres(): PostResponse[] {
         const terme = this.recherche.trim().toLowerCase();
         return this.posts
-            .filter(p => !terme || [p.titre, p.contenu, '#' + p.userId].join(' ').toLowerCase().includes(terme))
+            .filter(p => !terme || [p.titre, p.contenu, p.authorName ?? ''].join(' ').toLowerCase().includes(terme))
             .sort((a, b) => this.tri === 'populaire' ? b.likesCount - a.likesCount
                 : this.tri === 'commentes' ? b.commentairesCount - a.commentairesCount
                     : new Date(b.datePublication).getTime() - new Date(a.datePublication).getTime());

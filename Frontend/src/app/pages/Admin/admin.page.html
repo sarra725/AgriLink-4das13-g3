@@ -174,7 +174,7 @@
                 @if (dialog === 'detail' && selected) {
                     @if (selected; as user) {
                         <div class="ag-dialog-body">
-                            <div class="ag-profile-hero"><span class="ag-user-avatar ag-large-avatar" [style.background]="roleColors[user.role]">{{ initials(user) }}</span><div><h3>{{ fullName(user) }}</h3><p>{{ roleLabel(user.role) }} · #{{ user.id }}</p></div><span [class]="'ag-status ag-status-' + user.status.toLowerCase()">{{ statusLabel(user.status) }}</span></div>
+                            <div class="ag-profile-hero"><span class="ag-user-avatar ag-large-avatar" [style.background]="roleColors[user.role]">{{ initials(user) }}</span><div><h3>{{ fullName(user) }}</h3><p>{{ roleLabel(user.role) }} </p></div><span [class]="'ag-status ag-status-' + user.status.toLowerCase()">{{ statusLabel(user.status) }}</span></div>
                             <dl class="ag-details"><div><dt>Email</dt><dd>{{ user.email }}</dd></div><div><dt>Phone</dt><dd>{{ user.phone || '—' }}</dd></div><div><dt>Location</dt><dd>{{ user.location || '—' }}</dd></div><div><dt>Organization</dt><dd>{{ user.organization || '—' }}</dd></div><div><dt>Role</dt><dd>{{ roleLabel(user.role) }}</dd></div><div><dt>Member since</dt><dd>{{ formatDate(user.joined) }}</dd></div></dl>
                             <div class="ag-dialog-actions"><button class="ag-danger-outline" [disabled]="estMoi(user) || enCours" (click)="askDelete(user)">Delete</button><button class="ag-secondary" [disabled]="estMoi(user) || enCours" (click)="toggleStatus(user)">{{ user.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}</button><button class="ag-primary" (click)="openEdit(user)">Edit profile</button></div>
                         </div>

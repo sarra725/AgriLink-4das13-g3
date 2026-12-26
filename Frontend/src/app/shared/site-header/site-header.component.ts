@@ -25,6 +25,25 @@ interface LienCompte { label: string; url: string; icone: 'commandes' | 'cartes'
     standalone: true,
     imports: [RouterLink, RouterLinkActive, DatePipe],
     template: `
+        <!-- ==================== BARRE VERTE COMMUNE ==================== -->
+        <div class="topbar is-open">
+            <div class="container topbar-inner">
+                <p>
+                    <span aria-hidden="true" class="status-dot"></span>
+                    AgriLink Marketplace
+                </p>
+                <p class="topbar-note">
+                    <svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 21v-9"></path>
+                        <path d="M12 12C12 8 9 6 4.8 6c0 4 3 6 7.2 6z"></path>
+                        <path d="M12 10.2c0-3.6 2.6-6.2 7.2-6.2 0 4-3 6.2-7.2 6.2z"></path>
+                    </svg>
+                    {{ messageBandeau() }}
+                </p>
+                <p>Grow together. Trade better.</p>
+            </div>
+        </div>
 <header class="site-header" data-sticky-header="" [class.is-scrolled]="defile()">
   <nav aria-label="Main" class="navbar navbar-expand-lg">
     <div class="container">
@@ -94,7 +113,7 @@ interface LienCompte { label: string; url: string; icone: 'commandes' | 'cartes'
                           <p>{{ n.message }}</p>
                           <small>{{ n.dateCreation | date:'dd MMM yyyy, HH:mm' }}</small>
                           @if (n.commandeId) {
-                            <div class="notification-order">Order #{{ n.commandeId }}</div>
+                              
                             <button type="button" class="notification-view-order" (click)="voirCommande(n)">
                               View order
                               <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
@@ -228,6 +247,15 @@ export class SiteHeaderComponent {
 
     readonly compteOuvert = signal(false);
     readonly defile = signal(false);
+    /** Phrase du milieu de la barre verte, selon le rôle. */
+    readonly messageBandeau = computed(() => {
+        switch (this.session.role() as Role | null) {
+            case Role.AGRICULTEUR: return 'Manage your farm, sell your harvest';
+            case Role.TRANSPORTEUR: return 'Deliver fresh produce across Tunisia';
+            case Role.ADMIN: return 'Platform administration';
+            default: return 'From local farms to your doorstep';
+        }
+    });
 
     // ==================== NOTIFICATIONS ====================
     readonly notifOuvert = signal(false);
