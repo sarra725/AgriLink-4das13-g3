@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public record CommentaireRequest(
         @NotBlank(message = "contenu is required")
-        String contenu
+        String contenu,
+        Long parentId
 ) {
 }

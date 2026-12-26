@@ -39,9 +39,12 @@ class PostControllerTest {
     @MockitoBean
     private PostService postService;
 
+    @MockitoBean
+    private com.agrilink.publication.service.IntelligenceService intelligenceService;
+
     @Test
     void createPost_returns201() throws Exception {
-        PostResponse response = new PostResponse(1L, "Titre", "Contenu", LocalDateTime.now(), 0, 7L, 0, 0, 0);
+        PostResponse response = new PostResponse(1L, "Titre", "Contenu", LocalDateTime.now(), null, false, false, 0, 0L, 7L, "7", "Membre #7", "AGRICULTEUR", "Irrigation", "#Irrigation", List.of(), null, "APPROVED", 0, 0, 0, 0.0);
         when(postService.createPost(any(), eq(7L))).thenReturn(response);
 
         mockMvc.perform(post("/posts")
@@ -66,7 +69,7 @@ class PostControllerTest {
 
     @Test
     void getPosts_returns200() throws Exception {
-        PostResponse response = new PostResponse(1L, "Titre", "Contenu", LocalDateTime.now(), 0, 7L, 2, 3, 1);
+        PostResponse response = new PostResponse(1L, "Titre", "Contenu", LocalDateTime.now(), null, false, false, 0, 0L, 7L, "7", "Membre #7", "AGRICULTEUR", "Irrigation", "#Irrigation", List.of(), null, "APPROVED", 2, 3, 1, 13.0);
         when(postService.getPosts(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(response)));
 
         mockMvc.perform(get("/posts"))
@@ -84,7 +87,7 @@ class PostControllerTest {
 
     @Test
     void addCommentaire_returns201() throws Exception {
-        CommentaireResponse response = new CommentaireResponse(10L, "Great post", LocalDateTime.now(), 7L, 1L);
+        CommentaireResponse response = new CommentaireResponse(10L, "Great post", LocalDateTime.now(), 7L, "7", "Membre #7", 1L, null, 0, false);
         when(postService.addCommentaire(eq(1L), any(), eq(7L))).thenReturn(response);
 
         mockMvc.perform(post("/posts/1/commentaires")

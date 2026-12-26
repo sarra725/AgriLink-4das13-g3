@@ -19,6 +19,27 @@ import org.springframework.web.bind.annotation.*;
 public class PostController {
 
     private final PostService postService;
+    private final com.agrilink.publication.service.IntelligenceService intelligenceService;
+
+    @GetMapping("/trending")
+    public ResponseEntity<java.util.List<PostResponse>> getTrendingPosts() {
+        return ResponseEntity.ok(postService.getTrendingPosts());
+    }
+
+    @GetMapping("/{id}/similar")
+    public ResponseEntity<java.util.List<PostResponse>> getSimilarPosts(@PathVariable Long id) {
+        return ResponseEntity.ok(postService.getSimilarPosts(id));
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<java.util.Map<String, Object>> getStats() {
+        return ResponseEntity.ok(postService.getDashboardStats());
+    }
+
+    @PostMapping("/ai/suggest-hashtags")
+    public ResponseEntity<java.util.List<String>> suggestHashtags(@RequestBody java.util.Map<String, String> body) {
+        return ResponseEntity.ok(intelligenceService.suggestHashtags(body.getOrDefault("text", "")));
+    }
 
     @PostMapping
     public ResponseEntity<PostResponse> createPost(
