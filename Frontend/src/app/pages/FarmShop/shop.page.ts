@@ -274,7 +274,7 @@ async logout(): Promise<void> {
 
   // ==================== CONFIGURATION ====================
 
-  readonly backendUrl = 'http://localhost:8084';
+readonly backendUrl = 'http://localhost:8080/marche';
 
   readonly Role = Role;
 
