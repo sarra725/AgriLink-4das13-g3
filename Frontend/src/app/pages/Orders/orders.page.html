@@ -920,7 +920,9 @@
                 View details
 
               </a>
-
+@if (session.isClient() && canTrackDelivery(order) && order.statut !== StatutCommande.LIVREE) {
+  <app-code-livraison [idCommande]="order.id" />
+}
               <!-- ==================== TRACK DELIVERY ==================== -->
 
 @if (canTrackDelivery(order)) {

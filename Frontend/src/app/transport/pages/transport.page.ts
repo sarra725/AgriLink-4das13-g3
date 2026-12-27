@@ -5,9 +5,6 @@ import { Router } from '@angular/router';
 
 import { SessionService } from '../../services/session.service';
 import { TransportState } from '../services/transport-state.service';
-import { AffectationsComponent } from './components/affectations';
-import { CommunicationCommandeComponent } from './components/communication-commande';
-import { CommunicationLotComponent } from './components/communication-lot';
 import { FlotteComponent } from './components/flotte';
 import { IncidentsComponent } from './components/incidents';
 import { LivraisonsComponent } from './components/livraisons';
@@ -17,8 +14,8 @@ import {SiteHeaderComponent} from "../../shared/site-header/site-header.componen
   selector: 'app-transport-page',
   standalone: true,
     imports: [
-        CommunicationLotComponent, CommunicationCommandeComponent, FlotteComponent, LivraisonsComponent,
-        AffectationsComponent, IncidentsComponent, SiteHeaderComponent,
+        FlotteComponent, LivraisonsComponent,
+        IncidentsComponent, SiteHeaderComponent,
     ],
   providers: [TransportState],
   templateUrl: './transport.page.html',

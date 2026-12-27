@@ -31,7 +31,7 @@ public class SecurityConfig {
                                 "/livraisons/*/suivi").permitAll()
                         // Code de reception
                         .requestMatchers(HttpMethod.GET, "/livraisons/*/code")
-                        .hasAnyRole(TRANSPORTEUR, CLIENT, ADMIN)
+                        .hasAnyRole(CLIENT, ADMIN)
                         // Tout le reste : le transporteur
                         .anyRequest().hasAnyRole(TRANSPORTEUR, ADMIN))
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter())))

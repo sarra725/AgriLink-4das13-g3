@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { TransportService, messageErreur } from '../../services/transport.service';
+import { TransportState } from '../../services/transport-state.service';
 import { Lot } from '../../models/transport.models';
 
 /** Communication synchrone : Transport -> Exploitation (OpenFeign). */
@@ -13,8 +14,9 @@ import { Lot } from '../../models/transport.models';
 })
 export class CommunicationLotComponent {
   private readonly api = inject(TransportService);
+  readonly state = inject(TransportState);
 
-  idLot: number | null = 1;
+  idLot: number | null = null;
   lot: Lot | null = null;
   erreur = '';
   enCours = false;

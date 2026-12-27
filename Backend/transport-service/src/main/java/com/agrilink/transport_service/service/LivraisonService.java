@@ -124,7 +124,7 @@ public class LivraisonService {
 
         l.setStatut(StatutLivraison.CREEE);
 
-        tracer(l, TypeEvenement.CREATION, "Livraison créée");
+        tracer(l, TypeEvenement.CREATION, "Delivery created");
 
         return livraisons.save(l);
     }
@@ -272,7 +272,7 @@ public class LivraisonService {
 
                 tracer(l, TypeEvenement.CHANGEMENT_STATUT,
                         commentaire == null || commentaire.isBlank()
-                                ? "Transport démarré"
+                                ? "Transport started"
                                 : commentaire);
 
                 Livraison sauvee = livraisons.save(l);
@@ -286,7 +286,7 @@ public class LivraisonService {
                 return echouer(
                         l,
                         commentaire == null
-                                ? "Échec de livraison"
+                                ? "Delivery failed"
                                 : commentaire
                 );
             }
@@ -326,7 +326,7 @@ public class LivraisonService {
         // Elle lance BadRequestException si le code est incorrect
         l.confirmerReception(code);
 
-        tracer(l, TypeEvenement.CONFIRMATION, "Réception confirmée avec le code");
+        tracer(l, TypeEvenement.CONFIRMATION, "Receipt confirmed with the code");
 
         Livraison sauvee = livraisons.save(l);
 
@@ -388,7 +388,7 @@ public class LivraisonService {
 
         l.changerStatut(StatutLivraison.CREEE);
 
-        tracer(l, TypeEvenement.LIBERATION, "Affectation retirée : véhicule libéré");
+        tracer(l, TypeEvenement.LIBERATION, "Assignment removed: vehicle released");
 
         livraisons.save(l);
 
@@ -449,7 +449,7 @@ public class LivraisonService {
         l.changerStatut(StatutLivraison.ANNULEE);
 
         tracer(l, TypeEvenement.CHANGEMENT_STATUT,
-                motif == null || motif.isBlank() ? "Livraison annulée" : motif);
+                motif == null || motif.isBlank() ? "Delivery cancelled" : motif);
 
         Livraison sauvee = livraisons.save(l);
 

@@ -11,8 +11,9 @@ export class SanteService {
   private http = inject(HttpClient);
   private session = inject(SessionService);
 
-  /** Id de l'agriculteur connecté (le même que dans AuthService et exploitation-service). */
-  readonly agriculteurId = computed(() => this.session.user()?.id ?? 0);
+    /** Id de l'agriculteur connecté : son id AuthService (authUserId).
+     *  C'est le même id que exploitation-service utilise pour idAgriculteur (fermes créées dans « Our Farm »). */
+    readonly agriculteurId = computed(() => this.session.user()?.authUserId ?? 0);
 
   /** Diagnostic commencé que l'agriculteur veut continuer (bouton « Continuer » de l'historique). */
   readonly diagnosticAContinuer = signal<Diagnostic | null>(null);

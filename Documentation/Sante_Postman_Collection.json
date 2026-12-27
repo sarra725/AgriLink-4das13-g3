@@ -1,0 +1,1039 @@
+{
+  "info": {
+    "name": "AgriLink - Santé des cultures (via Gateway)",
+    "description": "Tests de mon micro health-service : Gateway, Keycloak, OpenFeign, RabbitMQ. Lancer les dossiers dans l'ordre (0 à 5).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Tokens Keycloak (à lancer en premier)",
+      "item": [
+        {
+          "name": "Token ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{tokenUrl}}",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "agrilink-postman",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Token reçu\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"tokenAdmin\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token AGRICULTEUR",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{tokenUrl}}",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "agrilink-postman",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{agriUser}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{agriPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Token reçu\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"tokenAgri\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mon id d'agriculteur (authUserId)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{gw}}/marche/api/session/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"userId\", pm.response.json().authUserId); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Gateway + Keycloak (sécurité)",
+      "item": [
+        {
+          "name": "Plantes actives - public (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gw}}/health/api/plants"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administration sans token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gw}}/health/api/admin/plants"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administration avec AGRICULTEUR (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/plants"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administration avec ADMIN (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/plants"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actuator - public",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gw}}/health/actuator/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Catalogue (ADMIN)",
+      "item": [
+        {
+          "name": "Plante Tomate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/plants",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tomate\",\n  \"scientificName\": \"Solanum lycopersicum\",\n  \"family\": \"Solanaceae\",\n  \"variety\": \"Roma\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"plantId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Symptôme 1 - Duvet blanc",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/symptoms",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duvet blanc sous les feuilles\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"symptome1\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Symptôme 2 - Taches brunes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/symptoms",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Taches brunes sur les feuilles\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"symptome2\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Questionnaire - symptôme 1 sur la tomate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/plants/{{plantId}}/symptoms",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symptomId\": {{symptome1}},\n  \"displayOrder\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"plantSymptome1\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Questionnaire - symptôme 2 sur la tomate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/plants/{{plantId}}/symptoms",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symptomId\": {{symptome2}},\n  \"displayOrder\": 2\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"plantSymptome2\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Traitement Bouillie bordelaise",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/treatments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bouillie bordelaise\",\n  \"treatmentType\": \"CHEMICAL\",\n  \"dosage\": \"20 g/L\",\n  \"frequency\": \"Tous les 10 jours\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"traitementId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Maladie Mildiou",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/diseases",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mildiou\",\n  \"prevention\": \"Aérer les cultures\",\n  \"treatmentIds\": [\n    {{traitementId}}\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"maladieId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Règle du Mildiou",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/diseases/{{maladieId}}/rules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mildiou de la tomate\",\n  \"matchType\": \"ANY\",\n  \"priority\": 1,\n  \"minMatchPercentage\": 50\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"regleId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Points - duvet (3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/rules/{{regleId}}/conditions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plantSymptomId\": {{plantSymptome1}},\n  \"weight\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Points - taches (2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/admin/rules/{{regleId}}/conditions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plantSymptomId\": {{plantSymptome2}},\n  \"weight\": 2\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Ferme et culture (exploitation-service)",
+      "item": [
+        {
+          "name": "Créer ma ferme",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/exploitation/api/fermes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ferme de test\",\n  \"adresse\": \"Route de Nabeul\",\n  \"gouvernorat\": \"Nabeul\",\n  \"superficieTotale\": 10.0,\n  \"idAgriculteur\": {{userId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"farmId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer une parcelle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/exploitation/api/fermes/{{farmId}}/parcelles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Parcelle 1\",\n  \"superficie\": 2.0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"parcelleId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer une culture",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/exploitation/api/parcelles/{{parcelleId}}/cultures",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"typeCulture\": \"Tomate\",\n  \"variete\": \"Roma\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"cultureId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Synchrone - OpenFeign (Santé -> Exploitation)",
+      "item": [
+        {
+          "name": "Mes fermes (via mon micro)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{gw}}/health/api/exploitation/fermes?idAgriculteur={{userId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cultures de ma ferme (via mon micro)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{gw}}/health/api/exploitation/cultures?idFerme={{farmId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ferme introuvable (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/diagnoses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"farmId\": 999999,\n  \"plantId\": {{plantId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ferme d'un autre agriculteur (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/diagnoses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 999999,\n  \"farmId\": {{farmId}},\n  \"plantId\": {{plantId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Diagnostic + Asynchrone - RabbitMQ",
+      "item": [
+        {
+          "name": "Démarrer un diagnostic (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/diagnoses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"farmId\": {{farmId}},\n  \"cultureId\": {{cultureId}},\n  \"plantId\": {{plantId}},\n  \"notes\": \"Test Postman\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) { pm.collectionVariables.set(\"diagnosticId\", pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cocher le symptôme 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/diagnoses/{{diagnosticId}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symptomId\": {{symptome1}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cocher le symptôme 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gw}}/health/api/diagnoses/{{diagnosticId}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symptomId\": {{symptome2}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lancer -> Mildiou 100 % + message RabbitMQ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{gw}}/health/api/diagnoses/{{diagnosticId}}/run"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Relancer (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{gw}}/health/api/diagnoses/{{diagnosticId}}/run"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mon historique",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{gw}}/health/api/diagnoses/history?userId={{userId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gw",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "tokenUrl",
+      "value": "http://localhost:9090/realms/agrilink/protocol/openid-connect/token"
+    },
+    {
+      "key": "adminUser",
+      "value": "admin.sante"
+    },
+    {
+      "key": "adminPassword",
+      "value": "MOT_DE_PASSE_ADMIN"
+    },
+    {
+      "key": "agriUser",
+      "value": "EMAIL_AGRICULTEUR"
+    },
+    {
+      "key": "agriPassword",
+      "value": "MOT_DE_PASSE_AGRICULTEUR"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenAgri",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "plantId",
+      "value": ""
+    },
+    {
+      "key": "symptome1",
+      "value": ""
+    },
+    {
+      "key": "symptome2",
+      "value": ""
+    },
+    {
+      "key": "plantSymptome1",
+      "value": ""
+    },
+    {
+      "key": "plantSymptome2",
+      "value": ""
+    },
+    {
+      "key": "traitementId",
+      "value": ""
+    },
+    {
+      "key": "maladieId",
+      "value": ""
+    },
+    {
+      "key": "regleId",
+      "value": ""
+    },
+    {
+      "key": "farmId",
+      "value": ""
+    },
+    {
+      "key": "parcelleId",
+      "value": ""
+    },
+    {
+      "key": "cultureId",
+      "value": ""
+    },
+    {
+      "key": "diagnosticId",
+      "value": ""
+    }
+  ]
+}

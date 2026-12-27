@@ -14,9 +14,8 @@
 
   @if (commande) {
     <div class="tp-ok mt-3" role="status">
-      Order #{{ commande.idCommande }}: {{ commande.statut }}<br />
-      Customer #{{ commande.idClient }} · Seller #{{ commande.idVendeur }}<br />
-      Lot #{{ commande.idLot }} · {{ commande.quantiteKg }} kg<br />
+      Order status: {{ commande.statut }}<br />
+      Quantity: {{ commande.quantiteKg }} kg<br />
       Destination: {{ commande.adresseLivraison }}
     </div>
     <label class="d-block mt-3 mb-2">Delivery date
