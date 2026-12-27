@@ -13,7 +13,7 @@ import {
 
 import { Router } from '@angular/router';
 
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 
 import { Role } from '../enumeration/role';
 
@@ -288,21 +288,25 @@ export class SessionService {
           this.currentUser.set(admin);
           return;
       }
-    const profile = await firstValueFrom(
-
-      this.http.get<SessionUser>(
-
-        `${this.gatewayUrl}/marche/api/session/me`,
-
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-
-      )
-
-    );
+      let profile: SessionUser;
+      try {
+          // Source principale : le Marché (son id sert au Shop, au panier et aux notifications)
+          profile = await firstValueFrom(
+              this.http.get<SessionUser>(
+                  `${this.gatewayUrl}/marche/api/session/me`,
+                  { headers: { Authorization: `Bearer ${token}` } }
+              ).pipe(timeout(5000))
+          );
+      } catch {
+          // Marché indisponible : profil de secours lu dans Auth (base PostgreSQL séparée)
+          const authUser = await firstValueFrom(
+              this.http.get<SessionUser>(
+                  `${this.gatewayUrl}/auth/api/auth/myProfile`,
+                  { headers: { Authorization: `Bearer ${token}` } }
+              ).pipe(timeout(5000))
+          );
+          profile = { ...authUser, id: 0, authUserId: authUser.id };
+      }
 
     if (version !== this.sessionVersion) {
 
