@@ -33,7 +33,7 @@ export const routes: Routes = [
     { path: 'sante', loadChildren: () => import('./pages/sante/sante.routes').then(m => m.santeRoutes) },
 
     // Community (Publications / Blog)
-    { path: 'community', loadComponent: () => import('./pages/community/community.page').then(m => m.CommunityPageComponent) },
+    { path: 'community', canActivate: [authGuard], loadComponent: () => import('./pages/community/community.page').then(m => m.CommunityPageComponent) },
 
     // Gestion des exploitations
     { path: 'exploitation', canActivate: [exploitationGuard],
