@@ -28,7 +28,7 @@
                 <span class="ag-crumb">Administration <span>/</span> <strong>{{ pageTitle }}</strong></span>
             </div>
             <div class="ag-top-right">
-                <button type="button" class="ag-demo-badge" (click)="charger()" title="Reload data">{{ chargement ? 'Loading…' : '↻ Refresh' }}</button>
+                <button type="button" class="ag-demo-badge" (click)="rafraichir()" title="Reload data">{{ chargement ? 'Loading…' : '↻ Refresh' }}</button>
                 <div class="ag-admin-profile"><span class="ag-admin-avatar">{{ initiales }}</span><div><strong>{{ session.fullName().trim() || session.user()?.email }}</strong><small>Administrator</small></div></div>
                 <button type="button" class="ag-logout" (click)="seDeconnecter()">Sign out</button>
             </div>

@@ -1,30 +1,34 @@
-import { DecimalPipe } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
-import { AdminApiService, AuthUser } from '../admin-api.service';
-import { AdminMarcheService, CommandeMarche, LivraisonResume, LotResume } from './admin-marche.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, forkJoin, of } from 'rxjs';
+import { AdminMarcheService, CommandeMarche, LivraisonResume } from './admin-marche.service';
 
 type Statut = CommandeMarche['statut'];
 
-/** Section « Farm shop » de l'espace admin : commandes du Marché lues par ses routes ouvertes, sans modifier le microservice. */
+/** Section « Farm shop » de l'espace admin : lecture réservée au rôle ADMIN. */
 @Component({
     selector: 'ag-admin-marche',
     standalone: true,
-    imports: [FormsModule, DecimalPipe],
+    imports: [FormsModule, DecimalPipe, DatePipe],
     template: `
 <section class="mk-heading">
-    <div><h1>Crop health</h1></div>
-  <button type="button" class="mk-btn" (click)="charger()" [disabled]="chargement">{{ chargement ? 'Loading… ' + commandes.length : '↻ Refresh' }}</button>
+    <div><h1>Farm shop</h1></div>
+  <button type="button" class="mk-btn" (click)="charger()" [disabled]="chargement">{{ chargement ? 'Loading…' : '↻ Refresh' }}</button>
 </section>
 
-@if (marcheIndisponible) { <div class="mk-alert">Marché service unavailable{{ commandes.length ? ': list may be incomplete' : '' }}. Check that FarmShopService is UP in Eureka.</div> }
+@if (chargement) { <p class="mk-note" role="status">Loading orders…</p> }
+@else if (erreur) { <div class="mk-alert" role="alert">{{ erreur }}</div> }
+@else {
+@if (transportIndisponible) { <div class="mk-alert">Delivery status unavailable. Order data is loaded.</div> }
 
 <div class="mk-kpis">
   <article class="mk-card"><small>Orders</small><strong>{{ commandes.length }}</strong><span>{{ compte('EN_ATTENTE') }} waiting for the farmer</span></article>
   <article class="mk-card"><small>Paid orders</small><strong>{{ payees.length }}</strong><span>{{ (commandes.length ? 100 * payees.length / commandes.length : 0) | number: '1.0-0' }}% of orders</span></article>
   <article class="mk-card"><small>Revenue (paid)</small><strong>{{ chiffreAffaires | number: '1.0-3' }} <em>DT</em></strong><span>average {{ (payees.length ? chiffreAffaires / payees.length : 0) | number: '1.0-3' }} DT</span></article>
-  <article class="mk-card"><small>Quantity sold</small><strong>{{ kgVendus | number: '1.0-1' }} <em>kg</em></strong><span>paid orders only</span></article>
+  <article class="mk-card"><small>Quantity sold</small><strong>{{ kgVendus | number: '1.0-1' }} <em>kg</em></strong><span>successful payments · kg units only</span></article>
   <article class="mk-card"><small>Refused / cancelled</small><strong>{{ compte('REFUSEE') + compte('ANNULEE') }}</strong><span>{{ compte('REFUSEE') }} refused · {{ compte('ANNULEE') }} cancelled</span></article>
 </div>
 
@@ -40,9 +44,9 @@ type Statut = CommandeMarche['statut'];
     }
   </section>
   <section class="mk-card mk-panel">
-    <h2>Top farmers</h2><p>By revenue of paid orders</p>
+    <h2>Top farmers</h2><p>By successful payment amount</p>
     @for (v of topVendeurs; track v.id) {
-      <div class="mk-top-row"><span>{{ nom(v.id) }}</span><small>{{ v.commandes }} order(s)</small><strong>{{ v.montant | number: '1.0-3' }} DT</strong></div>
+      <div class="mk-top-row"><span>{{ v.nom }}</span><small>{{ v.commandes }} order(s)</small><strong>{{ v.montant | number: '1.0-3' }} DT</strong></div>
     } @empty { <p class="mk-empty">No paid order yet.</p> }
   </section>
 </div>
@@ -51,32 +55,33 @@ type Statut = CommandeMarche['statut'];
   <div class="mk-panel-head">
     <div><h2>All orders</h2><p>{{ filtrees.length }} order(s){{ filtreStatut ? ' · ' + libelle(filtreStatut) : '' }}</p></div>
     <div class="mk-filters">
-      <input type="search" placeholder="Search client, farmer, product, address…" [(ngModel)]="recherche" aria-label="Search orders">
+      <input type="search" placeholder="Search order, client, farmer, product…" [(ngModel)]="recherche" aria-label="Search orders">
       <select [(ngModel)]="filtreStatut" aria-label="Filter by status"><option value="">All statuses</option>@for (s of statuts; track s) { <option [value]="s">{{ libelle(s) }}</option> }</select>
     </div>
   </div>
   <div class="mk-scroll">
     <table class="mk-table">
-      <thead><tr><th>Client</th><th>Farmer</th><th>Product / lot</th><th class="mk-num">Quantity</th><th class="mk-num">Amount</th><th>Delivery address</th><th>Status</th><th>Delivery</th></tr></thead>
+      <thead><tr><th>Order</th><th>Date</th><th>Client</th><th>Farmer</th><th>Products</th><th class="mk-num">Quantity</th><th class="mk-num">Amount</th><th>Delivery address</th><th>Status</th><th>Delivery</th></tr></thead>
       <tbody>
-        @for (c of filtrees; track c.idCommande) {
+        @for (c of filtrees; track c.id) {
           <tr>
-            
-            <td>{{ nom(c.idClient) }}</td>
-            <td>{{ nom(c.idVendeur) }}</td>
-            <td>{{ produit(c.idLot) }}</td>
-            <td class="mk-num">{{ c.quantiteKg | number: '1.0-1' }} kg</td>
+            <td>Order {{ c.id }}</td>
+            <td>{{ c.dateCommande | date:'dd MMM yyyy, HH:mm' }}</td>
+            <td>{{ client(c) }}</td>
+            <td>{{ vendeur(c) }}</td>
+            <td>{{ produits(c) }}</td>
+            <td class="mk-num">{{ quantites(c) }}</td>
             <td class="mk-num">{{ c.montantTotal != null ? (c.montantTotal | number: '1.3-3') + ' DT' : '—' }}</td>
             <td class="mk-addr">{{ adresse(c.adresseLivraison) }}</td>
             <td><span class="mk-badge" [class]="'mk-badge mk-' + c.statut">{{ libelle(c.statut) }}</span></td>
-            <td>{{ livraison(c.idCommande) }}</td>
+            <td>{{ livraison(c.id) }}</td>
           </tr>
-        } @empty { <tr><td colspan="9" class="mk-empty">{{ chargement ? 'Reading orders from the Marché…' : 'No order.' }}</td></tr> }
+        } @empty { <tr><td colspan="10" class="mk-empty">{{ commandes.length ? 'No matching order.' : 'No order yet.' }}</td></tr> }
       </tbody>
     </table>
   </div>
 </section>
-<p class="mk-note">The Marché exposes no admin API: this section only reads its public internal route (no change to the microservice). Names come from the Auth service, products from Exploitation, delivery status from Transport.</p>
+}
 `,
     styles: [`
 :host { display: block; }
@@ -128,59 +133,74 @@ type Statut = CommandeMarche['statut'];
 })
 export class AdminMarcheComponent implements OnInit {
     private readonly api = inject(AdminMarcheService);
-    private readonly auth = inject(AdminApiService);
+    private readonly destroyRef = inject(DestroyRef);
     private readonly cdr = inject(ChangeDetectorRef);
 
     readonly statuts: Statut[] = ['EN_ATTENTE', 'ACCEPTEE', 'CONFIRMEE', 'EN_PREPARATION', 'EN_LIVRAISON', 'LIVREE', 'REFUSEE', 'ANNULEE'];
-    /** Statuts d'une commande payée (le paiement la fait passer à CONFIRMEE). */
-    private readonly payes: Statut[] = ['CONFIRMEE', 'EN_PREPARATION', 'EN_LIVRAISON', 'LIVREE'];
-
     commandes: CommandeMarche[] = [];
-    private users = new Map<number, AuthUser>();
-    private lots = new Map<number, LotResume>();
-    private livraisons = new Map<number, LivraisonResume>();
-    chargement = false;
-    marcheIndisponible = false;
+    private paiements = new Map<number, number>();
+    private livraisons = new Map<number, LivraisonResume[]>();
+    chargement = true;
+    erreur = '';
+    transportIndisponible = false;
     filtreStatut: Statut | '' = '';
     recherche = '';
 
-    ngOnInit(): void {
-        this.charger();
-    }
+    ngOnInit(): void { this.chargement = false; this.charger(); }
 
-    async charger(): Promise<void> {
+    charger(): void {
         if (this.chargement) return;
         this.chargement = true;
-        this.marcheIndisponible = false;
-        // Noms (Auth), lots (Exploitation) et livraisons (Transport) en parallèle de la lecture des commandes
-        forkJoin({ users: this.auth.users(), lots: this.api.lots(), livraisons: this.api.livraisons() }).subscribe({
-            next: ({ users, lots, livraisons }) => {
-                this.users = new Map(users.map(u => [u.id, u]));
-                this.lots = new Map((lots ?? []).map(l => [l.id, l]));
-                this.livraisons = new Map((livraisons ?? []).map(l => [l.idCommande, l]));
+        this.erreur = '';
+        this.transportIndisponible = false;
+        forkJoin({
+            orders: this.api.toutesLesCommandes(),
+            deliveries: this.api.livraisons().pipe(catchError(() => of(null))),
+        }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: ({ orders, deliveries }) => {
+                this.commandes = orders.map(o => o.commande);
+                this.paiements = new Map(orders.filter(o => o.montantPaye != null)
+                    .map(o => [o.commande.id, Number(o.montantPaye)]));
+                this.livraisons = new Map();
+                for (const d of deliveries ?? []) {
+                    const liste = this.livraisons.get(d.idCommande) ?? [];
+                    liste.push(d);
+                    this.livraisons.set(d.idCommande, liste);
+                }
+                this.transportIndisponible = deliveries === null;
+                this.chargement = false;
+                this.cdr.markForCheck();
             },
-            error: () => { /* les noms restent des ids */ },
+            error: (err: unknown) => {
+                const status = err instanceof HttpErrorResponse ? err.status : -1;
+                this.erreur = status === 403 ? 'Access denied: ADMIN role required.'
+                    : status === 401 ? 'Session expired. Please sign in again.'
+                    : status === 404 ? 'Admin orders API not found. Deploy the FarmShop backend patch.'
+                    : status > 0 ? `Unable to load orders (HTTP ${status}). Check FarmShop and AuthService.`
+                    : 'Unable to reach the orders API. Check the Gateway and FarmShopService.';
+                this.chargement = false;
+                this.cdr.markForCheck();
+            }
         });
-        const lecture = await this.api.toutesLesCommandes();
-        this.commandes = lecture.commandes;
-        this.marcheIndisponible = lecture.marcheIndisponible;
-        this.chargement = false;
-        this.cdr.detectChanges();   // fin d'un traitement async/await : on rafraîchit l'affichage
     }
 
-    get payees(): CommandeMarche[] { return this.commandes.filter(c => this.payes.includes(c.statut)); }
-    get chiffreAffaires(): number { return this.payees.reduce((s, c) => s + (Number(c.montantTotal) || 0), 0); }
-    get kgVendus(): number { return this.payees.reduce((s, c) => s + (c.quantiteKg || 0), 0); }
+    get payees(): CommandeMarche[] { return this.commandes.filter(c => this.paiements.has(c.id)); }
+    get chiffreAffaires(): number { return this.payees.reduce((sum, c) => sum + (this.paiements.get(c.id) ?? 0), 0); }
+    get kgVendus(): number {
+        return this.payees.reduce((sum, c) => sum + (c.lignesCommandes ?? [])
+            .filter(l => l.unite?.trim().toLowerCase() === 'kg')
+            .reduce((q, l) => q + Number(l.qte), 0), 0);
+    }
     compte(statut: Statut): number { return this.commandes.filter(c => c.statut === statut).length; }
 
-    get topVendeurs(): { id: number; commandes: number; montant: number }[] {
-        const parVendeur = new Map<number, { id: number; commandes: number; montant: number }>();
+    get topVendeurs(): { id: number; nom: string; commandes: number; montant: number }[] {
+        const parVendeur = new Map<number, { id: number; nom: string; commandes: number; montant: number }>();
         for (const c of this.payees) {
-            if (c.idVendeur == null) continue;
-            const v = parVendeur.get(c.idVendeur) ?? { id: c.idVendeur, commandes: 0, montant: 0 };
+            const id = c.agriculteurId;
+            const v = parVendeur.get(id) ?? { id, nom: this.vendeur(c), commandes: 0, montant: 0 };
             v.commandes++;
-            v.montant += Number(c.montantTotal) || 0;
-            parVendeur.set(c.idVendeur, v);
+            v.montant += this.paiements.get(c.id) ?? 0;
+            parVendeur.set(id, v);
         }
         return [...parVendeur.values()].sort((a, b) => b.montant - a.montant).slice(0, 5);
     }
@@ -189,26 +209,31 @@ export class AdminMarcheComponent implements OnInit {
         const terme = this.recherche.trim().toLowerCase();
         return this.commandes.filter(c =>
             (!this.filtreStatut || c.statut === this.filtreStatut) &&
-            (!terme || [ this.nom(c.idClient), this.nom(c.idVendeur), this.produit(c.idLot), c.adresseLivraison ?? '']
+            (!terme || [c.id, this.client(c), this.vendeur(c), this.produits(c), c.adresseLivraison ?? '']
                 .join(' ').toLowerCase().includes(terme)));
     }
 
-    /** Nom depuis le service Auth (les ids du Marché sont des authUserId). */
-    nom(id: number | null): string {
-        if (id == null) return '—';
-        const u = this.users.get(id);
-        return u ? `${u.prenom} ${u.nom}`.trim() || u.email : 'Unknown user';
+    client(c: CommandeMarche): string {
+        return [c.prenomClient, c.nomClient].filter(Boolean).join(' ') || 'Client ' + c.clientId;
     }
-
-    produit(idLot: number | null): string {
-        if (idLot == null) return '—';
-        const lot = this.lots.get(idLot);
-        return lot ? `${lot.produit} · ${lot.codeLot}` : `Lot #${idLot}`;
+    vendeur(c: CommandeMarche): string {
+        return [c.prenomAgriculteur, c.nomAgriculteur].filter(Boolean).join(' ') || 'Farmer ' + c.agriculteurId;
     }
-
+    produits(c: CommandeMarche): string {
+        return (c.lignesCommandes ?? []).map(l => l.nomProduit).join(', ') || '—';
+    }
+    quantites(c: CommandeMarche): string {
+        const quantites = new Map<string, number>();
+        for (const l of c.lignesCommandes ?? []) {
+            const unite = l.unite?.trim() || '';
+            quantites.set(unite, (quantites.get(unite) ?? 0) + Number(l.qte));
+        }
+        return [...quantites].map(([u, q]) => `${q} ${u}`.trim()).join(' · ') || '—';
+    }
     livraison(idCommande: number): string {
-        const l = this.livraisons.get(idCommande);
-        return l ? this.libelleLivraison(l.statut) : '—';
+        if (this.transportIndisponible) return 'Unavailable';
+        const livraisons = this.livraisons.get(idCommande);
+        return livraisons?.map(l => this.libelleLivraison(l.statut)).join(' · ') || '—';
     }
 
     /** « DELIVER - rue … » → « rue … » ; « COLLECT » → retrait sur place. */

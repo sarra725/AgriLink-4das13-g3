@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Observable, forkJoin } from 'rxjs';
@@ -26,6 +26,7 @@ type Dialog = 'detail' | 'edit' | 'add' | 'delete';
     styleUrl: './admin.page.css'
 })
 export class AdminPageComponent implements OnInit {
+    @ViewChild(AdminMarcheComponent) private marcheView?: AdminMarcheComponent;
     readonly session = inject(SessionService);
     private readonly router = inject(Router);
     private readonly api = inject(AdminApiService);
@@ -80,6 +81,14 @@ export class AdminPageComponent implements OnInit {
     private noticeTimer?: ReturnType<typeof setTimeout>;
 
     ngOnInit(): void {
+        this.charger();
+    }
+
+    rafraichir(): void {
+        if (this.view === 'marche' && this.marcheView) {
+            this.marcheView.charger();
+            return;
+        }
         this.charger();
     }
 
@@ -196,9 +205,9 @@ export class AdminPageComponent implements OnInit {
             { name: 'Crop health', description: 'Plant and disease catalogue (Santé)', color: '#b68a3d',
                 primary: p?.maladies?.length ?? 0, unit: 'Diseases', available: !!p?.maladies,
                 secondary: p?.plantes ? `${p.plantes.length} plants monitored` : 'Plants unavailable' },
-            { name: 'Farm shop', description: 'Confirmed orders shipped (via Transport)', color: '#2a5e41',
-                primary: livraisons ? new Set(livraisons.map(l => l.idCommande)).size : 0, unit: 'Orders', available: !!livraisons,
-                secondary: 'The Marché exposes no admin API yet' },
+            { name: 'Farm shop', description: 'All FarmShop orders', color: '#2a5e41',
+                primary: p?.orders?.length ?? 0, unit: 'Orders', available: p?.orders != null,
+                secondary: p?.orders ? `${p.orders.filter(o => o.montantPaye != null).length} paid orders` : 'Orders unavailable' },
             { name: 'Transport', description: 'Deliveries and fleet', color: '#607b82',
                 primary: livraisons?.length ?? 0, unit: 'Deliveries', available: !!livraisons,
                 secondary: `${p?.vehicules ? p.vehicules.length + ' vehicles · ' : ''}${livrees} delivered` },

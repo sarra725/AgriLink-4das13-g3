@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of } from 'rxjs';
+import { AdminOrder, AdminMarcheService } from './marche/admin-marche.service';
 import { Role } from '../../enumeration/role';
 
 /** Toutes les requêtes passent par la Gateway ; le token de l'admin est ajouté par auth.interceptor.ts. */
@@ -71,6 +72,7 @@ export interface PostRow {
 
 /** Données des autres services ; null = service injoignable (la carte l'indique). */
 export interface PlatformData {
+    orders: AdminOrder[] | null;
     fermes: unknown[] | null;
     lots: { quantiteDisponible: number }[] | null;
     plantes: unknown[] | null;
@@ -83,6 +85,7 @@ export interface PlatformData {
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
     private readonly http = inject(HttpClient);
+    private readonly marche = inject(AdminMarcheService);
 
     // ---------- Service Auth : comptes ----------
 
@@ -123,6 +126,7 @@ export class AdminApiService {
 
     platform(): Observable<PlatformData> {
         return forkJoin({
+            orders: this.marche.toutesLesCommandes().pipe(catchError(() => of(null))),
             fermes: this.lire<unknown[]>(`${GATEWAY}/exploitation/api/fermes`),
             lots: this.lire<{ quantiteDisponible: number }[]>(`${GATEWAY}/exploitation/api/lots`,
                 new HttpParams().set('disponibles', 'false')),
