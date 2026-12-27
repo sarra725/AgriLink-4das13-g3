@@ -19,7 +19,7 @@
 <div class="col-sm-6"><label class="form-label" for="i-liv">Delivery concerned</label>
 <select id="i-liv" class="form-select" [(ngModel)]="idLivraison">
 <option value="">{{ concernees.length ? '— Choose —' : 'No Assigned or In progress delivery' }}</option>
-@for (l of concernees; track l.id) { <option [value]="l.id">{{ l.itineraire?.destination || '—' }} · {{ statuts[l.statut] }} (…{{ l.id.slice(-4) }})</option> }
+@for (l of concernees; track l.id) { <option [value]="l.id">{{ l.itineraire?.destination || '—' }} · {{ statuts[l.statut] }} · {{ l.datePrevue }}</option> }
 </select></div>
 <div class="col-sm-6"><label class="form-label" for="i-type">Incident type</label>
 <select id="i-type" class="form-select" [(ngModel)]="type">
@@ -48,7 +48,7 @@
 <tr>
 <th scope="row">{{ x.e.dateHeureEvenement.replace('T', ' ').substring(0, 16) }}</th>
 <td>{{ types[x.e.type] }}</td>
-<td>{{ x.l.itineraire?.destination || '—' }}<br/><small>…{{ x.l.id.slice(-6) }}</small></td>
+<td>{{ x.l.itineraire?.destination || '—' }}</td>
 <td>{{ x.e.commentaire || '—' }}</td>
 <td><span class="tp-badge tp-{{ x.l.statut }}">{{ statuts[x.l.statut] }}</span></td>
 <td class="tp-actions"><button type="button" class="btn btn-outline-green btn-sm" (click)="state.ouvrirSuivi$.next(x.l.id)">Track</button></td>

@@ -6,7 +6,7 @@
 <h2 class="section-title" id="livr-title">Deliveries, assignment and tracking</h2>
 </div>
 <div class="col-lg-5">
-<p class="section-lead">A delivery is created when an order is confirmed, gets a vehicle (automatically or by hand), and ends when the code given to the buyer is entered.</p>
+<p class="section-lead">A delivery is created when an order is confirmed, gets a vehicle automatically (or from the administrator), and ends when the buyer's code is entered.</p>
 </div>
 </div>
 
@@ -30,16 +30,10 @@
 @for (s of clesStatut; track s) { <option [value]="s">{{ statuts[s] }}</option> }
 </select></div>
 <div class="col-sm-4"><input type="date" class="form-control" aria-label="Filter by planned date" [(ngModel)]="state.filtresLivraisons.date" (change)="state.chargerLivraisons()"/></div>
-<div class="col-sm-4"><input type="number" min="1" class="form-control" placeholder="Customer ID" aria-label="Filter by customer" [(ngModel)]="state.filtresLivraisons.idClient" (change)="state.chargerLivraisons()"/></div>
-<div class="col-sm-6"><input type="number" min="1" class="form-control" placeholder="Seller ID (farmer)" aria-label="Filter by seller" [(ngModel)]="state.filtresLivraisons.idVendeur" (change)="state.chargerLivraisons()"/></div>
 <div class="col-sm-6"><select class="form-select" aria-label="Filter by transporter" [(ngModel)]="state.filtresLivraisons.idTransporteur" (change)="state.chargerLivraisons()">
 <option value="">All transporters</option>
 @for (t of state.transporteurs; track t.id) { <option [value]="t.id">{{ state.nomTransporteur(t) }}</option> }
 </select></div>
-</div>
-<div class="d-flex gap-2 mb-3">
-<input class="form-control" placeholder="Open a delivery's tracking by its ID" aria-label="Delivery ID" [(ngModel)]="idRecherche" (keydown.enter)="ouvrir(idRecherche)"/>
-<button type="button" class="btn btn-outline-green" (click)="ouvrir(idRecherche)">Open</button>
 </div>
 <div class="tp-table-wrap">
 <table class="price-table">
@@ -70,7 +64,7 @@
 <div><small>Planned date</small><br/>{{ c.l.datePrevue }}</div>
 <div><small>Vehicle</small><br/>
 @if (c.affectation; as a) {
-{{ state.vehicule(a.idVehicule)?.numeroImmatriculation || 'Vehicle ' + a.idVehicule }} <small>({{ a.modeAffectation }})</small>
+{{ state.vehicule(a.idVehicule)?.numeroImmatriculation || '—' }} <small>({{ a.modeAffectation === 'AUTOMATIQUE' ? 'automatic' : 'manual' }})</small>
 } @else { Not assigned }
 </div>
 <div><small>Quantity</small><br/>{{ c.l.quantiteKg }} kg</div>
@@ -78,27 +72,30 @@
 @if (c.l.itineraire?.distanceKm != null) { {{ c.l.itineraire!.distanceKm }} km · {{ duree(c.l.itineraire!.dureeEstimeeMinutes) }} } @else { — }
 </div>
 <div><small>Total price</small><br/>{{ c.l.coutEstime != null ? c.l.coutEstime + ' DT' : '—' }}</div>
-<div><small>Order / lot</small><br/>#{{ c.l.idCommande }} / #{{ c.l.idLot }}</div>
-<div><small>Customer / seller</small><br/>#{{ c.l.idClient }} / {{ c.l.idVendeur != null ? '#' + c.l.idVendeur : '—' }}</div>
 </div>
-@if (code) { <div class="tp-ok mb-3">Confirmation code to give to the buyer: <strong>{{ code }}</strong></div> }
+<div class="tp-grid2 mb-3">
+<div><small>Pickup</small><br/>
+@if (c.lot; as lot) {
+<strong>{{ lot.produit }}</strong> · lot {{ lot.codeLot }}<br/>
+{{ lot.adresseEntrepot }}<br/>
+<small>{{ lot.quantiteDisponible }} kg in stock</small>
+} @else if (c.erreurLot) { <small>Unavailable: {{ c.erreurLot }}</small> } @else { <small>Loading…</small> }
+</div>
+<div><small>Order status</small><br/>
+@if (c.commande; as cmd) { <strong>{{ cmd.statut === 'CONFIRMEE' ? 'Paid and confirmed' : cmd.statut === 'EN_PREPARATION' ? 'Preparing' : cmd.statut === 'EN_LIVRAISON' ? 'Out for delivery' : cmd.statut === 'LIVREE' ? 'Delivered' : cmd.statut === 'ANNULEE' ? 'Cancelled' : cmd.statut }}</strong> }
+@else if (c.erreurCommande) { <small>Unavailable: {{ c.erreurCommande }}</small> } @else { <small>Loading…</small> }
+</div>
+</div>
 
 <div class="d-flex gap-2 flex-wrap mb-3 tp-wrap">
 @if (c.l.statut === 'CREEE') {
-<button type="button" class="btn btn-straw btn-sm" (click)="affecterAuto()">Assign automatically</button>
 <button type="button" class="btn btn-outline-green btn-sm" (click)="commencerModification()">Edit</button>
 }
 @if (c.l.statut === 'AFFECTEE') {
 <button type="button" class="btn btn-straw btn-sm" (click)="demarrer()">Start transport</button>
-<button type="button" class="btn btn-outline-green btn-sm" (click)="retirer()">Remove assignment</button>
 }
-@if (c.l.statut === 'CREEE' || c.l.statut === 'AFFECTEE') { <button type="button" class="btn btn-outline-green btn-sm" (click)="annuler()">Cancel delivery</button> }
 @if (c.l.statut === 'CREEE' || c.l.statut === 'ANNULEE') { <button type="button" class="btn btn-outline-green btn-sm" (click)="supprimer()">Delete</button> }
-@if (c.l.statut === 'EN_COURS') { <button type="button" class="btn btn-outline-green btn-sm" (click)="reinitialiser()">Reset code attempts</button> }
-@if (c.l.statut === 'CREEE' || c.l.statut === 'AFFECTEE' || c.l.statut === 'EN_COURS') { <button type="button" class="btn btn-outline-green btn-sm" (click)="voirCode()">Show code (customer)</button> }
 </div>
-@if (c.l.statut === 'CREEE') { <p class="mb-3">Click “Assign automatically”: the system picks a suitable available vehicle. To choose the vehicle yourself, use “Create an assignment” in the Assignments section.</p> }
-@if (c.l.statut === 'AFFECTEE') { <p class="mb-3">This delivery already has a vehicle. To reassign it, first click “Remove assignment”.</p> }
 
 @if (c.l.statut === 'EN_COURS') {
 <div class="mt-3">
@@ -125,15 +122,9 @@
 </div>
 
 <div class="col-lg-5">
-<div class="info-card" #formulaire>
-<h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg><span>{{ editId ? 'Edit delivery' : 'New delivery' }}</span></h3>
+<div class="info-card" #formulaire [hidden]="!editId">
+<h3><svg aria-hidden="true" class="ico"><use href="#i-plus"></use></svg><span>Edit delivery</span></h3>
 <form #fl="ngForm" (ngSubmit)="enregistrer(fl)">
-<div class="tp-grid2">
-<div><label class="form-label" for="l-cmd">Order no.</label><input id="l-cmd" name="idCommande" type="number" min="1" class="form-control mb-3" [(ngModel)]="form.idCommande" required [disabled]="!!editId"/></div>
-<div><label class="form-label" for="l-lot">Lot no.</label><input id="l-lot" name="idLot" type="number" min="1" class="form-control mb-3" [(ngModel)]="form.idLot" required [disabled]="!!editId"/></div>
-<div><label class="form-label" for="l-cli">Customer ID</label><input id="l-cli" name="idClient" type="number" min="1" class="form-control mb-3" [(ngModel)]="form.idClient" required [disabled]="!!editId"/></div>
-<div><label class="form-label" for="l-ven">Seller ID</label><input id="l-ven" name="idVendeur" type="number" min="1" class="form-control mb-3" [(ngModel)]="form.idVendeur" [disabled]="!!editId"/></div>
-</div>
 <label class="form-label" for="l-des">Destination</label>
 <input id="l-des" name="destination" class="form-control mb-3" placeholder="Central warehouse, Tunis" [(ngModel)]="form.destination" required/>
 <div class="tp-grid2">
@@ -143,8 +134,8 @@
 <label class="form-label" for="l-date">Planned date</label>
 <input id="l-date" name="datePrevue" type="date" class="form-control mb-3" [(ngModel)]="form.datePrevue" required/>
 <div class="d-flex gap-2">
-<button class="btn btn-straw" type="submit" [disabled]="fl.invalid">{{ editId ? 'Save' : 'Create delivery' }}</button>
-@if (editId) { <button class="btn btn-outline-green" type="button" (click)="annulerModification(fl)">Cancel</button> }
+<button class="btn btn-straw" type="submit" [disabled]="fl.invalid">Save</button>
+<button class="btn btn-outline-green" type="button" (click)="annulerModification(fl)">Cancel</button>
 </div>
 </form>
 <p class="small mt-3">The origin is the lot's warehouse. If no distance is given, it is estimated from the towns named in the address.</p>
@@ -153,12 +144,12 @@
 <div class="info-card mt-4">
 <h3><svg aria-hidden="true" class="ico"><use href="#i-check"></use></svg>Actions by status</h3>
 <ul class="small mb-0">
-<li><strong>Created</strong>: assign (automatic or manual), edit, cancel, delete.</li>
-<li><strong>Assigned</strong>: start transport, remove assignment, cancel, report an incident.</li>
-<li><strong>In progress</strong>: confirm receipt with the code, report an incident, reset attempts.</li>
+<li><strong>Created</strong>: waiting for the administrator to assign a vehicle; edit, delete.</li>
+<li><strong>Assigned</strong>: start transport, report an incident.</li>
+<li><strong>In progress</strong>: confirm receipt with the code, report an incident.</li>
 <li><strong>Delivered, Failed, Cancelled</strong>: view tracking (Cancelled can be deleted).</li>
 </ul>
-<p class="small mt-2 mb-0">Click “Track” in the list (or enter the ID) to see these actions.</p>
+<p class="small mt-2 mb-0">Click “Track” in the list to see these actions.</p>
 </div>
 </div>
 </div>
