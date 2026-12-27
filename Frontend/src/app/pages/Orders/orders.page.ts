@@ -46,7 +46,7 @@ import { SuiviLivraisonService } from '../../services/suivi-livraison.service';
 import { StatutLivraison, SuiviCommandeResponse } from '../../models/suivi-livraison';
 import { HttpErrorResponse } from '@angular/common/http';
 import {SiteHeaderComponent} from "../../shared/site-header/site-header.component";
-
+import { CodeLivraisonComponent } from '../../transport/shared/code-livraison.component';
 @Component({
   selector: 'app-orders-page',
   standalone: true,
@@ -54,7 +54,8 @@ import {SiteHeaderComponent} from "../../shared/site-header/site-header.componen
     imports: [
         CommonModule,
         RouterLink,
-        SiteHeaderComponent
+        SiteHeaderComponent,
+        CodeLivraisonComponent
     ],
 
   templateUrl: './orders.page.html',

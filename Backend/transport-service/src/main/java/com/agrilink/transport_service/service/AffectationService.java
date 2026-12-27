@@ -248,8 +248,8 @@ public class AffectationService {
         e.setType(TypeEvenement.AFFECTATION);
         e.setNouveauStatut(livraison.getStatut());
         e.setCommentaire(
-                "Véhicule " + vehicule.getNumeroImmatriculation()
-                        + " affecté (" + mode.name().toLowerCase(Locale.ROOT) + ")"
+                "Vehicle " + vehicule.getNumeroImmatriculation()
+                        + " assigned (" + (mode == ModeAffectation.AUTOMATIQUE ? "automatic" : "manual") + ")"
         );
         e.setDateHeureEvenement(LocalDateTime.now());
 

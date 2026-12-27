@@ -6,7 +6,7 @@ import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { TransportService, messageErreur } from '../../services/transport.service';
 import { TransportState } from '../../services/transport-state.service';
 import {
-  Affectation, Evenement, Livraison, STATUTS_LIVRAISON, TYPES_EVENEMENT,
+  Affectation, Commande, Evenement, Livraison, Lot, STATUTS_LIVRAISON, TYPES_EVENEMENT,
 } from '../../models/transport.models';
 
 const FORM_VIDE = {
@@ -16,7 +16,11 @@ const FORM_VIDE = {
   destination: '', datePrevue: '',
 };
 
-interface Detail { l: Livraison; evenements: Evenement[]; affectation: Affectation | null; }
+interface Detail {
+  l: Livraison; evenements: Evenement[]; affectation: Affectation | null;
+  lot?: Lot; erreurLot?: string;                 // reçu d'Exploitation
+  commande?: Commande; erreurCommande?: string;  // reçu du Marché
+}
 
 /** Livraisons : liste, création, suivi et confirmation. */
 @Component({
@@ -88,11 +92,27 @@ export class LivraisonsComponent implements OnDestroy {
     ).subscribe({
       next: detail => {
         this.courante = detail;
+        this.chargerInfosServices(detail);
         if (defiler) {
           setTimeout(() => this.detail?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
         }
       },
       error: e => this.erreur = 'Unable to load tracking: ' + messageErreur(e),
+    });
+  }
+
+  // Communications synchrones (OpenFeign) : lancées à l'ouverture du suivi.
+  // Si un service est arrêté, seul son bloc affiche un message.
+  private chargerInfosServices(d: Detail): void {
+    // 1) Transport -> Exploitation : où et quoi charger
+    this.api.lot(d.l.idLot).subscribe({
+      next: lot => d.lot = lot,
+      error: e => d.erreurLot = messageErreur(e),
+    });
+    // 2) Transport -> Marché : état de la commande
+    this.api.commande(d.l.idCommande).subscribe({
+      next: commande => d.commande = commande,
+      error: e => d.erreurCommande = messageErreur(e),
     });
   }
 
@@ -109,19 +129,9 @@ export class LivraisonsComponent implements OnDestroy {
     });
   }
 
-  affecterAuto(): void {
-    this.executer(this.api.affecterAutomatiquement(this.courante!.l.id),
-      'Vehicle assigned automatically.', 'Assignment failed');
-  }
   demarrer(): void {
     this.executer(this.api.changerStatut(this.courante!.l.id, 'EN_COURS', 'Transport departure'),
       'Transport started.', 'Unable to start');
-  }
-  annuler(): void {
-    const motif = prompt('Reason for cancellation (optional):', '');
-    if (motif === null) return;
-    this.executer(this.api.changerStatut(this.courante!.l.id, 'ANNULEE', motif || null),
-      'Delivery cancelled.', 'Unable to cancel');
   }
   supprimer(): void {
     if (!confirm('Permanently delete this delivery?')) return;
@@ -135,16 +145,6 @@ export class LivraisonsComponent implements OnDestroy {
       },
       error: e => this.erreur = 'Unable to delete: ' + messageErreur(e),
     });
-  }
-  retirer(): void {
-    const a = this.courante!.affectation;
-    if (!a) { this.erreur = 'No active assignment'; return; }
-    this.executer(this.api.retirerAffectation(a.id),
-      'Assignment removed: the delivery is “Created” again.', 'Unable to remove');
-  }
-  reinitialiser(): void {
-    this.executer(this.api.reinitialiserTentatives(this.courante!.l.id),
-      'Attempt counter reset.', 'Operation failed');
   }
   voirCode(): void {
     this.effacer();
@@ -168,7 +168,8 @@ export class LivraisonsComponent implements OnDestroy {
       quantiteKg: l.quantiteKg, datePrevue: l.datePrevue,
       destination: l.itineraire?.destination ?? '', distanceKm: l.itineraire?.distanceKm ?? null,
     };
-    this.formulaire?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // le formulaire est caché : on attend qu'il s'affiche avant de défiler
+    setTimeout(() => this.formulaire?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   }
   annulerModification(f: NgForm): void {
     this.editId = null;

@@ -1,7 +1,7 @@
 import { Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, map, of, switchMap } from 'rxjs';
 
 import { TransportService, messageErreur } from '../../services/transport.service';
 import { TransportState } from '../../services/transport-state.service';
@@ -23,6 +23,7 @@ const VEHICULE_VIDE = {
 })
 export class FlotteComponent {
   private readonly api = inject(TransportService);
+  private readonly http = inject(HttpClient);
   readonly state = inject(TransportState);
 
   @ViewChild('formulaire') formulaire?: ElementRef<HTMLElement>;
@@ -39,15 +40,35 @@ export class FlotteComponent {
   editV: Vehicule | null = null;
   formV = { ...VEHICULE_VIDE };
 
+  /** Compte connecté : la page ne montre que SON profil et SES véhicules. */
+  monId: number | null = null;
+
   dispoDate = '';
   dispoKg: number | null = null;
   vehiculesFiltres: Vehicule[] | null = null;
 
+  constructor() {
+    this.http.get<{ id: number }>('http://localhost:8080/auth/api/auth/myProfile').subscribe({
+      next: u => this.monId = u.id,
+      error: () => this.state.erreurs.flotte = 'Unable to read your account. Please log in again.',
+    });
+  }
+
+  get mesProfils(): Transporteur[] {
+    return this.state.transporteurs.filter(t => t.idUtilisateur === this.monId);
+  }
+  get mesVehicules(): Vehicule[] {
+    return this.state.vehicules.filter(v => this.estAMoi(v));
+  }
+  private estAMoi(v: Vehicule): boolean {
+    return this.mesProfils.some(t => t.id === v.transporteurId);
+  }
+
   get nbDisponibles(): number {
-    return this.state.vehicules.filter(v => v.statut === 'DISPONIBLE').length;
+    return this.mesVehicules.filter(v => v.statut === 'DISPONIBLE').length;
   }
   get capaciteTotale(): number {
-    return this.state.vehicules.reduce((s, v) => s + (Number(v.capaciteKg) || 0), 0);
+    return this.mesVehicules.reduce((s, v) => s + (Number(v.capaciteKg) || 0), 0);
   }
 
   personne(t: Transporteur): string {
@@ -56,13 +77,14 @@ export class FlotteComponent {
 
   get transporteursAffiches(): Transporteur[] {
     const q = this.recherche.toLowerCase();
-    return this.state.transporteurs.filter(t =>
+    return this.mesProfils.filter(t =>
       `${this.state.nomTransporteur(t)} ${this.personne(t)} ${t.telephone} ${(t.zonesCouverture ?? []).join(' ')}`
         .toLowerCase().includes(q));
   }
   get vehiculesAffiches(): Vehicule[] {
     const q = this.recherche.toLowerCase();
     return (this.vehiculesFiltres ?? this.state.vehicules)
+      .filter(v => this.estAMoi(v))
       .filter(v => `${v.numeroImmatriculation} ${v.statut}`.toLowerCase().includes(q));
   }
 
@@ -102,7 +124,6 @@ export class FlotteComponent {
   enregistrerT(f: NgForm): void {
     const s = this.formT;
     const corps: Record<string, unknown> = {
-      idUtilisateur: s.idUtilisateur,
       telephone: s.telephone,
       nomEntreprise: s.nomEntreprise.trim(),
       zonesCouverture: s.zones.split(',').map(z => z.trim()).filter(Boolean),
@@ -112,14 +133,14 @@ export class FlotteComponent {
       const valeur = (s[champ] ?? '').trim();
       if (valeur) corps[champ] = valeur;
     }
-    const appel = this.editT
-      ? this.api.modifierTransporteur(this.editT, corps)
-      : this.api.creerTransporteur(corps);
+    // Le numéro du compte n'est plus saisi : en création, on le lit dans le profil connecté
+    const idCompte = this.editT
+      ? of(s.idUtilisateur)
+      : this.http.get<{ id: number }>('http://localhost:8080/auth/api/auth/myProfile').pipe(map(u => u.id));
+    const appel = idCompte.pipe(switchMap(idUtilisateur => this.editT
+      ? this.api.modifierTransporteur(this.editT, { ...corps, idUtilisateur })
+      : this.api.creerTransporteur({ ...corps, idUtilisateur })));
     this.executer(appel, 'Unable to save the transporter', () => this.annulerT(f));
-  }
-
-  valider(t: Transporteur, statut: string): void {
-    this.executer(this.api.validerTransporteur(t.id, statut), 'Unable to approve or reject the transporter');
   }
 
   supprimerT(t: Transporteur): void {
