@@ -173,8 +173,7 @@ interface LienCompte { label: string; url: string; fragment?: string; icone: 'co
                 <div class="account-information">
                   <span class="account-avatar account-avatar-lg">{{ initiale() }}</span>
                   <div class="account-details">
-                    <strong>{{ session.fullName().trim() || session.user()?.email }}</strong>
-                    <small>{{ libelleRole() }} account</small>
+                    <strong>{{ nomAffiche() }}</strong>                    <small>{{ libelleRole() }} account</small>
                   </div>
                 </div>
                                @for (l of liensCompte(); track l.label) {
@@ -383,7 +382,18 @@ export class SiteHeaderComponent {
             setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 400);
         }
     }
+     nomAffiche(): string {
+        const u = this.session.user();
+        const prenom = (u?.prenom || '').trim();
+        const nom = (u?.nom || '').trim();
+        if (this.session.role() === 'TRANSPORTEUR' && prenom && prenom.toLowerCase() === nom.toLowerCase()) {
+            return prenom;
+        }
+        return `${prenom} ${nom}`.trim() || u?.email || '';
+    }
+
     initiale(): string {
+      
         const u = this.session.user();
         return ((u?.prenom || u?.email || 'U').charAt(0)).toUpperCase();
     }
