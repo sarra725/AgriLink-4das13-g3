@@ -9,8 +9,7 @@ import { NotificationService } from '../../services/notification.service';
 import { SessionService } from '../../services/session.service';
 
 interface LienMenu { label: string; url: string; roles: Role[] | 'tous'; exact?: boolean; }
-interface LienCompte { label: string; url: string; icone: 'commandes' | 'cartes' | 'ferme' | 'sante' | 'livraison' | 'admin'; }
-
+interface LienCompte { label: string; url: string; fragment?: string; icone: 'commandes' | 'cartes' | 'ferme' | 'sante' | 'livraison' | 'admin'; }
 /**
  * En-tête commun à toutes les pages d'AgriLink (sauf l'espace admin, qui a sa barre latérale).
  * - logo, menu principal adapté au rôle, menu du compte (ou Sign in / Register) ;
@@ -178,8 +177,8 @@ interface LienCompte { label: string; url: string; icone: 'commandes' | 'cartes'
                     <small>{{ libelleRole() }} account</small>
                   </div>
                 </div>
-                @for (l of liensCompte(); track l.url) {
-                  <a [routerLink]="l.url" (click)="compteOuvert.set(false)">
+                               @for (l of liensCompte(); track l.label) {
+                  <a [routerLink]="l.url" [fragment]="l.fragment" (click)="ouvrirLienCompte(l)">
                     <svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       @switch (l.icone) {
@@ -368,12 +367,22 @@ export class SiteHeaderComponent {
                 { label: 'Manage orders', url: '/manage-orders', icone: 'commandes' },
                 { label: 'Crop diagnosis', url: '/sante', icone: 'sante' },
             ];
-            case Role.TRANSPORTEUR: return [{ label: 'My deliveries', url: '/transport', icone: 'livraison' }];
+                        case Role.TRANSPORTEUR: return [
+                { label: 'My deliveries', url: '/transport', fragment: 'livraisons', icone: 'livraison' },
+                { label: 'My profile', url: '/transport', fragment: 'gestion', icone: 'livraison' },
+                { label: 'Incidents', url: '/transport', fragment: 'incidents', icone: 'livraison' },
+            ];
             case Role.ADMIN: return [{ label: 'Administration', url: '/admin', icone: 'admin' }];
             default: return [];
         }
     });
-
+    ouvrirLienCompte(l: LienCompte): void {
+        this.compteOuvert.set(false);
+        const id = l.fragment;
+        if (id) {
+            setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 400);
+        }
+    }
     initiale(): string {
         const u = this.session.user();
         return ((u?.prenom || u?.email || 'U').charAt(0)).toUpperCase();
